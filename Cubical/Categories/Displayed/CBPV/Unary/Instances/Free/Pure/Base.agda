@@ -22,6 +22,7 @@ open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section
 open import Cubical.Categories.Displayed.Instances.Reindex
+open import Cubical.Reflection.DataElim
 
 private
   variable
@@ -60,6 +61,8 @@ module CBPV (Ob : Kind → Type ℓ) (Fun : ∀ {k1 k2} → ≤Kind k1 k2 → Ob
       → seqS (seqS δ θ) ξ ≡ seqS δ (seqS θ ξ)
     isSetTm : isSet (Tm k≤ Γ Δ)
 
+  unquoteDecl elimTm = declareDataElim elimTm (quote Tm)
+
   CBPV : Categoryᴰ KIND ℓ (ℓ-max ℓ ℓ')
   CBPV .ob[_] = Ob
   CBPV .Hom[_][_,_] ≤ = Tm (≤ .Prop→Type.pf)
@@ -82,20 +85,12 @@ module CBPV (Ob : Kind → Type ℓ) (Fun : ∀ {k1 k2} → ≤Kind k1 k2 → Ob
       (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (M : Fun k≤ Γ Δ) → Cᴰ.Hom[ ı k≤ , gen M ][ ı-Ob Γ , ı-Ob Δ ])
       where
       elim-F-homᴰ : (M : Tm k≤ Γ Δ) → Cᴰ.Hom[ ı k≤ , M ][ ı-Ob Γ , ı-Ob Δ ]
-      elim-F-homᴰ (gen f) = ı-Fun f
-      elim-F-homᴰ idS = Cᴰ.idᴰ
-      elim-F-homᴰ (seqS M N) = elim-F-homᴰ M Cᴰ.⋆ᴰ elim-F-homᴰ N
-      elim-F-homᴰ (IdLS M i) = Cᴰ.⋆IdLᴰ (elim-F-homᴰ M) i
-      elim-F-homᴰ (IdRS M i) = Cᴰ.⋆IdRᴰ (elim-F-homᴰ M) i
-      elim-F-homᴰ (AssocS L M N i) = Cᴰ.⋆Assocᴰ (elim-F-homᴰ L) (elim-F-homᴰ M) (elim-F-homᴰ N) i
-      elim-F-homᴰ (isSetTm M N p q i j) = isSet→isSetDep
-        (λ _ → Cᴰ.isSetHomᴰ)
-        (elim-F-homᴰ M)
-        (elim-F-homᴰ N)
-        (cong elim-F-homᴰ p)
-        (cong elim-F-homᴰ q)
-        (isSetTm M N p q)
-        i j
+      elim-F-homᴰ =
+        elimTm (λ {k≤ = k≤} {Γ} {Δ} M → Cᴰ.Hom[ ı k≤ , M ][ ı-Ob Γ , ı-Ob Δ ])
+          ı-Fun Cᴰ.idᴰ (λ _ Mᴰ _ Nᴰ → Mᴰ Cᴰ.⋆ᴰ Nᴰ)
+          (λ _ Mᴰ → Cᴰ.⋆IdLᴰ Mᴰ) (λ _ Mᴰ → Cᴰ.⋆IdRᴰ Mᴰ)
+          (λ _ Lᴰ _ Mᴰ _ Nᴰ → Cᴰ.⋆Assocᴰ Lᴰ Mᴰ Nᴰ)
+          (λ _ → Cᴰ.isSetHomᴰ)
 
       elim : GlobalSection Cᴰ
       elim .F-obᴰ d = ı-Ob (d .snd)

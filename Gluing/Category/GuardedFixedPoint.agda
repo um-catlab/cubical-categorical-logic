@@ -8,14 +8,12 @@ module Gluing.Category.GuardedFixedPoint where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
-open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.More
 open import Cubical.Foundations.Structure
 
 open import Cubical.Data.Bool as Bool hiding (elim)
-open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
 open import Cubical.Data.Quiver.Base as Quiver
 open import Cubical.Data.Graph.Base as Graph
@@ -48,6 +46,7 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 
 open import Cubical.Data.Nat as Nat hiding (elim)
 import Cubical.Data.Equality as Eq
+open import Cubical.Reflection.DataEquiv
 import Cubical.Data.Equality.More as Eq
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.TotalCategory as TotalCat hiding (elim; recᴰ)
@@ -116,52 +115,20 @@ module Delayᴰ {V : Type ℓ}{X : Type ℓ'} (ret : V → X) (δ : X → X) (V�
     timeout : ∀ {x}                → |Delayᴰ| (δ x) 0
     steps : ∀ {x n} → |Delayᴰ| x n → |Delayᴰ| (δ x) (suc n)
 
+  unquoteDecl DelayShape DelayPosition DelayIW DelayIsoIW =
+    declareDataIsoIW' DelayShape DelayPosition DelayIW DelayIsoIW
+      (quote |Delayᴰ|)
+
+  unquoteDecl isSet|Delayᴰ|IW =
+    declareDataIsSet' isSet|Delayᴰ|IW (quote |Delayᴰ|) (quote DelayIsoIW)
+
   isSet|Delayᴰ| :
     isSet X
     → isSet V
     → (∀ v n → isSet (Vᴰ v .fst n))
     → ∀ x n → isSet (|Delayᴰ| x n)
-  isSet|Delayᴰ| isSetX isSetV isωSetᴰVᴰ = λ x n →
-    isSetRetract {B = Dᴰ (x , n)} enc dec dec∘enc≡id isSetDᴰ
-    where
-    open import Cubical.Data.W.Indexed
-    open import Cubical.Data.Sum as Sum
-    open import Cubical.Data.Empty as Empty
-    Dᴰ : (X × ℕ) → Type (ℓ-max ℓ (ℓ-max ℓ' ℓᴰ))
-    Dᴰ = IW
-      (λ (x , n) →
-        (Σ[ v ∈ Eq.fiber ret x ] Vᴰ (v .fst) .fst n)
-        ⊎ (Eq.fiber δ x × ((n Eq.≡ 0) ⊎ Eq.fiber suc n)))
-      (λ { (x , n) (inl (ret⁻x , vᴰ)) → ⊥*
-        ; (x , n) (inr (δ⁻x , inl n≡0)) → ⊥*
-        ; (x , n) (inr (δ⁻x , inr suc⁻n)) → Unit
-        })
-      λ { (x , n) (inr (δ⁻x , inr suc⁻n)) tt → (δ⁻x .fst) , (suc⁻n .fst) }
-
-    enc : ∀ {x n} → |Delayᴰ| x n → Dᴰ (x , n)
-    enc (terminates vᴰ) = node (inl ((_ , Eq.refl) , vᴰ)) λ ()
-    enc timeout = node (inr ((_ , Eq.refl) , (inl Eq.refl))) (λ ())
-    enc (steps d) = node (inr ((_ , Eq.refl) , (inr (_ , Eq.refl)))) (λ _ → enc d)
-
-    dec : ∀ {x n} → Dᴰ (x , n) → |Delayᴰ| x n
-    dec (node (inl ((_ , Eq.refl) , vᴰ)) _) = terminates vᴰ
-    dec (node (inr ((_ , Eq.refl) , inl Eq.refl)) _) = timeout
-    dec (node (inr ((_ , Eq.refl) , inr (n , Eq.refl))) dᴰ) = steps (dec (dᴰ _))
-
-    dec∘enc≡id : ∀ {x n} (dᴰ : |Delayᴰ| x n) → dec (enc dᴰ) ≡ dᴰ
-    dec∘enc≡id (terminates x) = refl
-    dec∘enc≡id timeout = refl
-    dec∘enc≡id (steps dᴰ) = cong steps (dec∘enc≡id dᴰ)
-
-    isSetDᴰ : ∀ {x n} → isSet (Dᴰ (x , n))
-    isSetDᴰ = isOfHLevelSuc-IW 1
-      (λ (x , n) →
-        isSet⊎
-          (isSetΣ (Eq.isSet→isSetEqFiber isSetV isSetX)
-            (λ x₂ → isωSetᴰVᴰ (x₂ .fst) n))
-          (isSet× (Eq.isSet→isSetEqFiber isSetX isSetX)
-            (isSet⊎ (isProp→isSet (Eq.isSet→isSetEq isSetℕ))
-              (Eq.isSet→isSetEqFiber isSetℕ isSetℕ)))) _
+  isSet|Delayᴰ| isSetX isSetV isωSetᴰVᴰ x n =
+    isSet|Delayᴰ|IW isSetX isSetℕ isSetV isSetℕ isωSetᴰVᴰ isSetX isSetX isSetℕ
 
   π-Delayᴰ : ∀ {x} n → |Delayᴰ| x (suc n) → |Delayᴰ| x n
   π-Delayᴰ n (terminates x) = terminates (Vᴰ _ .snd n x)

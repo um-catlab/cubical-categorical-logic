@@ -15,7 +15,6 @@ open import Cubical.Categories.Instances.Fiber
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.ωSet hiding (next)
 open import Cubical.Categories.NaturalTransformation.Base
-open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More using (Idᴰ)
@@ -24,21 +23,20 @@ open import Cubical.Categories.Displayed.FixedPoint
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.ChangeOfObjects
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
+open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
-open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
-open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
+open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
+  using (TerminalsⱽReindexChosenReind)
+open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
+  using (isFibrationReindexChosenReind)
 open import Cubical.Categories.Displayed.Instances.Codomain.Base hiding (Δ)
+open import Cubical.Categories.Displayed.Instances.Codomain.Limits
+open import Cubical.Categories.Displayed.Instances.Codomain.Fibration
 
 open Functor
 open Functorᴰ
-
-module _ {ℓ : Level} where
-  ωHom≡ : {X : ωType ℓ} {Y : ωSet ℓ} {f g : ωHom X (Y .fst)}
-    → f .fst ≡ g .fst → f ≡ g
-  ωHom≡ {Y = Y} =
-    ΣPathPProp (λ _ → isPropΠ4 λ n _ _ _ → Y .snd n _ _)
 
 module _ (ℓ : Level) where
   ΔF : Functor (SET ℓ) (ωSET ℓ)
@@ -116,7 +114,8 @@ module _ (ℓ : Level) where
       {ψ : ωSETCod.Hom[ h' ][ P , Q ]}
       → φ .fst .fst ≡ ψ .fst .fst
       → PathP (λ i → ωSETCod.Hom[ q i ][ P , Q ]) φ ψ
-    ωSETCodHom≡ q p = Codomain≡ (ωSET ℓ) (cong (ΔF .F-hom) q) (ωHom≡ {Y = ∫ω Q} p)
+    ωSETCodHom≡ q p =
+      Codomain≡ (ωSET ℓ) (cong (ΔF .F-hom) q) (ωHom≡ {Y = ∫ω Q} p)
 
   _ : {X Y Z : hSet ℓ} {f : ⟨ X ⟩ → ⟨ Y ⟩} {g : ⟨ Y ⟩ → ⟨ Z ⟩}
     {P : ωFam X} {Q : ωFam Y} {R : ωFam Z}
@@ -154,62 +153,105 @@ module _ {ℓ : Level} where
     !ω = mkω ℓ ((λ n z → (k (z .fst) , tt*) , refl)
       , λ n z z' e → cong (λ z → k (z .fst) , tt*) e)
 
-    !ω-η : (hᴰ : ωSETCod.Hom[ k ][ c , 𝟙ω {X} ]) → !ω ≡ hᴰ
-    !ω-η hᴰ = ωSETCodHom≡ ℓ refl λ i n z → hᴰ .snd (~ i) .fst n z , tt*
+  private
+    R = reindexChosenReind (Codomain (ωSET ℓ)) (ΔF ℓ)
+      ⦃ CodomainReind (ωSET ℓ) ⦄
 
-  open UniversalElementⱽ'
+    instance
+      RReind : ChosenReind R
+      RReind = reindexReind (Codomain (ωSET ℓ)) (ΔF ℓ)
+        ⦃ CodomainReind (ωSET ℓ) ⦄
 
-  TerminalⱽωSETCod : (X : hSet ℓ) → UniversalElementⱽ' (ωSETCod ℓ) X UnitPshᴰ
-  TerminalⱽωSETCod X .vertexⱽ = 𝟙ω
-  TerminalⱽωSETCod X .elementⱽ = tt
-  TerminalⱽωSETCod X .universalⱽ _ .fst _ = !ω
-  TerminalⱽωSETCod X .universalⱽ _ .snd .fst _ = refl
-  TerminalⱽωSETCod X .universalⱽ _ .snd .snd = !ω-η
+    isoR : ∀ {X : hSet ℓ} {a b : Categoryᴰ.ob[ Codomain (ωSET ℓ) ] (ΔF ℓ ⟅ X ⟆)}
+      (e : CatIso (ωSET ℓ) (a .fst) (b .fst))
+      → Category._⋆_ (ωSET ℓ) {z = ΔF ℓ ⟅ X ⟆} (e .fst) (b .snd) ≡ a .snd
+      → CatIsoⱽ R a b
+    isoR e tri =
+      reindexCatIsoⱽChosenReind (Codomain (ωSET ℓ)) (ΔF ℓ)
+        ⦃ CodomainReind (ωSET ℓ) ⦄
+        (CatIsoⱽCodomain (ωSET ℓ) e tri)
+
+  private
+    transferredTerminal : Terminalsⱽ (ωSETCod ℓ)
+    transferredTerminal X =
+      TerminalⱽChangeOfObjects R (Σω ℓ) ⦃ RReind ⦄
+        (TerminalsⱽReindexChosenReind (Codomain (ωSET ℓ)) (ΔF ℓ)
+          ⦃ CodomainReind (ωSET ℓ) ⦄
+          TerminalsⱽCodomain X)
+        𝟙ω
+        (isoR
+          ( πω ℓ 𝟙ω
+          , isiso ((λ n x → x , tt*) , λ n x x' p i → p i , tt*)
+              (ωHom≡ {Y = ΔF ℓ ⟅ X ⟆} refl)
+              (ωHom≡ {Y = ∫ω ℓ 𝟙ω} refl))
+          refl)
 
   TerminalsⱽωSETCod : Terminalsⱽ (ωSETCod ℓ)
-  TerminalsⱽωSETCod X = REPRⱽ (TerminalⱽωSETCod X)
+  TerminalsⱽωSETCod X .fst = 𝟙ω
+  TerminalsⱽωSETCod X .snd = improvePshIso (transferredTerminal X .snd)
+    ((λ _ _ → tt) , refl)
+    ((λ _ _ → !ω) , funExt λ _ → funExt λ _ → ωSETCodHom≡ ℓ refl refl)
 
   module _ {X Y : hSet ℓ} (f : ⟨ X ⟩ → ⟨ Y ⟩) where
     Pullω : ωFam ℓ Y → ωFam ℓ X
     Pullω Q x = Fibω ℓ Q (f x)
 
-    pullωπ : (Q : ωFam ℓ Y) → ωSETCod.Hom[ f ][ Pullω Q , Q ]
-    pullωπ Q = mkω ℓ ((λ n z → z .snd) , λ n z z' e i → e i .snd .fst)
-
   module _ {X Y : hSet ℓ} (f : ⟨ Y ⟩ → ⟨ X ⟩) (Q : ωFam ℓ X) where
-    pullωIntro : ∀ {W} {g : ⟨ W ⟩ → ⟨ Y ⟩} {c : ωFam ℓ W}
-      → ωSETCod.Hom[ (λ w → f (g w)) ][ c , Q ]
-      → ωSETCod.Hom[ g ][ c , Pullω f Q ]
-    pullωIntro {g = g} φ = mkω ℓ
-      ( (λ n z → (g (z .fst) , ptω ℓ φ .fst n z) , refl)
-      , λ n z z' e → ΣPathP
-          ( cong (λ z → g (z .fst)) e
-          , FibωPathP ℓ (cong (λ z → f (g (z .fst))) e)
-              (φ .fst .snd n z z' e)))
+    private
+      V = Pullbackω {L = ∫ω ℓ Q} {M = ΔF ℓ ⟅ X ⟆} {R = ΔF ℓ ⟅ Y ⟆}
+        (πω ℓ Q) (ΔF ℓ .F-hom {x = Y} {y = X} f)
 
-    CartesianLiftωSETCod : UniversalElementⱽ' (ωSETCod ℓ) Y
-      (CartesianLiftPshSpec (SET ℓ [-, X ]) (ωSETCod ℓ) (ωSETCod ℓ [-][-, Q ]) f)
-    CartesianLiftωSETCod .vertexⱽ = Pullω f Q
-    CartesianLiftωSETCod .elementⱽ = pullωπ f Q
-    CartesianLiftωSETCod .universalⱽ _ .fst = pullωIntro
-    CartesianLiftωSETCod .universalⱽ _ .snd .fst φ =
-      ωSETCodHom≡ ℓ refl (reind-fstω _ _)
-    CartesianLiftωSETCod .universalⱽ _ .snd .snd ψ =
-      ωSETCodHom≡ ℓ refl (funExt λ n → funExt λ z →
-        ΣPathP (base n z
-        , FibωPathP ℓ (cong f (base n z))
-            (funExt⁻ (funExt⁻ (reind-fstω _ (ψ ωSETCod.⋆ᴰ pullωπ f Q)) n) z)))
-      where
-      base : ∀ n z → _ ≡ ψ .fst .fst n z .fst
-      base n z i = ψ .snd (~ i) .fst n z
+      Vext : ∀ {n} {w w' : V .fst .fst n} → w .fst ≡ w' .fst → w ≡ w'
+      Vext = PullbackωEq {L = ∫ω ℓ Q} {M = ΔF ℓ ⟅ X ⟆} {R = ΔF ℓ ⟅ Y ⟆}
+        (πω ℓ Q) (ΔF ℓ .F-hom {x = Y} {y = X} f)
+
+      toPb : ωHom (∫ωT ℓ (Pullω f Q)) (V .fst)
+      toPb .fst n z = (z .snd .fst , z .fst) , z .snd .snd
+      toPb .snd n z z' p =
+        Vext λ i → p i .snd .fst , p i .fst
+
+      fromPb : ωHom (V .fst) (∫ωT ℓ (Pullω f Q))
+      fromPb .fst n w = w .fst .snd , w .fst .fst , w .snd
+      fromPb .snd n w w' p = ΣPathP
+        ( (λ i → p i .fst .snd)
+        , FibωPathP ℓ {Q = Q} (λ i → f (p i .fst .snd))
+            λ i → p i .fst .fst)
+
+      transferred : CartesianLift (ωSETCod ℓ) f Q
+      transferred =
+        CartesianLiftChangeOfObjects R (Σω ℓ) ⦃ RReind ⦄ f
+          (isFibrationReindexChosenReind (Codomain (ωSET ℓ)) (ΔF ℓ)
+            ⦃ CodomainReind (ωSET ℓ) ⦄
+            (isFibrationCodomain PullbacksωSET) (Σω ℓ Q) Y f)
+          (Pullω f Q)
+          (isoR (toPb , isiso fromPb
+              (ωHom≡ {Y = V} refl) (ωHom≡ {Y = ∫ω ℓ (Pullω f Q)} refl))
+            (ωHom≡ {Y = ΔF ℓ ⟅ Y ⟆} refl))
+
+      pullωπ : ωSETCod.Hom[ f ][ Pullω f Q , Q ]
+      pullωπ = mkω ℓ ((λ n z → z .snd) , λ n z z' e i → e i .snd .fst)
+
+      pullωIntro : ∀ {W} {g : ⟨ W ⟩ → ⟨ Y ⟩} {c : ωFam ℓ W}
+        → ωSETCod.Hom[ (λ w → f (g w)) ][ c , Q ]
+        → ωSETCod.Hom[ g ][ c , Pullω f Q ]
+      pullωIntro {g = g} φ = mkω ℓ
+        ( (λ n z → (g (z .fst) , ptω ℓ φ .fst n z) , refl)
+        , λ n z z' e → ΣPathP
+            ( cong (λ z → g (z .fst)) e
+            , FibωPathP ℓ (cong (λ z → f (g (z .fst))) e)
+                (φ .fst .snd n z z' e)))
+
+    CartesianLiftωSETCod : CartesianLift (ωSETCod ℓ) f Q
+    CartesianLiftωSETCod .fst = Pullω f Q
+    CartesianLiftωSETCod .snd = improvePshIso (transferred .snd)
+      ( (λ _ hᴰ → hᴰ ωSETCod.⋆ᴰ pullωπ)
+      , funExt λ _ → funExt λ hᴰ → ωSETCodHom≡ ℓ refl refl)
+      ( (λ _ → pullωIntro)
+      , funExt λ _ → funExt λ φ → ωSETCodHom≡ ℓ refl
+          (funExt λ n → funExt λ z → ΣPathP (refl , FibωPathP ℓ refl refl)))
 
   isFibrationωSETCod : isFibration (ωSETCod ℓ)
-  isFibrationωSETCod Q Y f .fst = Pullω f Q
-  isFibrationωSETCod Q Y f .snd =
-    improvePshIso (REPRⱽ (CartesianLiftωSETCod f Q) .snd)
-      ( (λ _ hᴰ → hᴰ ωSETCod.⋆ᴰ pullωπ f Q)
-      , funExt λ _ → funExt λ hᴰ → ωSETCodHom≡ ℓ refl (reind-fstω _ _))
-      ((λ _ → pullωIntro f Q) , refl)
+  isFibrationωSETCod Q Y f = CartesianLiftωSETCod f Q
 
 module _ {ℓ : Level} where
   private

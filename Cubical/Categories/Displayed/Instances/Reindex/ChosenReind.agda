@@ -52,6 +52,18 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     reindexReind .ChosenReind.reind⟨_⟩ e = Dᴰ.reind⟨ cong (F ⟪_⟫) e ⟩
     reindexReind .ChosenReind.reind-filler e = Dᴰ.reind-filler (cong (F ⟪_⟫) e)
 
+  reindexCatIsoⱽChosenReind : ∀ {x} {a b : Dᴰ.ob[ F ⟅ x ⟆ ]}
+    → CatIsoⱽ Dᴰ a b → CatIsoⱽ reindexChosenReind a b
+  reindexCatIsoⱽChosenReind i .fst = Dᴰ.reind⟨ sym (F .F-id) ⟩ (i .fst)
+  reindexCatIsoⱽChosenReind i .snd .isIsoᴰ.invᴰ =
+    Dᴰ.reind⟨ sym (F .F-id) ⟩ (i .snd .isIsoᴰ.invᴰ)
+  reindexCatIsoⱽChosenReind i .snd .isIsoᴰ.secᴰ = Dᴰ.rectifyOut
+    (Dᴰ.reind-∫≡ _ _ ∙ Dᴰ.⟨ Dᴰ.reind-∫≡ _ _ ⟩⋆⟨ Dᴰ.reind-∫≡ _ _ ⟩
+    ∙ Dᴰ.F.≡in (i .snd .isIsoᴰ.secᴰ) ∙ sym (Dᴰ.reind-∫≡ _ _))
+  reindexCatIsoⱽChosenReind i .snd .isIsoᴰ.retᴰ = Dᴰ.rectifyOut
+    (Dᴰ.reind-∫≡ _ _ ∙ Dᴰ.⟨ Dᴰ.reind-∫≡ _ _ ⟩⋆⟨ Dᴰ.reind-∫≡ _ _ ⟩
+    ∙ Dᴰ.F.≡in (i .snd .isIsoᴰ.retᴰ) ∙ sym (Dᴰ.reind-∫≡ _ _))
+
   πChosenReind : Functorᴰ F reindexChosenReind Dᴰ
   πChosenReind .F-obᴰ x = x
   πChosenReind .F-homᴰ fᴰ = fᴰ

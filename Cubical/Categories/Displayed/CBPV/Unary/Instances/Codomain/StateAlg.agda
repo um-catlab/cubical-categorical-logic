@@ -3,6 +3,7 @@ module Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.StateAlg where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Foundations.Structure
 
 open import Cubical.Prop
@@ -14,7 +15,7 @@ open import Cubical.Data.Unit
 
 open import Cubical.Algebra.State
 open import Cubical.Categories.Category
-open import Cubical.Categories.Instances.Fiber
+open import Cubical.Categories.Instances.Fiber hiding (fiber)
 open import Cubical.Categories.Instances.TotalCategory using (∫C)
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (l to 𝒱; r to 𝒞)
@@ -33,14 +34,16 @@ open import Cubical.Categories.Displayed.CBPV.Unary.StateAlgEnrichment
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Vertical
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.Base
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.FromU
 
 module _ (ℓ : Level) where
   ∫SA : Category (ℓ-suc ℓ) ℓ
   ∫SA = ∫C (StateAlgCBPV {ℓ = ℓ} .fst)
 
   private
+    U = StateAlgForget {ℓ = ℓ}
+    Uᴰ = StateAlgForgetᴰ {ℓ = ℓ} {ℓᴰ = ℓ}
     module SAᴰ = Categoryᴰ (StateAlgCBPVᴰ ℓ ℓ)
-    module T = Categoryᴰ (Codomain ∫SA)
 
   ∫Alg : ∀ {B : StateAlgebra ℓ} → SAᴰ.ob[ 𝒞 , B ] → StateAlgebra ℓ
   ∫Alg {B} Bᴰ .fst .fst = Σ ⟨ B .fst ⟩ λ b → ⟨ Bᴰ .fst b ⟩
@@ -52,61 +55,18 @@ module _ (ℓ : Level) where
   projHomo Bᴰ .Homo.rd-hom _ _ _ p = cong fst p
   projHomo Bᴰ .Homo.wt-hom _ _ _ p = cong fst p
 
-  cmp : ∀ {c} → SAᴰ.ob[ c ] → T.ob[ c ]
-  cmp {𝒱 , A} P .fst =
-    𝒱 , (Σ ⟨ A ⟩ λ a → ⟨ P a ⟩) , isSetΣ (A .snd) λ a → P a .snd
-  cmp {𝒱 , A} P .snd = ı tt , fst
-  cmp {𝒞 , B} Bᴰ .fst = 𝒞 , ∫Alg Bᴰ
-  cmp {𝒞 , B} Bᴰ .snd = ı tt , fst , projHomo Bᴰ
+  ∫AlgCmp : ∀ {B} → Categoryᴰ.ob[_] (STATEALGᴰ ℓ ℓ) B
+    → Categoryᴰ.ob[_] (Codomain (STATEALG ℓ)) B
+  ∫AlgCmp Bᴰ = ∫Alg Bᴰ , fst , projHomo Bᴰ
 
   StateAlgCod : CBPVCatᴰ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
-  StateAlgCod = ChangeOfObjectsᴰ (Codomain ∫SA) cmp
+  StateAlgCod = UCod U Uᴰ ∫AlgCmp
 
   StateAlgCodReind : ChosenReind StateAlgCod
-  StateAlgCodReind = ChangeOfObjectsReind (Codomain ∫SA) cmp (CodomainReind ∫SA)
+  StateAlgCodReind = UCodReind U Uᴰ ∫AlgCmp
 
   private
     module Tᴰ = Categoryᴰ StateAlgCod
-
-  module _ {A : hSet ℓ} {B : StateAlgebra ℓ} (f : ⟨ A ⟩ → ⟨ B .fst ⟩)
-    (Bᴰ : SAᴰ.ob[ 𝒞 , B ]) where
-    private
-      fᵁ : ∫SA [ (𝒱 , A) , (𝒞 , B) ]
-      fᵁ = ı tt , f
-
-    Pullᵁ : SAᴰ.ob[ 𝒱 , A ]
-    Pullᵁ a = Fibᴰ ℓ (Bᴰ .fst) (f a)
-
-    pullᵁπ : Tᴰ.Hom[ fᵁ ][ Pullᵁ , Bᴰ ]
-    pullᵁπ .fst = ı tt , λ z → z .snd .fst
-    pullᵁπ .snd i = ı tt , λ z → z .snd .snd i
-
-    private
-      intro : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , A) ]}
-        → Tᴰ.Hom[ k ⋆⟨ ∫SA ⟩ fᵁ ][ c , Bᴰ ] → Tᴰ.Hom[ k ][ c , Pullᵁ ]
-      intro {𝒱 , W} {k = _ , k} gᴰ .fst .fst = ı tt
-      intro {𝒱 , W} {k = _ , k} gᴰ .fst .snd z =
-        k (z .fst) , gᴰ .fst .snd z , λ i → gᴰ .snd i .snd z
-      intro {𝒱 , W} {k = _ , k} gᴰ .snd = refl
-      intro {𝒞 , W} {k = ı () , _}
-
-      intro-β : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , A) ]}
-        (gᴰ : Tᴰ.Hom[ k ⋆⟨ ∫SA ⟩ fᵁ ][ c , Bᴰ ])
-        → intro gᴰ Tᴰ.⋆ᴰ pullᵁπ ≡ gᴰ
-      intro-β {𝒱 , W} {k = _ , k} gᴰ = Codomain≡ ∫SA refl refl
-      intro-β {𝒞 , W} {k = ı () , _}
-
-      intro-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , A) ]}
-        (hᴰ : Tᴰ.Hom[ k ][ c , Pullᵁ ])
-        → intro (hᴰ Tᴰ.⋆ᴰ pullᵁπ) ≡ hᴰ
-      intro-η {𝒱 , W} {k = _ , k} hᴰ =
-        Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ z →
-          ΣPathP ((λ i → hᴰ .snd (~ i) .snd z) , ΣPathP (refl ,
-            isProp→PathP (λ i → B .fst .snd _ _) _ _))))
-      intro-η {𝒞 , W} {k = ı () , _}
-
-    StateAlgCod-Uⱽ : CartesianLift StateAlgCod fᵁ Bᴰ
-    StateAlgCod-Uⱽ = mkCartesianLift StateAlgCod pullᵁπ intro intro-β intro-η
 
   private
     module Tᴰop = Categoryᴰ (StateAlgCod ^opᴰᴰ)
@@ -214,7 +174,7 @@ module _ (ℓ : Level) where
 
   StateAlgCodⱽ : MultCBPVCatⱽ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
   StateAlgCodⱽ .fst = StateAlgCod
-  StateAlgCodⱽ .snd .fst f Bᴰ = StateAlgCod-Uⱽ f Bᴰ
+  StateAlgCodⱽ .snd .fst f Bᴰ = UCod-Uⱽ U Uᴰ ∫AlgCmp f Bᴰ
   StateAlgCodⱽ .snd .snd f Aᴰ = StateAlgCod-Fⱽ f Aᴰ
 
   StateAlgCodState : StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ}) StateAlgCod
@@ -249,434 +209,73 @@ module _ (ℓ : Level) where
     Codomain≡ ∫SA _ ((λ i → (pᴰ i Tᴰ.⋆ᴰ Sᴰ) .fst)
       ∙ ΣPathP (refl , funExt λ _ → Homo.wt-hom' (Sᴰ .fst .snd .snd) _ _))
 
-  private
-    instance
-      StateAlgCodReindInst : ChosenReind StateAlgCod
-      StateAlgCodReindInst = StateAlgCodReind
-
-    module Tᴰ^op = Categoryᴰ (StateAlgCod ^opᴰ)
-
-  module _ {B : StateAlgebra ℓ} (Bᴰ : SAᴰ.ob[ 𝒞 , B ]) where
+  module _ {M B : StateAlgebra ℓ} (h : StateAlgHom M B) where
     private
+      module M = StateAlg (M .snd)
       module B = StateAlg (B .snd)
-      module ∫B = StateAlg (∫Alg Bᴰ .snd)
-
-    FibAlg : StateAlgᴰ (B .snd) (Fib ℓ (Bᴰ .fst))
-    FibAlg .StateAlgᴰ.rdᴰ u v =
-      ∫B.rd (u .fst) (v .fst) , cong₂ B.rd (u .snd) (v .snd)
-    FibAlg .StateAlgᴰ.wtᴰ b u = ∫B.wt b (u .fst) , cong (B.wt b) (u .snd)
-    FibAlg .StateAlgᴰ.wt-rdᴰ false _ _ u v =
-      ΣPathP (∫B.wt-rd false _ _ , isProp→PathP (λ i → B .fst .snd _ _) _ _)
-    FibAlg .StateAlgᴰ.wt-rdᴰ true _ _ u v =
-      ΣPathP (∫B.wt-rd true _ _ , isProp→PathP (λ i → B .fst .snd _ _) _ _)
-    FibAlg .StateAlgᴰ.rd-wtᴰ _ u =
-      ΣPathP (∫B.rd-wt _ , isProp→PathP (λ i → B .fst .snd _ _) _ _)
-    FibAlg .StateAlgᴰ.wt-wtᴰ _ _ _ u =
-      ΣPathP (∫B.wt-wt _ _ _ , isProp→PathP (λ i → B .fst .snd _ _) _ _)
-
-  𝟙ᶜ : ∀ {B : StateAlgebra ℓ} → SAᴰ.ob[ 𝒞 , B ]
-  𝟙ᶜ {B} = (λ _ → Unit* , isSetUnit*) , Unitⱽ (B .snd) ℓ
-
-  _×ᶜ_ : ∀ {B : StateAlgebra ℓ} → SAᴰ.ob[ 𝒞 , B ] → SAᴰ.ob[ 𝒞 , B ]
-    → SAᴰ.ob[ 𝒞 , B ]
-  (a ×ᶜ b) .fst = _×Cod_ (a .fst) (b .fst)
-  (a ×ᶜ b) .snd = Prodⱽ (FibAlg a) (FibAlg b)
-
-  module _ (X : hSet ℓ) where
-    private
-      ! : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , X) ]}
-        → Tᴰ.Hom[ k ][ c , 𝟙Cod {X = X} ]
-      ! {𝒱 , W} {k = _ , k} = (ı tt , λ z → k (z .fst) , tt*) , refl
-      ! {𝒞 , W} {k = ı () , _}
-
-      !-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , X) ]}
-        (hᴰ : Tᴰ.Hom[ k ][ c , 𝟙Cod {X = X} ]) → ! ≡ hᴰ
-      !-η {𝒱 , W} {k = _ , k} hᴰ = Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ z →
-        ΣPathP ((λ i → hᴰ .snd (~ i) .snd z) , refl)))
-      !-η {𝒞 , W} {k = ı () , _}
-
-    StateAlgCodValueTerminalⱽ : Terminalⱽ StateAlgCod (𝒱 , X)
-    StateAlgCodValueTerminalⱽ = mkTerminalⱽ StateAlgCod (𝟙Cod {X = X}) ! !-η
-
-    private
-      ¡ : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ (𝒱 , X) , w ]}
-        → Tᴰ.Hom[ k ][ 𝟘Cod {X = X} , c ]
-      ¡ {𝒱 , W} .fst .fst = ı tt
-      ¡ {𝒱 , W} .fst .snd (x , ())
-      ¡ {𝒱 , W} .snd i .fst = ı tt
-      ¡ {𝒱 , W} .snd i .snd (x , ())
-      ¡ {𝒞 , W} .fst .fst = ı tt
-      ¡ {𝒞 , W} .fst .snd (x , ())
-      ¡ {𝒞 , W} .snd i .fst = ı tt
-      ¡ {𝒞 , W} .snd i .snd (x , ())
-
-      ¡-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ (𝒱 , X) , w ]}
-        (hᴰ : Tᴰ.Hom[ k ][ 𝟘Cod {X = X} , c ]) → ¡ ≡ hᴰ
-      ¡-η {𝒱 , W} hᴰ = Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ { (x , ()) }))
-      ¡-η {𝒞 , W} hᴰ = Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ { (x , ()) }))
-
-    StateAlgCodValueInitialⱽ : Initialⱽ StateAlgCod (𝒱 , X)
-    StateAlgCodValueInitialⱽ = mkTerminalⱽ (StateAlgCod ^opᴰ) (𝟘Cod {X = X}) ¡ ¡-η
-
-  module _ (B : StateAlgebra ℓ) where
-    private
-      !H : ∀ {W} (k : StateAlgHom W B) (c : SAᴰ.ob[ 𝒞 , W ])
-        → Homo (λ z → k .fst (z .fst) , tt*)
-            (∫Alg c .snd) (∫Alg (𝟙ᶜ {B}) .snd)
-      !H k c .Homo.rd-hom _ _ _ p =
-        ΣPathP (Homo.rd-hom (k .snd) _ _ _ (cong fst p) , refl)
-      !H k c .Homo.wt-hom _ _ _ p =
-        ΣPathP (Homo.wt-hom (k .snd) _ _ _ (cong fst p) , refl)
-
-      ! : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒞 , B) ]}
-        → Tᴰ.Hom[ k ][ c , 𝟙ᶜ {B} ]
-      ! {𝒱 , W} {k = _ , k} = (ı tt , λ z → k (z .fst) , tt*) , refl
-      ! {𝒞 , W} {c} {_ , k} = (ı tt , (λ z → k .fst (z .fst) , tt*) , !H k c)
-        , ΣPathP (refl , ∫Homo≡ _ _ (B .fst .snd) refl)
-
-      !-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒞 , B) ]}
-        (hᴰ : Tᴰ.Hom[ k ][ c , 𝟙ᶜ {B} ]) → ! ≡ hᴰ
-      !-η {𝒱 , W} {k = _ , k} hᴰ = Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ z →
-        ΣPathP ((λ i → hᴰ .snd (~ i) .snd z) , refl)))
-      !-η {𝒞 , W} {k = _ , k} hᴰ = Codomain≡ ∫SA refl (ΣPathP (refl ,
-        ∫Homo≡ _ _ (∫Alg (𝟙ᶜ {B}) .fst .snd) (funExt λ z →
-          ΣPathP ((λ i → hᴰ .snd (~ i) .snd .fst z) , refl))))
-
-    StateAlgCodComputationTerminalⱽ : Terminalⱽ StateAlgCod (𝒞 , B)
-    StateAlgCodComputationTerminalⱽ = mkTerminalⱽ StateAlgCod (𝟙ᶜ {B}) ! !-η
-
-  module _ {X : hSet ℓ} (a b : SAᴰ.ob[ 𝒱 , X ]) where
-    private
-      π₁ : Tᴰ.Hom[_][_,_] {x = 𝒱 , X} {y = 𝒱 , X} (ı tt , λ x → x)
-        (_×Cod_ a b) a
-      π₁ = (ı tt , λ z → z .snd .fst .fst)
-        , λ i → ı tt , λ z → z .snd .fst .snd i
-      π₂ : Tᴰ.Hom[_][_,_] {x = 𝒱 , X} {y = 𝒱 , X} (ı tt , λ x → x)
-        (_×Cod_ a b) b
-      π₂ = (ı tt , λ z → z .snd .snd .fst)
-        , λ i → ı tt , λ z → z .snd .snd .snd i
-
-      pair : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , X) ]}
-        → Tᴰ.Hom[ k ][ c , a ] → Tᴰ.Hom[ k ][ c , b ]
-        → Tᴰ.Hom[ k ][ c , _×Cod_ a b ]
-      pair {𝒱 , W} {k = _ , k} g₁ g₂ =
-        (ı tt , λ z → k (z .fst)
-          , (g₁ .fst .snd z , λ i → g₁ .snd i .snd z)
-          , (g₂ .fst .snd z , λ i → g₂ .snd i .snd z)) , refl
-      pair {𝒞 , W} {k = ı () , _}
-
-      pair-β : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , X) ]}
-        (φ : Tᴰ.Hom[ k ][ c , a ] × Tᴰ.Hom[ k ][ c , b ])
-        → ( ChosenReind.reind⟨_⟩ StateAlgCodReind (Category.⋆IdR ∫SA k)
-                (pair (φ .fst) (φ .snd) Tᴰ.⋆ᴰ π₁)
-            , ChosenReind.reind⟨_⟩ StateAlgCodReind (Category.⋆IdR ∫SA k)
-                (pair (φ .fst) (φ .snd) Tᴰ.⋆ᴰ π₂))
-          ≡ φ
-      pair-β {𝒱 , W} {k = _ , k} _ =
-        ≡-× (Codomain≡ ∫SA refl refl) (Codomain≡ ∫SA refl refl)
-      pair-β {𝒞 , W} {k = ı () , _}
-
-      pair-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , X) ]}
-        (hᴰ : Tᴰ.Hom[ k ][ c , _×Cod_ a b ])
-        → pair (ChosenReind.reind⟨_⟩ StateAlgCodReind (Category.⋆IdR ∫SA k)
-              (hᴰ Tᴰ.⋆ᴰ π₁))
-            (ChosenReind.reind⟨_⟩ StateAlgCodReind (Category.⋆IdR ∫SA k)
-              (hᴰ Tᴰ.⋆ᴰ π₂))
-          ≡ hᴰ
-      pair-η {𝒱 , W} {k = _ , k} hᴰ =
-        Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ z →
-          ΣPathP ((λ i → hᴰ .snd (~ i) .snd z)
-            , ΣPathP (FibPathP ℓ _ refl , FibPathP ℓ _ refl))))
-      pair-η {𝒞 , W} {k = ı () , _}
-
-    StateAlgCodValueProductⱽ : BinProductⱽ StateAlgCod a b
-    StateAlgCodValueProductⱽ =
-      mkBinProductⱽ StateAlgCod (_×Cod_ a b) π₁ π₂ pair pair-β pair-η
-
-  module _ {X : hSet ℓ} (a b : SAᴰ.ob[ 𝒱 , X ]) where
-    private
-      σ₁ : Tᴰ.Hom[_][_,_] {x = 𝒱 , X} {y = 𝒱 , X} (ı tt , λ x → x)
-        a (_+Cod_ a b)
-      σ₁ = (ı tt , λ z → z .fst , inl (z .snd)) , refl
-      σ₂ : Tᴰ.Hom[_][_,_] {x = 𝒱 , X} {y = 𝒱 , X} (ı tt , λ x → x)
-        b (_+Cod_ a b)
-      σ₂ = (ı tt , λ z → z .fst , inr (z .snd)) , refl
-
-      case : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ (𝒱 , X) , w ]}
-        → Tᴰ.Hom[ k ][ a , c ] → Tᴰ.Hom[ k ][ b , c ]
-        → Tᴰ.Hom[ k ][ _+Cod_ a b , c ]
-      case {𝒱 , W} g h .fst .fst = ı tt
-      case {𝒱 , W} g h .fst .snd (x , inl p) = g .fst .snd (x , p)
-      case {𝒱 , W} g h .fst .snd (x , inr q) = h .fst .snd (x , q)
-      case {𝒱 , W} g h .snd i .fst = ı tt
-      case {𝒱 , W} g h .snd i .snd (x , inl p) = g .snd i .snd (x , p)
-      case {𝒱 , W} g h .snd i .snd (x , inr q) = h .snd i .snd (x , q)
-      case {𝒞 , W} g h .fst .fst = ı tt
-      case {𝒞 , W} g h .fst .snd (x , inl p) = g .fst .snd (x , p)
-      case {𝒞 , W} g h .fst .snd (x , inr q) = h .fst .snd (x , q)
-      case {𝒞 , W} g h .snd i .fst = ı tt
-      case {𝒞 , W} g h .snd i .snd (x , inl p) = g .snd i .snd (x , p)
-      case {𝒞 , W} g h .snd i .snd (x , inr q) = h .snd i .snd (x , q)
-
-    StateAlgCodValueCoProductⱽ : BinCoProductⱽ StateAlgCod a b
-    StateAlgCodValueCoProductⱽ =
-      mkBinProductⱽ (StateAlgCod ^opᴰ) (_+Cod_ a b) σ₁ σ₂ case
-        (λ { {𝒱 , W} _ → ≡-× (Codomain≡ ∫SA refl refl) (Codomain≡ ∫SA refl refl)
-           ; {𝒞 , W} _ → ≡-× (Codomain≡ ∫SA refl refl) (Codomain≡ ∫SA refl refl) })
-        (λ { {𝒱 , W} hᴰ → Codomain≡ ∫SA refl (ΣPathP (refl ,
-               funExt λ { (x , inl p) → refl ; (x , inr q) → refl }))
-           ; {𝒞 , W} hᴰ → Codomain≡ ∫SA refl (ΣPathP (refl ,
-               funExt λ { (x , inl p) → refl ; (x , inr q) → refl })) })
-
-  module _ {B : StateAlgebra ℓ} (a b : SAᴰ.ob[ 𝒞 , B ]) where
-    private
+      module h = Homo (h .snd)
       isSetB = B .fst .snd
 
-      π₁ : Tᴰ.Hom[_][_,_] {x = 𝒞 , B} {y = 𝒞 , B} (ı tt , (λ x → x) , idHomo)
-        (a ×ᶜ b) a
-      π₁ .fst = ı tt , (λ z → z .snd .fst .fst) , H
-        where
-        H : Homo (λ z → z .snd .fst .fst) (∫Alg (a ×ᶜ b) .snd) (∫Alg a .snd)
-        H .Homo.rd-hom _ _ _ p = cong (λ z → z .snd .fst .fst) p
-        H .Homo.wt-hom _ _ _ p = cong (λ z → z .snd .fst .fst) p
-      π₁ .snd = ΣPathP (refl , ∫Homo≡ _ _ isSetB λ i z → z .snd .fst .snd i)
+    FibAlg : StateAlgᴰ (B .snd) (fiber (h .fst))
+    FibAlg .StateAlgᴰ.rdᴰ u v =
+      M.rd (u .fst) (v .fst) , h.rd-hom' _ _ ∙ cong₂ B.rd (u .snd) (v .snd)
+    FibAlg .StateAlgᴰ.wtᴰ b u =
+      M.wt b (u .fst) , h.wt-hom' _ _ ∙ cong (B.wt b) (u .snd)
+    FibAlg .StateAlgᴰ.wt-rdᴰ false _ _ u v =
+      ΣPathP (M.wt-rd false _ _ , isProp→PathP (λ i → isSetB _ _) _ _)
+    FibAlg .StateAlgᴰ.wt-rdᴰ true _ _ u v =
+      ΣPathP (M.wt-rd true _ _ , isProp→PathP (λ i → isSetB _ _) _ _)
+    FibAlg .StateAlgᴰ.rd-wtᴰ _ u =
+      ΣPathP (M.rd-wt _ , isProp→PathP (λ i → isSetB _ _) _ _)
+    FibAlg .StateAlgᴰ.wt-wtᴰ _ _ _ u =
+      ΣPathP (M.wt-wt _ _ _ , isProp→PathP (λ i → isSetB _ _) _ _)
 
-      π₂ : Tᴰ.Hom[_][_,_] {x = 𝒞 , B} {y = 𝒞 , B} (ı tt , (λ x → x) , idHomo)
-        (a ×ᶜ b) b
-      π₂ .fst = ı tt , (λ z → z .snd .snd .fst) , H
-        where
-        H : Homo (λ z → z .snd .snd .fst) (∫Alg (a ×ᶜ b) .snd) (∫Alg b .snd)
-        H .Homo.rd-hom _ _ _ p = cong (λ z → z .snd .snd .fst) p
-        H .Homo.wt-hom _ _ _ p = cong (λ z → z .snd .snd .fst) p
-      π₂ .snd = ΣPathP (refl , ∫Homo≡ _ _ isSetB λ i z → z .snd .snd .snd i)
-
-      pair : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒞 , B) ]}
-        → Tᴰ.Hom[ k ][ c , a ] → Tᴰ.Hom[ k ][ c , b ]
-        → Tᴰ.Hom[ k ][ c , a ×ᶜ b ]
-      pair {𝒱 , W} {k = _ , k} g₁ g₂ =
-        (ı tt , λ z → k (z .fst)
-          , (g₁ .fst .snd z , λ i → g₁ .snd i .snd z)
-          , (g₂ .fst .snd z , λ i → g₂ .snd i .snd z)) , refl
-      pair {𝒞 , W} {c} {_ , k} g₁ g₂ .fst = ı tt , m , mH
-        where
-        m : ⟨ ∫Alg c .fst ⟩ → ⟨ ∫Alg (a ×ᶜ b) .fst ⟩
-        m z = k .fst (z .fst)
-          , (g₁ .fst .snd .fst z , λ i → g₁ .snd i .snd .fst z)
-          , (g₂ .fst .snd .fst z , λ i → g₂ .snd i .snd .fst z)
-        mH : Homo m (∫Alg c .snd) (∫Alg (a ×ᶜ b) .snd)
-        mH .Homo.rd-hom _ _ _ p =
-          ΣPathP (Homo.rd-hom (k .snd) _ _ _ (cong fst p)
-            , ΣPathP
-              ( ΣPathP (Homo.rd-hom (g₁ .fst .snd .snd) _ _ _ p
-                , isProp→PathP (λ i → isSetB _ _) _ _)
-              , ΣPathP (Homo.rd-hom (g₂ .fst .snd .snd) _ _ _ p
-                , isProp→PathP (λ i → isSetB _ _) _ _)))
-        mH .Homo.wt-hom _ _ _ p =
-          ΣPathP (Homo.wt-hom (k .snd) _ _ _ (cong fst p)
-            , ΣPathP
-              ( ΣPathP (Homo.wt-hom (g₁ .fst .snd .snd) _ _ _ p
-                , isProp→PathP (λ i → isSetB _ _) _ _)
-              , ΣPathP (Homo.wt-hom (g₂ .fst .snd .snd) _ _ _ p
-                , isProp→PathP (λ i → isSetB _ _) _ _)))
-      pair {𝒞 , W} {k = _ , k} g₁ g₂ .snd =
-        ΣPathP (refl , ∫Homo≡ _ _ isSetB refl)
-
-    StateAlgCodComputationProductⱽ : BinProductⱽ StateAlgCod a b
-    StateAlgCodComputationProductⱽ =
-      mkBinProductⱽ StateAlgCod (a ×ᶜ b) π₁ π₂ pair
-        (λ { {𝒱 , W} {g = _ , k} _ →
-               ≡-× (Codomain≡ ∫SA refl refl) (Codomain≡ ∫SA refl refl)
-           ; {𝒞 , W} {g = _ , k} _ → ≡-×
-               (Codomain≡ ∫SA refl
-                 (ΣPathP (refl , ∫Homo≡ _ _ (∫Alg a .fst .snd) refl)))
-               (Codomain≡ ∫SA refl
-                 (ΣPathP (refl , ∫Homo≡ _ _ (∫Alg b .fst .snd) refl))) })
-        (λ { {𝒱 , W} {g = _ , k} hᴰ →
-               Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ z →
-                 ΣPathP ((λ i → hᴰ .snd (~ i) .snd z)
-                   , ΣPathP (FibPathP ℓ _ refl , FibPathP ℓ _ refl))))
-           ; {𝒞 , W} {g = _ , k} hᴰ →
-               Codomain≡ ∫SA refl (ΣPathP (refl ,
-                 ∫Homo≡ _ _ (∫Alg (a ×ᶜ b) .fst .snd)
-                   (funExt λ z → ΣPathP ((λ i → hᴰ .snd (~ i) .snd .fst z)
-                     , ΣPathP (FibPathP ℓ _ refl , FibPathP ℓ _ refl))))) })
-
-  module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : SAᴰ.ob[ 𝒱 , A' ]) where
-    private
-      fⱽ : ∫SA [ (𝒱 , A) , (𝒱 , A') ]
-      fⱽ = ı tt , f
-
-    Pullⱽ : SAᴰ.ob[ 𝒱 , A ]
-    Pullⱽ a = Fibᴰ ℓ P (f a)
-
-    pullⱽπ : Tᴰ.Hom[ fⱽ ][ Pullⱽ , P ]
-    pullⱽπ .fst = ı tt , λ z → z .snd .fst
-    pullⱽπ .snd i = ı tt , λ z → z .snd .snd i
+    FibStateAlgᴰ : SAᴰ.ob[ 𝒞 , B ]
+    FibStateAlgᴰ .fst b .fst = fiber (h .fst) b
+    FibStateAlgᴰ .fst b .snd =
+      isSetΣ (M .fst .snd) λ _ → isProp→isSet (isSetB _ _)
+    FibStateAlgᴰ .snd = FibAlg
 
     private
-      intro : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , A) ]}
-        → Tᴰ.Hom[ k ⋆⟨ ∫SA ⟩ fⱽ ][ c , P ] → Tᴰ.Hom[ k ][ c , Pullⱽ ]
-      intro {𝒱 , W} {k = _ , k} gᴰ .fst .fst = ı tt
-      intro {𝒱 , W} {k = _ , k} gᴰ .fst .snd z =
-        k (z .fst) , gᴰ .fst .snd z , λ i → gᴰ .snd i .snd z
-      intro {𝒱 , W} {k = _ , k} gᴰ .snd = refl
-      intro {𝒞 , W} {k = ı () , _}
+      out : StateAlgHom (∫Alg FibStateAlgᴰ) M
+      out .fst z = z .snd .fst
+      out .snd .Homo.rd-hom _ _ _ p = cong (λ z → z .snd .fst) p
+      out .snd .Homo.wt-hom _ _ _ p = cong (λ z → z .snd .fst) p
 
-      intro-β : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , A) ]}
-        (gᴰ : Tᴰ.Hom[ k ⋆⟨ ∫SA ⟩ fⱽ ][ c , P ])
-        → intro gᴰ Tᴰ.⋆ᴰ pullⱽπ ≡ gᴰ
-      intro-β {𝒱 , W} {k = _ , k} gᴰ = Codomain≡ ∫SA refl refl
-      intro-β {𝒞 , W} {k = ı () , _}
+      into : StateAlgHom M (∫Alg FibStateAlgᴰ)
+      into .fst m = h .fst m , m , refl
+      into .snd .Homo.rd-hom _ _ _ p = ΣPathP (h.rd-hom _ _ _ p
+        , ΣPathP (p , isProp→PathP (λ i → isSetB _ _) _ _))
+      into .snd .Homo.wt-hom _ _ _ p = ΣPathP (h.wt-hom _ _ _ p
+        , ΣPathP (p , isProp→PathP (λ i → isSetB _ _) _ _))
 
-      intro-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒱 , A) ]}
-        (hᴰ : Tᴰ.Hom[ k ][ c , Pullⱽ ])
-        → intro (hᴰ Tᴰ.⋆ᴰ pullⱽπ) ≡ hᴰ
-      intro-η {𝒱 , W} {k = _ , k} hᴰ =
-        Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ z →
-          ΣPathP ((λ i → hᴰ .snd (~ i) .snd z) , ΣPathP (refl ,
-            isProp→PathP (λ i → A' .snd _ _) _ _))))
-      intro-η {𝒞 , W} {k = ı () , _}
-
-    StateAlgCodValueCartesianLift : CartesianLift StateAlgCod fⱽ P
-    StateAlgCodValueCartesianLift =
-      mkCartesianLift StateAlgCod pullⱽπ intro intro-β intro-η
-
-  module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : SAᴰ.ob[ 𝒱 , A ]) where
-    private
-      fⱽ : (∫SA ^op) [ (𝒱 , A') , (𝒱 , A) ]
-      fⱽ = ı tt , f
-
-    Pushⱽ : SAᴰ.ob[ 𝒱 , A' ]
-    Pushⱽ y .fst = Σ[ z ∈ Σ ⟨ A ⟩ (λ a → ⟨ P a ⟩) ] f (z .fst) ≡ y
-    Pushⱽ y .snd = isSetΣ (isSetΣ (A .snd) λ a → P a .snd)
-      λ _ → isProp→isSet (A' .snd _ _)
-
-    pushⱽσ : Tᴰ^op.Hom[ fⱽ ][ Pushⱽ , P ]
-    pushⱽσ .fst = ı tt , λ z → f (z .fst) , z , refl
-    pushⱽσ .snd = refl
-
-    private
-      intro : ∀ {w} {c : SAᴰ.ob[ w ]} {k : (∫SA ^op) [ w , (𝒱 , A') ]}
-        → Tᴰ^op.Hom[ k ⋆⟨ ∫SA ^op ⟩ fⱽ ][ c , P ]
-        → Tᴰ^op.Hom[ k ][ c , Pushⱽ ]
-      intro {𝒱 , W} {k = _ , k} gᴰ .fst =
-        ı tt , λ w → gᴰ .fst .snd (w .snd .fst)
-      intro {𝒱 , W} {k = _ , k} gᴰ .snd = ΣPathP (refl , funExt λ w →
-        (λ i → gᴰ .snd i .snd (w .snd .fst)) ∙ cong k (w .snd .snd))
-      intro {𝒞 , W} {k = _ , k} gᴰ .fst =
-        ı tt , λ w → gᴰ .fst .snd (w .snd .fst)
-      intro {𝒞 , W} {k = _ , k} gᴰ .snd = ΣPathP (refl , funExt λ w →
-        (λ i → gᴰ .snd i .snd (w .snd .fst)) ∙ cong k (w .snd .snd))
-
-      intro-β : ∀ {w} {c : SAᴰ.ob[ w ]} {k : (∫SA ^op) [ w , (𝒱 , A') ]}
-        (gᴰ : Tᴰ^op.Hom[ k ⋆⟨ ∫SA ^op ⟩ fⱽ ][ c , P ])
-        → intro gᴰ Tᴰ^op.⋆ᴰ pushⱽσ ≡ gᴰ
-      intro-β {𝒱 , W} {k = _ , k} gᴰ = Codomain≡ ∫SA refl refl
-      intro-β {𝒞 , W} {k = _ , k} gᴰ = Codomain≡ ∫SA refl refl
-
-      intro-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : (∫SA ^op) [ w , (𝒱 , A') ]}
-        (hᴰ : Tᴰ^op.Hom[ k ][ c , Pushⱽ ])
-        → intro (hᴰ Tᴰ^op.⋆ᴰ pushⱽσ) ≡ hᴰ
-      intro-η {𝒱 , W} {k = _ , k} hᴰ =
-        Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ w →
-          cong (hᴰ .fst .snd) (λ i →
-            w .snd .snd i , w .snd .fst , λ j → w .snd .snd (i ∧ j))))
-      intro-η {𝒞 , W} {k = _ , k} hᴰ =
-        Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ w →
-          cong (hᴰ .fst .snd) (λ i →
-            w .snd .snd i , w .snd .fst , λ j → w .snd .snd (i ∧ j))))
-
-    StateAlgCodValueOpcartesianLift : CartesianLift (StateAlgCod ^opᴰ) fⱽ P
-    StateAlgCodValueOpcartesianLift =
-      mkCartesianLift (StateAlgCod ^opᴰ) pushⱽσ intro intro-β intro-η
-
-  module _ {B B' : StateAlgebra ℓ} (ϕ : StateAlgHom B B')
-    (Bᴰ : SAᴰ.ob[ 𝒞 , B' ]) where
-    private
-      module B = StateAlg (B .snd)
-      module ϕ = Homo (ϕ .snd)
-
-      fᶜ : ∫SA [ (𝒞 , B) , (𝒞 , B') ]
-      fᶜ = ı tt , ϕ
-
-      reindFib : ∀ {y y'} → y ≡ y' → Fib ℓ (Bᴰ .fst) y → Fib ℓ (Bᴰ .fst) y'
-      reindFib p u = u .fst , u .snd ∙ p
-
-    Pullᶜ : SAᴰ.ob[ 𝒞 , B ]
-    Pullᶜ .fst b = Fibᴰ ℓ (Bᴰ .fst) (ϕ .fst b)
-    Pullᶜ .snd = reindexStateAlgᴰ (ϕ .snd) (FibAlg Bᴰ) (B' .fst .snd)
-      ⦃ record
-        { reind⟨_⟩ = reindFib
-        ; reind-filler = λ p u i → p i , u .fst , compPath-filler (u .snd) p i
-        } ⦄
-
-    pullᶜπ : Tᴰ.Hom[ fᶜ ][ Pullᶜ , Bᴰ ]
-    pullᶜπ .fst = ı tt , (λ z → z .snd .fst) , πH
-      where
-      πH : Homo (λ z → z .snd .fst) (∫Alg Pullᶜ .snd) (∫Alg Bᴰ .snd)
-      πH .Homo.rd-hom _ _ _ p = cong (λ z → z .snd .fst) p
-      πH .Homo.wt-hom _ _ _ p = cong (λ z → z .snd .fst) p
-    pullᶜπ .snd = ΣPathP (refl ,
-      ∫Homo≡ _ _ (B' .fst .snd) λ i z → z .snd .snd i)
-
-    private
-      intro : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒞 , B) ]}
-        → Tᴰ.Hom[ k ⋆⟨ ∫SA ⟩ fᶜ ][ c , Bᴰ ] → Tᴰ.Hom[ k ][ c , Pullᶜ ]
-      intro {𝒱 , W} {k = _ , k} gᴰ .fst .fst = ı tt
-      intro {𝒱 , W} {k = _ , k} gᴰ .fst .snd z =
-        k (z .fst) , gᴰ .fst .snd z , λ i → gᴰ .snd i .snd z
-      intro {𝒱 , W} {k = _ , k} gᴰ .snd = refl
-      intro {𝒞 , W} {c} {_ , k} gᴰ .fst = ı tt , m , mH
-        where
-        module k = Homo (k .snd)
-        m : ⟨ ∫Alg c .fst ⟩ → ⟨ ∫Alg Pullᶜ .fst ⟩
-        m z = k .fst (z .fst) , gᴰ .fst .snd .fst z
-          , λ i → gᴰ .snd i .snd .fst z
-        mH : Homo m (∫Alg c .snd) (∫Alg Pullᶜ .snd)
-        mH .Homo.rd-hom _ _ _ p = ΣPathP (k.rd-hom _ _ _ (cong fst p) ,
-          ΣPathP (Homo.rd-hom (gᴰ .fst .snd .snd) _ _ _ p
-            , isProp→PathP (λ i → B' .fst .snd _ _) _ _))
-        mH .Homo.wt-hom _ _ _ p = ΣPathP (k.wt-hom _ _ _ (cong fst p) ,
-          ΣPathP (Homo.wt-hom (gᴰ .fst .snd .snd) _ _ _ p
-            , isProp→PathP (λ i → B' .fst .snd _ _) _ _))
-      intro {𝒞 , W} {k = _ , k} gᴰ .snd = ΣPathP (refl ,
-        ∫Homo≡ _ _ (B .fst .snd) refl)
-
-      intro-β : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒞 , B) ]}
-        (gᴰ : Tᴰ.Hom[ k ⋆⟨ ∫SA ⟩ fᶜ ][ c , Bᴰ ])
-        → intro gᴰ Tᴰ.⋆ᴰ pullᶜπ ≡ gᴰ
-      intro-β {𝒱 , W} {k = _ , k} gᴰ = Codomain≡ ∫SA refl refl
-      intro-β {𝒞 , W} {k = _ , k} gᴰ = Codomain≡ ∫SA refl (ΣPathP (refl ,
-        ∫Homo≡ _ _ (∫Alg Bᴰ .fst .snd) refl))
-
-      intro-η : ∀ {w} {c : SAᴰ.ob[ w ]} {k : ∫SA [ w , (𝒞 , B) ]}
-        (hᴰ : Tᴰ.Hom[ k ][ c , Pullᶜ ])
-        → intro (hᴰ Tᴰ.⋆ᴰ pullᶜπ) ≡ hᴰ
-      intro-η {𝒱 , W} {k = _ , k} hᴰ =
-        Codomain≡ ∫SA refl (ΣPathP (refl , funExt λ z →
-          ΣPathP ((λ i → hᴰ .snd (~ i) .snd z) , ΣPathP (refl ,
-            isProp→PathP (λ i → B' .fst .snd _ _) _ _))))
-      intro-η {𝒞 , W} {k = _ , k} hᴰ = Codomain≡ ∫SA refl (ΣPathP (refl ,
-        ∫Homo≡ _ _ (∫Alg Pullᶜ .fst .snd) (funExt λ z →
-          ΣPathP ((λ i → hᴰ .snd (~ i) .snd .fst z) , ΣPathP (refl ,
-            isProp→PathP (λ i → B' .fst .snd _ _) _ _)))))
-
-    StateAlgCodComputationCartesianLift : CartesianLift StateAlgCod fᶜ Bᴰ
-    StateAlgCodComputationCartesianLift =
-      mkCartesianLift StateAlgCod pullᶜπ intro intro-β intro-η
+    FibStateAlgIso : Σ[ e ∈ CatIso (STATEALG ℓ) (∫Alg FibStateAlgᴰ) M ]
+      e .fst ⋆⟨ STATEALG ℓ ⟩ h ≡ ∫AlgCmp FibStateAlgᴰ .snd
+    FibStateAlgIso .fst .fst = out
+    FibStateAlgIso .fst .snd .isIso.inv = into
+    FibStateAlgIso .fst .snd .isIso.sec = ∫Homo≡ _ _ (M .fst .snd) refl
+    FibStateAlgIso .fst .snd .isIso.ret =
+      ∫Homo≡ _ _ (∫Alg FibStateAlgᴰ .fst .snd) (funExt λ z i →
+        z .snd .snd i , z .snd .fst , λ j → z .snd .snd (i ∧ j))
+    FibStateAlgIso .snd =
+      ∫Homo≡ _ _ isSetB (funExt λ z → z .snd .snd)
 
   StateAlgCodAddⱽ : AddCBPVCatⱽ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
   StateAlgCodAddⱽ .fst = StateAlgCodⱽ
-  StateAlgCodAddⱽ .snd .fst = StateAlgCodValueTerminalⱽ
-  StateAlgCodAddⱽ .snd .snd .fst = StateAlgCodValueProductⱽ
-  StateAlgCodAddⱽ .snd .snd .snd .fst f = StateAlgCodValueCartesianLift f
-  StateAlgCodAddⱽ .snd .snd .snd .snd .fst = StateAlgCodValueInitialⱽ
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .fst = StateAlgCodValueCoProductⱽ
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .fst f =
-    StateAlgCodValueOpcartesianLift f
+  StateAlgCodAddⱽ .snd .fst = ValueTerminalsⱽUCod U Uᴰ ∫AlgCmp
+  StateAlgCodAddⱽ .snd .snd .fst = ValueBinProductsⱽUCod U Uᴰ ∫AlgCmp
+  StateAlgCodAddⱽ .snd .snd .snd .fst = ValueCartesianLiftsUCod U Uᴰ ∫AlgCmp
+  StateAlgCodAddⱽ .snd .snd .snd .snd .fst = ValueInitialsⱽUCod U Uᴰ ∫AlgCmp
+  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .fst =
+    ValueBinCoProductsⱽUCod U Uᴰ ∫AlgCmp
+  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .fst =
+    ValueOpcartesianLiftsUCod U Uᴰ ∫AlgCmp
   StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .fst =
-    StateAlgCodComputationTerminalⱽ
+    ComputationTerminalsⱽUCod U Uᴰ ∫AlgCmp StateAlgFree PullbacksSTATEALG
+      FibStateAlgᴰ FibStateAlgIso
   StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst =
-    StateAlgCodComputationProductⱽ
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd f =
-    StateAlgCodComputationCartesianLift f
+    ComputationBinProductsⱽUCod U Uᴰ ∫AlgCmp StateAlgFree PullbacksSTATEALG
+      FibStateAlgᴰ FibStateAlgIso
+  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd =
+    ComputationCartesianLiftsUCod U Uᴰ ∫AlgCmp StateAlgFree PullbacksSTATEALG
+      FibStateAlgᴰ FibStateAlgIso

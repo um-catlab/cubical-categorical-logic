@@ -22,6 +22,8 @@ open import Cubical.Categories.Instances.Sets.Properties
 open import Cubical.Categories.Instances.TotalCategory as TotalCat
 open import Cubical.Categories.Limits.BinProduct.More using (BinProducts)
 open import Cubical.Categories.Limits.Terminal.More using (Terminal')
+open import Cubical.Categories.Limits.Pullback.Alt
+  using (Pullback; Pullbacks; Slice)
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Representable.More
 
@@ -149,3 +151,55 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
 
     BinProductsMODEL : BinProducts (MODEL ℓSET)
     BinProductsMODEL = BinProductsᴰNotation.∫bp BinProductsMODELOver
+
+    module _ {L M R : MODEL ℓSET .ob}
+      (f : MODEL ℓSET [ L , M ]) (g : MODEL ℓSET [ R , M ]) where
+      PullbackModel : Model ℓSET
+      PullbackModel =
+        ∫Model {M = R} (_*_ {M = R} {N = M} g (FiberModelᴰ {M = L} {N = M} f))
+
+      private
+        P = PullbackModel
+        isSetHomTo : ∀ {W} → isSet (MODEL ℓSET [ W , M ])
+        isSetHomTo {W} = MODEL ℓSET .isSetHom {x = W} {y = M}
+
+        π₁ : MODEL ℓSET [ P , L ]
+        π₁ .fst z = z .snd .fst
+        π₁ .snd op γ op⟨γ⟩ p = cong (λ z → z .snd .fst) p
+
+        π₂ : MODEL ℓSET [ P , R ]
+        π₂ .fst = fst
+        π₂ .snd op γ op⟨γ⟩ p = cong fst p
+
+      PullbackMODEL : Pullback (MODEL ℓSET) {m = M} {l = L} {r = R} f g
+      PullbackMODEL .vertex .fst = P
+      PullbackMODEL .vertex .snd =
+        Category._⋆_ (MODEL ℓSET) {x = P} {y = R} {z = M} π₂ g
+      PullbackMODEL .element .fst .fst = π₁
+      PullbackMODEL .element .fst .snd =
+        isFaithfulMODELForget P M _ _ (funExt λ z → z .snd .snd)
+      PullbackMODEL .element .snd = π₂ , refl
+      PullbackMODEL .universal (W , u) = isIsoToIsEquiv
+        ( (λ ps → pair ps
+            , isFaithfulMODELForget W M _ _ (cong fst (ps .snd .snd)))
+        , (λ _ → ΣPathP
+            ( Σ≡Prop (λ _ → isSetHomTo {W} _ _)
+                (isFaithfulMODELForget W L _ _ refl)
+            , Σ≡Prop (λ _ → isSetHomTo {W} _ _)
+                (isFaithfulMODELForget W R _ _ refl)))
+        , λ _ → Σ≡Prop (λ _ → isSetHomTo {W} _ _) (isFaithfulMODELForget W P _ _
+            (funExt λ w → ΣPathP (refl , ΣPathPProp
+              (λ _ → M .fst .snd _ _) refl))))
+        where
+        pair : (Slice (MODEL ℓSET) M [ (W , u) , (L , f) ])
+          × (Slice (MODEL ℓSET) M [ (W , u) , (R , g) ])
+          → MODEL ℓSET [ W , P ]
+        pair (p₁ , p₂) .fst w = p₂ .fst .fst w , p₁ .fst .fst w ,
+          λ i → (p₁ .snd ∙ sym (p₂ .snd)) i .fst w
+        pair (p₁ , p₂) .snd op γ op⟨γ⟩ q = ΣPathP
+          ( p₂ .fst .snd op γ op⟨γ⟩ q
+          , ΣPathPProp (λ _ → M .fst .snd _ _) (p₁ .fst .snd op γ op⟨γ⟩ q))
+
+    PullbacksMODEL : Pullbacks (MODEL ℓSET)
+    PullbacksMODEL {l = L} {m = M} {r = R} =
+      PullbackMODEL {L = L} {M = M} {R = R}

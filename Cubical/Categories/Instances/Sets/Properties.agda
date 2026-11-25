@@ -7,6 +7,7 @@ open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Structure
 open import Cubical.Foundations.Function
+open import Cubical.Functions.FunExtEquiv
 
 open import Cubical.Data.Sigma
 open import Cubical.Data.Sum as Sum
@@ -30,6 +31,7 @@ open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Limits.IndexedProduct.Base
 open import Cubical.Categories.Limits.Pullback.Alt
+open import Cubical.Categories.Limits.LocallyCartesianClosed.Base
 
 private
   variable ℓ ℓC ℓC' : Level
@@ -183,3 +185,27 @@ module _ {ℓSET : Level} where
                      (ΣPathPProp (λ _ → isSet→ (m .snd) _ _) refl))) ,
       λ _ → ΣPathP ((funExt λ _ → ΣPathPProp (λ _ → Eq.isSet→isSetEq (m .snd)) refl) ,
                      isProp→PathP (λ _ → isSet→ (m .snd) _ _) _ _)
+
+  SliceExponentialsSET : SliceExponentials (SET ℓSET) PullbacksSET
+  SliceExponentialsSET m a b .vertex .fst .fst =
+    Σ[ x ∈ ⟨ m ⟩ ] (fiber (a .snd) x → fiber (b .snd) x)
+  SliceExponentialsSET m a b .vertex .fst .snd =
+    isSetΣ (m .snd) λ x → isSet→
+      (isSetΣ (b .fst .snd) λ _ → isProp→isSet (m .snd _ _))
+  SliceExponentialsSET m a b .vertex .snd = fst
+  SliceExponentialsSET m a b .element .fst w =
+    w .fst .fst .snd (w .fst .snd , sym (w .snd)) .fst
+  SliceExponentialsSET m a b .element .snd = funExt λ w →
+    w .fst .fst .snd (w .fst .snd , sym (w .snd)) .snd
+  SliceExponentialsSET m a b .universal (Z , ζ) = isIsoToIsEquiv
+    ( (λ g → (λ z → ζ z , λ u →
+          g .fst ((z , u .fst) , sym (u .snd))
+        , funExt⁻ (g .snd) ((z , u .fst) , sym (u .snd)))
+      , refl)
+    , (λ g → ΣPathPProp (λ _ → isSet→ (m .snd) _ _) (funExt λ w →
+        cong (g .fst) (ΣPathP (refl , m .snd _ _ _ _))))
+    , λ h → ΣPathPProp (λ _ → isSet→ (m .snd) _ _) (funExt λ z → ΣPathP
+        ( sym (funExt⁻ (h .snd) z)
+        , funExtDep λ {u₀} {u₁} pu → ΣPathPProp (λ _ → m .snd _ _)
+            (cong (λ u → h .fst z .snd u .fst)
+              (ΣPathPProp (λ _ → m .snd _ _) (λ i → pu i .fst))))))

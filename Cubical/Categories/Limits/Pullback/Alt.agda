@@ -86,6 +86,10 @@ module _ (C : Category ℓ ℓ') where
     _/_ = Slice
 
   module _ {m : C.ob} where
+    Slice≡ : ∀ {Z Y : Category.ob (Slice m)} {f g : Slice m [ Z , Y ]}
+      → f .fst ≡ g .fst → f ≡ g
+    Slice≡ = ΣPathPProp (λ _ → C.isSetHom _ _)
+
     module _ {l r} (f : C [ l , m ]) (g : C [ r , m ]) where
       Pullback : Type _
       Pullback = BinProduct (Slice m) ((l , f) , (r , g))
@@ -117,14 +121,12 @@ module _ {C : Category ℓ ℓ'} where
        pbCommutes : pbπ₁ C.⋆ f ≡ pbπ₂ C.⋆ g
        pbCommutes = bp.π₁ .snd ∙ sym (bp.π₂ .snd)
 
-     opaque
-       pbIntro : ∀ {Γ} →
-         (f' : C [ Γ , l ]) → (g' : C [ Γ , r ]) →
-         f' C.⋆ f ≡ g' C.⋆ g → C [ Γ , vert ]
-       pbIntro f' g' e = ((f' , e) bp.,p (g' , refl)) .fst
+     pbIntro : ∀ {Γ} →
+       (f' : C [ Γ , l ]) → (g' : C [ Γ , r ]) →
+       f' C.⋆ f ≡ g' C.⋆ g → C [ Γ , vert ]
+     pbIntro f' g' e = ((f' , e) bp.,p (g' , refl)) .fst
 
      opaque
-       unfolding pbIntro
        pbβ₁ : ∀ {Γ} {f' : C [ Γ , l ]} {g' : C [ Γ , r ]} {e : f' C.⋆ f ≡ g' C.⋆ g}
          → pbIntro f' g' e C.⋆ pbπ₁ ≡ f'
        pbβ₁ = cong fst bp.×β₁

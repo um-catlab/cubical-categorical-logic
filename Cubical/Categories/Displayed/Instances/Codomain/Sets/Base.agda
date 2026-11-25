@@ -174,47 +174,56 @@ module _ {ℓ : Level} where
   private
     F = Σcmp ℓ .Functorᴰ.F-obᴰ
 
+  𝟙CodIso : ∀ {X : hSet ℓ} → Iso ⟨ ∫El ℓ (𝟙Cod {X}) ⟩ ⟨ X ⟩
+  𝟙CodIso = iso fst (λ x → x , tt*) (λ _ → refl) (λ _ → refl)
+
   TerminalsⱽSETCod : Terminalsⱽ (SETCod ℓ)
   TerminalsⱽSETCod X =
     TerminalⱽChangeOfObjects (Codomain (SET ℓ)) F (TerminalsⱽCodomain X) 𝟙Cod
-      (CatIsoⱽCodomain (SET ℓ) (fst , isiso (λ x → x , tt*) refl refl) refl)
+      (CatIsoⱽCodomain (SET ℓ) (Iso→CatIso {A = ∫El ℓ 𝟙Cod} {B = X} 𝟙CodIso)
+        refl)
 
   module _ {X : hSet ℓ} (a b : SETᴰ.ob[ X ]) where
-    private
-      V = PullbacksSET {l = ∫El ℓ a} {m = X} {r = ∫El ℓ b} fst fst .vertex
-
-      ×Cod→pb : ⟨ ∫El ℓ (a ×Cod b) ⟩ → ⟨ V .fst ⟩
-      ×Cod→pb z = (z .snd .fst .fst , z .snd .snd .fst)
-        , z .snd .fst .snd ∙ sym (z .snd .snd .snd)
-
-      pb→×Cod : ⟨ V .fst ⟩ → ⟨ ∫El ℓ (a ×Cod b) ⟩
-      pb→×Cod w =
-        w .fst .fst .fst , (w .fst .fst , refl) , (w .fst .snd , sym (w .snd))
+    ×CodIso : Iso ⟨ ∫El ℓ (a ×Cod b) ⟩
+      (Σ[ (x , y) ∈ ⟨ ∫El ℓ a ⟩ × ⟨ ∫El ℓ b ⟩ ] x .fst ≡ y .fst)
+    ×CodIso .Iso.fun z = (z .snd .fst .fst , z .snd .snd .fst)
+      , z .snd .fst .snd ∙ sym (z .snd .snd .snd)
+    ×CodIso .Iso.inv w =
+      w .fst .fst .fst , (w .fst .fst , refl) , (w .fst .snd , sym (w .snd))
+    ×CodIso .Iso.sec w = ΣPathP (refl , X .snd _ _ _ _)
+    ×CodIso .Iso.ret z = ΣPathP
+      ( z .snd .fst .snd
+      , ΣPathP
+        ( ΣPathPProp (λ _ → X .snd _ _) refl
+        , ΣPathPProp (λ _ → X .snd _ _) refl))
 
     BinProductsⱽSETCod' : BinProductⱽ (SETCod ℓ) a b
     BinProductsⱽSETCod' =
       BinProductⱽChangeOfObjects (Codomain (SET ℓ)) F
         (BinProductsⱽCodomain PullbacksSET (F a) (F b)) (a ×Cod b)
         (CatIsoⱽCodomain (SET ℓ)
-          ( ×Cod→pb
-          , isiso pb→×Cod
-              (funExt λ w → ΣPathP (refl , X .snd _ _ _ _))
-              (funExt λ z → ΣPathP
-                ( z .snd .fst .snd
-                , ΣPathP
-                  ( ΣPathPProp (λ _ → X .snd _ _) refl
-                  , ΣPathPProp (λ _ → X .snd _ _) refl))))
+          (Iso→CatIso {A = ∫El ℓ (a ×Cod b)}
+            {B = PullbacksSET {l = ∫El ℓ a} {m = X} {r = ∫El ℓ b} fst fst
+              .vertex .fst}
+            (×CodIso))
           (funExt λ z → z .snd .fst .snd))
 
   BinProductsⱽSETCod : BinProductsⱽ (SETCod ℓ)
   BinProductsⱽSETCod = BinProductsⱽSETCod'
 
+  PullCodIso : ∀ {X Y : hSet ℓ} (f : ⟨ Y ⟩ → ⟨ X ⟩) (Q : SETᴰ.ob[ X ])
+    → Iso ⟨ ∫El ℓ (Pull f Q) ⟩
+        (Σ[ (w , y) ∈ ⟨ ∫El ℓ Q ⟩ × ⟨ Y ⟩ ] w .fst ≡ f y)
+  PullCodIso f Q = iso (λ z → (z .snd .fst , z .fst) , z .snd .snd)
+    (λ w → w .fst .snd , w .fst .fst , w .snd) (λ _ → refl) (λ _ → refl)
+
   PullIso : ∀ {X Y : hSet ℓ} (f : ⟨ Y ⟩ → ⟨ X ⟩) (Q : SETᴰ.ob[ X ])
     → CatIsoⱽ (Codomain (SET ℓ)) (F (Pull f Q))
         (isFibrationCodomain PullbacksSET (F Q) Y f .fst)
   PullIso f Q = CatIsoⱽCodomain (SET ℓ)
-    ( (λ z → (z .snd .fst , z .fst) , z .snd .snd)
-    , isiso (λ w → w .fst .snd , w .fst .fst , w .snd) refl refl)
+    (Iso→CatIso {A = ∫El ℓ (Pull f Q)}
+      {B = isFibrationCodomain PullbacksSET (F Q) _ f .fst .fst}
+      (PullCodIso f Q))
     refl
 
   isFibrationSETCod : isFibration (SETCod ℓ)
@@ -222,24 +231,29 @@ module _ {ℓ : Level} where
     CartesianLiftChangeOfObjects (Codomain (SET ℓ)) F f
       (isFibrationCodomain PullbacksSET (F Q) Y f) (Pull f Q) (PullIso f Q)
 
+  PushCodIso : ∀ {X Y : hSet ℓ} (f : ⟨ X ⟩ → ⟨ Y ⟩) (P : SETᴰ.ob[ X ])
+    → Iso ⟨ ∫El ℓ (Push f P) ⟩ ⟨ ∫El ℓ P ⟩
+  PushCodIso f P = iso (λ w → w .snd .fst) (λ z → f (z .fst) , z , refl)
+    (λ _ → refl)
+    (λ w i → w .snd .snd i , w .snd .fst , λ j → w .snd .snd (i ∧ j))
+
   isOpfibrationSETCod : isFibration (SETCod ℓ ^opᴰ)
   isOpfibrationSETCod {X} P Y f =
     OpcartesianLiftChangeOfObjects (Codomain (SET ℓ)) F f
       (isOpfibrationCodomain (F P) Y f) (Push f P)
       (CatIsoⱽCodomain^op (SET ℓ)
-        ( (λ w → w .snd .fst)
-        , isiso (λ z → f (z .fst) , z , refl) refl
-            (funExt λ w i →
-              w .snd .snd i , w .snd .fst , λ j → w .snd .snd (i ∧ j)))
+        (Iso→CatIso {A = ∫El ℓ (Push f P)} {B = ∫El ℓ P} (PushCodIso f P))
         (funExt λ w → w .snd .snd))
+
+  𝟘CodIso : ∀ {X : hSet ℓ} → Iso ⟨ ∫El ℓ (𝟘Cod {X}) ⟩ (⊥* {ℓ})
+  𝟘CodIso = iso (λ z → z .snd) (λ ()) (λ ()) (λ { (_ , ()) })
 
   InitialsⱽSETCod : Initialsⱽ (SETCod ℓ)
   InitialsⱽSETCod X =
     InitialⱽChangeOfObjects (Codomain (SET ℓ)) F
       (InitialsⱽCodomain InitialSET X) 𝟘Cod
       (CatIsoⱽCodomain^op (SET ℓ)
-        ( (λ z → z .snd)
-        , isiso (λ ()) (funExt λ ()) (funExt λ { (_ , ()) }))
+        (Iso→CatIso {A = ∫El ℓ 𝟘Cod} {B = InitialSET .vertex} 𝟘CodIso)
         (funExt λ { (_ , ()) }))
 
   module _ {X : hSet ℓ} (a b : SETᴰ.ob[ X ]) where
@@ -252,19 +266,21 @@ module _ {ℓ : Level} where
       ⊎→+Cod (inl z) = z .fst , inl (z .snd)
       ⊎→+Cod (inr z) = z .fst , inr (z .snd)
 
-      +Cod-tri : ∀ z → Sum.rec fst fst (+Cod→⊎ z) ≡ z .fst
-      +Cod-tri (x , inl p) = refl
-      +Cod-tri (x , inr q) = refl
+    +CodIso : Iso ⟨ ∫El ℓ (a +Cod b) ⟩ (⟨ ∫El ℓ a ⟩ ⊎ ⟨ ∫El ℓ b ⟩)
+    +CodIso = iso +Cod→⊎ ⊎→+Cod (Sum.elim (λ _ → refl) (λ _ → refl))
+      λ { (x , inl p) → refl ; (x , inr q) → refl }
+
+    +Cod-tri : ∀ z → Sum.rec fst fst (+Cod→⊎ z) ≡ z .fst
+    +Cod-tri (x , inl p) = refl
+    +Cod-tri (x , inr q) = refl
 
     BinCoProductsⱽSETCod' : BinCoProductⱽ (SETCod ℓ) a b
     BinCoProductsⱽSETCod' =
       BinCoProductⱽChangeOfObjects (Codomain (SET ℓ)) F
         (BinCoProductsⱽCodomain BinCoProductsSET (F a) (F b)) (a +Cod b)
         (CatIsoⱽCodomain^op (SET ℓ)
-          ( +Cod→⊎
-          , isiso ⊎→+Cod
-              (funExt (Sum.elim (λ _ → refl) (λ _ → refl)))
-              (funExt λ { (x , inl p) → refl ; (x , inr q) → refl }))
+          (Iso→CatIso {A = ∫El ℓ (a +Cod b)}
+            {B = BinCoProductsSET (F a .fst , F b .fst) .vertex} +CodIso)
           (funExt +Cod-tri))
 
   BinCoProductsⱽSETCod : BinCoProductsⱽ (SETCod ℓ)

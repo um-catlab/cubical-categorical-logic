@@ -14,7 +14,8 @@ open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Limits.BinProduct.More
-open import Cubical.Categories.Limits.Pullback.Alt using (Pullbacks; Slice)
+open import Cubical.Categories.Limits.Pullback.Alt
+  using (Pullback; Pullbacks; Slice)
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Instances.Codomain.Base
@@ -42,22 +43,21 @@ module _ {C : Category ℓC ℓC'} where
   TerminalsⱽCodomain x .snd .nIso _ .snd .snd h =
     Codomain≡ C refl (sym (h .snd) ∙ C.⋆IdR _)
 
-  module _ (pb : Pullbacks C) where
+  module _ {m} (a b : Cod.ob[ m ]) (pbab : Pullback C (a .snd) (b .snd)) where
     private
-      pbIso : ∀ {m} (a b : Cod.ob[ m ])
-        → PshIso (Slice C m [-, pb (a .snd) (b .snd) .vertex ])
-            (BinProductProf (Slice C m) ⟅ a , b ⟆)
-      pbIso a b = UniversalElementNotation.asPshIso (pb (a .snd) (b .snd))
+      pbIso : PshIso (Slice C m [-, pbab .vertex ])
+        (BinProductProf (Slice C m) ⟅ a , b ⟆)
+      pbIso = UniversalElementNotation.asPshIso pbab
 
-    BinProductsⱽCodomain : BinProductsⱽ (Codomain C)
-    BinProductsⱽCodomain {m} a b .fst = pb (a .snd) (b .snd) .vertex
-    BinProductsⱽCodomain {m} a b .snd .trans .N-ob (Γ , c , k) =
-      pbIso a b .trans .N-ob (c .fst , c .snd C.⋆ k)
-    BinProductsⱽCodomain {m} a b .snd .trans .N-hom
+    BinProductⱽCodomain : BinProductⱽ (Codomain C) a b
+    BinProductⱽCodomain .fst = pbab .vertex
+    BinProductⱽCodomain .snd .trans .N-ob (Γ , c , k) =
+      pbIso .trans .N-ob (c .fst , c .snd C.⋆ k)
+    BinProductⱽCodomain .snd .trans .N-hom
       (Δ , d , k') (Γ , c , k) (γ , γᴰ , e) h =
-      cong (pbIso a b .trans .N-ob (d .fst , d .snd C.⋆ k'))
+      cong (pbIso .trans .N-ob (d .fst , d .snd C.⋆ k'))
         (Codomain≡ C refl (Codomain-reind-fst C e _))
-      ∙ pbIso a b .trans .N-hom _ _ σ h
+      ∙ pbIso .trans .N-hom _ _ σ h
       ∙ ΣPathP
         ( Codomain≡ C refl (sym (Codomain-reind-fst C e _))
         , Codomain≡ C refl (sym (Codomain-reind-fst C e _)))
@@ -69,5 +69,8 @@ module _ {C : Category ℓC ℓC'} where
         ∙ cong (C._⋆ k) (γᴰ .snd)
         ∙ C.⋆Assoc _ _ _
         ∙ cong (d .snd C.⋆_) e
-    BinProductsⱽCodomain {m} a b .snd .nIso (Γ , c , k) =
-      pbIso a b .nIso (c .fst , c .snd C.⋆ k)
+    BinProductⱽCodomain .snd .nIso (Γ , c , k) =
+      pbIso .nIso (c .fst , c .snd C.⋆ k)
+
+  BinProductsⱽCodomain : Pullbacks C → BinProductsⱽ (Codomain C)
+  BinProductsⱽCodomain pb a b = BinProductⱽCodomain a b (pb (a .snd) (b .snd))

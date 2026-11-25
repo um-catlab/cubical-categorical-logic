@@ -68,6 +68,22 @@ module _ (C : Category ℓC ℓC') where
   CodomainReind .reind⟨_⟩ {a = a} e φ .snd = φ .snd ∙ cong (a .snd C.⋆_) e
   CodomainReind .reind-filler e φ = Codomain≡ e refl
 
+  private
+    module CodomainFibers = Fibers Codomain
+    module Codomain^opFibers = Fibers (Codomain ^opᴰ)
+
+  Codomain-reind-fst : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
+    (φ : CodomainFibers.Hom[ f ][ a , b ])
+    → CodomainFibers.reind e φ .fst ≡ φ .fst
+  Codomain-reind-fst e φ =
+    cong (λ z → z .snd .fst) (sym (CodomainFibers.reind-filler e))
+
+  Codomain^op-reind-fst : ∀ {x y} {f g : C [ y , x ]} {a b} (e : f ≡ g)
+    (φ : Codomain^opFibers.Hom[ f ][ a , b ])
+    → Codomain^opFibers.reind e φ .fst ≡ φ .fst
+  Codomain^op-reind-fst e φ =
+    cong (λ z → z .snd .fst) (sym (Codomain^opFibers.reind-filler e))
+
   _ : ∀ {x y z} {f : C [ x , y ]} {g : C [ y , z ]} {a b c}
     (φ : Codomain.Hom[ f ][ a , b ]) (ψ : Codomain.Hom[ g ][ b , c ])
     → (φ Codomain.⋆ᴰ ψ) .fst ≡ φ .fst C.⋆ ψ .fst
@@ -80,6 +96,31 @@ module _ (C : Category ℓC ℓC') where
   Δ .F-homᴰ h = h , C.⋆IdR h ∙ sym (C.⋆IdL h)
   Δ .F-idᴰ = Codomain≡ refl refl
   Δ .F-seqᴰ f g = Codomain≡ refl refl
+
+  module _ {x} {a b : Codomain.ob[ x ]} (e : CatIso C (a .fst) (b .fst))
+    (tri : e .fst C.⋆ b .snd ≡ a .snd) where
+    open isIsoᴰ
+    private
+      v = e .snd .isIso.inv
+
+      v-tri : v C.⋆ a .snd ≡ b .snd
+      v-tri =
+        cong (v C.⋆_) (sym tri)
+        ∙ sym (C.⋆Assoc _ _ _)
+        ∙ cong (C._⋆ b .snd) (e .snd .isIso.sec)
+        ∙ C.⋆IdL _
+
+    CatIsoⱽCodomain : CatIsoⱽ Codomain a b
+    CatIsoⱽCodomain .fst = e .fst , tri ∙ sym (C.⋆IdR _)
+    CatIsoⱽCodomain .snd .invᴰ = v , v-tri ∙ sym (C.⋆IdR _)
+    CatIsoⱽCodomain .snd .secᴰ = Codomain≡ _ (e .snd .isIso.sec)
+    CatIsoⱽCodomain .snd .retᴰ = Codomain≡ _ (e .snd .isIso.ret)
+
+    CatIsoⱽCodomain^op : CatIsoⱽ (Codomain ^opᴰ) a b
+    CatIsoⱽCodomain^op .fst = v , v-tri ∙ sym (C.⋆IdR _)
+    CatIsoⱽCodomain^op .snd .invᴰ = e .fst , tri ∙ sym (C.⋆IdR _)
+    CatIsoⱽCodomain^op .snd .secᴰ = Codomain≡ _ (e .snd .isIso.sec)
+    CatIsoⱽCodomain^op .snd .retᴰ = Codomain≡ _ (e .snd .isIso.ret)
 
 instance
   CodomainReindInst : {C : Category ℓC ℓC'} → ChosenReind (Codomain C)

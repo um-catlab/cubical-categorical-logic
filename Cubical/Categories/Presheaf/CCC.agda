@@ -15,7 +15,9 @@ open import Cubical.Categories.Presheaf.Constructions
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
+open import Cubical.Data.Empty
 open import Cubical.Data.Sigma
+open import Cubical.Data.Sum as Sum
 open import Cubical.Data.Unit
 
 open import Cubical.Foundations.Function
@@ -76,3 +78,39 @@ module _ (C : Category ℓ ℓ') (ℓS : Level) where
   𝓟-CCC : CartesianClosedCategory _ _
   𝓟-CCC .CC = 𝓟-CC
   𝓟-CCC .exps = ⇒𝓟
+
+module _ (C : Category ℓ ℓ') (ℓS : Level) where
+  private
+    module C = Category C
+
+  ⊥𝓟 : Initial' (PresheafCategory C ℓS)
+  ⊥𝓟 .vertex .F-ob _ = ⊥* , isProp→isSet isProp⊥*
+  ⊥𝓟 .vertex .F-hom _ ()
+  ⊥𝓟 .vertex .F-id = funExt λ ()
+  ⊥𝓟 .vertex .F-seq _ _ = funExt λ ()
+  ⊥𝓟 .element = tt
+  ⊥𝓟 .universal P = isIsoToIsEquiv
+    ( (λ _ → natTrans (λ _ ()) (λ _ → funExt λ ()))
+    , (λ _ → refl)
+    , (λ _ → makeNatTransPath (funExt λ _ → funExt λ ())))
+
+  +𝓟 : BinCoProducts (PresheafCategory C ℓS)
+  +𝓟 (P₁ , P₂) .vertex .F-ob c = (fst (P₁ ⟅ c ⟆) ⊎ fst (P₂ ⟅ c ⟆))
+    , isSet⊎ (snd (P₁ ⟅ c ⟆)) (snd (P₂ ⟅ c ⟆))
+  +𝓟 (P₁ , P₂) .vertex .F-hom f = Sum.map (P₁ .F-hom f) (P₂ .F-hom f)
+  +𝓟 (P₁ , P₂) .vertex .F-id = funExt (Sum.elim
+    (λ p → cong inl (funExt⁻ (P₁ .F-id) p))
+    (λ p → cong inr (funExt⁻ (P₂ .F-id) p)))
+  +𝓟 (P₁ , P₂) .vertex .F-seq f g = funExt (Sum.elim
+    (λ p → cong inl (funExt⁻ (P₁ .F-seq f g) p))
+    (λ p → cong inr (funExt⁻ (P₂ .F-seq f g) p)))
+  +𝓟 (P₁ , P₂) .element .fst = natTrans (λ _ → inl) (λ _ → refl)
+  +𝓟 (P₁ , P₂) .element .snd = natTrans (λ _ → inr) (λ _ → refl)
+  +𝓟 (P₁ , P₂) .universal R = isIsoToIsEquiv
+    ( (λ (f , g) → natTrans (λ x → Sum.rec (f .N-ob x) (g .N-ob x))
+        (λ h → funExt (Sum.elim
+          (λ p → funExt⁻ (f .N-hom h) p)
+          (λ p → funExt⁻ (g .N-hom h) p))))
+    , (λ _ → ΣPathP (makeNatTransPath refl , makeNatTransPath refl))
+    , (λ _ → makeNatTransPath (funExt λ _ →
+        funExt (Sum.elim (λ _ → refl) (λ _ → refl)))))

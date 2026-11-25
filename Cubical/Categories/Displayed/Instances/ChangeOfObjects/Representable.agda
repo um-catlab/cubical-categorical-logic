@@ -15,6 +15,7 @@ open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.Constructions.Reindex
 open import Cubical.Categories.Presheaf.Constructions.Unit
+open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
@@ -22,7 +23,13 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
+open import
+  Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.Exponential
+open import
+  Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.UniversalQuantifier
 open import Cubical.Categories.Displayed.Instances.ChangeOfObjects.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
+  using (×LRⱽPshᴰ-β₁ⱽ ; ×LRⱽPshᴰ-β₂ⱽ)
 
 private
   variable
@@ -78,10 +85,19 @@ module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
     → PshIso (reindPsh (G /Fⱽ idPshHom) Pⱽ) Qⱽ
     → Representableⱽ Dᴰ x Qⱽ
   reflectRepresentableⱽ repr a i α .fst = a
-  reflectRepresentableⱽ repr a i α .snd =
-    ff a
+  reflectRepresentableⱽ repr a i α .snd = improvePshIso
+    ( ff a
     ⋆PshIso reindPshIso _ (CatIsoⱽ→PshIsoⱽ i ⋆PshIso repr .snd)
-    ⋆PshIso α
+    ⋆PshIso α)
+    ( (λ y p → α .PshIso.trans .PshHom.N-ob y
+        (repr .snd .PshIso.trans .PshHom.N-ob _
+          (CatIsoⱽ→PshIsoⱽ i .PshIso.trans .PshHom.N-ob _
+            (ff a .PshIso.trans .PshHom.N-ob y p))))
+    , refl)
+    ( (λ y q → ff a .PshIso.nIso y .fst
+        (CatIsoⱽ→PshIsoⱽ i .PshIso.nIso _ .fst
+          (repr .snd .PshIso.nIso _ .fst (α .PshIso.nIso y .fst q))))
+    , refl)
 
 module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
   {X : Category.ob C → Type ℓX} (F : ∀ {c} → X c → Categoryᴰ.ob[_] Cᴰ c)
@@ -152,3 +168,154 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
         (λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
         ol f!p i
         (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
+
+  private
+    G : ∀ {x} → Functor (D / (C [-, x ])) (Cᴰ / (C [-, x ]))
+    G = πᴰ Cᴰ F /Fⱽ idPshHom
+
+    ff : ∀ {x} (a : X x) → PshIsoⱽ (D [-][-, a ])
+      (reindPsh (G {x}) (Cᴰ [-][-, F a ]))
+    ff _ = Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡
+
+    module CR = ChosenReindNotation Cᴰ
+
+    precompIso : ∀ {x y} {f : C [ x , y ]} {a b : Cᴰ.ob[ x ]}
+      {c : Cᴰ.ob[ y ]} → CatIsoⱽ Cᴰ a b
+      → Iso (Cᴰ.Hom[ f ][ b , c ]) (Cᴰ.Hom[ f ][ a , c ])
+    precompIso i .fun h = i .fst CR.⋆ⱽᴰ h
+    precompIso i .inv h = i .snd .invᴰ CR.⋆ⱽᴰ h
+    precompIso i .sec h = Cᴰ.rectifyOut $
+      CR.reind-∫≡ _ _
+      ∙ Cᴰ.⟨ refl ⟩⋆⟨ CR.reind-∫≡ _ _ ⟩
+      ∙ sym (Cᴰ.⋆Assoc _ _ _)
+      ∙ Cᴰ.⟨ Cᴰ.≡in (i .snd .retᴰ) ⟩⋆⟨ refl ⟩
+      ∙ Cᴰ.⋆IdL _
+    precompIso i .ret h = Cᴰ.rectifyOut $
+      CR.reind-∫≡ _ _
+      ∙ Cᴰ.⟨ refl ⟩⋆⟨ CR.reind-∫≡ _ _ ⟩
+      ∙ sym (Cᴰ.⋆Assoc _ _ _)
+      ∙ Cᴰ.⟨ Cᴰ.≡in (i .snd .secᴰ) ⟩⋆⟨ refl ⟩
+      ∙ Cᴰ.⋆IdL _
+
+  module _ {x : C.ob} {a : X x} (lr : isLRⱽObᴰ Cᴰ (F a))
+    (v : ∀ {Γ} → X Γ → C [ Γ , x ] → X Γ)
+    (i : ∀ {Γ} (c : X Γ) (k : C [ Γ , x ])
+      → CatIsoⱽ Cᴰ (F (v c k)) (lr (F c) k .fst)) where
+    LRⱽChangeOfObjects : isLRⱽObᴰ D a
+    LRⱽChangeOfObjects c k =
+      reflectRepresentableⱽ (πᴰ Cᴰ F) ff (lr (F c) k) (v c k) (i c k)
+        (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → ΣPathP (reind≡ , reind≡))
+
+    private
+      module LRC = LRⱽPresheafᴰNotation Cᴰ (LRⱽObᴰ→LRⱽ Cᴰ (F a , lr))
+      module Pa = PresheafᴰNotation Cᴰ (C [-, x ]) (Cᴰ [-][-, F a ])
+
+      ×C = ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Cᴰ (F a , lr))
+      ×D = ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ D (a , LRⱽChangeOfObjects))
+
+      module _ {Δ Γ} {d : X Δ} {c : X Γ} {k' : C [ Δ , x ]}
+        {k : C [ Γ , x ]}
+        (f : (D / (C [-, x ])) [ (Δ , d , k') , (Γ , c , k) ]) where
+        private
+          C⟪f⟫ = ×C .Functor.F-hom (G .Functor.F-hom f) .snd .fst
+          D⟪f⟫ = ×D .Functor.F-hom f .snd .fst
+          i₀ = i d k' .fst
+          i₁ = i c k .fst
+
+          π₁i : (i₀ Cᴰ.⋆ᴰ LRC.π₁ⱽ) Cᴰ.∫≡ ((Cᴰ.idᴰ CR.⋆ᴰⱽ i₀) LRC.⋆π₁ⱽ)
+          π₁i = sym (LRC.⋆π₁ⱽ-natural i₀ Cᴰ.idᴰ)
+            ∙ LRC.⟨ Cᴰ.⋆IdR _ ∙ sym (Cᴰ.⋆IdL _) ∙ sym (CR.reind-∫≡ _ _) ⟩⋆π₁ⱽ
+
+          π₂i : (i₀ Pa.⋆ᴰ LRC.π₂ⱽ) Pa.∫≡ ((Cᴰ.idᴰ CR.⋆ᴰⱽ i₀) LRC.⋆π₂ⱽ)
+          π₂i = sym (LRC.⋆π₂ⱽ-natural i₀ Cᴰ.idᴰ)
+            ∙ LRC.⟨ Cᴰ.⋆IdR _ ∙ sym (Cᴰ.⋆IdL _) ∙ sym (CR.reind-∫≡ _ _) ⟩⋆π₂ⱽ
+
+        square : (i₀ Cᴰ.⋆ᴰ C⟪f⟫) Cᴰ.∫≡ (D⟪f⟫ Cᴰ.⋆ᴰ i₁)
+        square = LRC.extensionalityᴰ
+          ( LRC.⋆π₁ⱽ-natural i₀ C⟪f⟫
+          ∙ Cᴰ.⟨ refl ⟩⋆⟨ ×LRⱽPshᴰ-β₁ⱽ (F a) lr (G .Functor.F-hom f) ⟩
+          ∙ sym (Cᴰ.⋆Assoc _ _ _)
+          ∙ Cᴰ.⟨ π₁i ⟩⋆⟨ refl ⟩
+          ∙ sym (×LRⱽPshᴰ-β₁ⱽ a LRⱽChangeOfObjects f)
+          ∙ LRC.⟨ CR.reind-∫≡ _ _ ⟩⋆π₁ⱽ)
+          ( LRC.⋆π₂ⱽ-natural i₀ C⟪f⟫
+          ∙ Pa.⟨ refl ⟩⋆⟨ ×LRⱽPshᴰ-β₂ⱽ (F a) lr (G .Functor.F-hom f) ⟩
+          ∙ π₂i
+          ∙ sym (×LRⱽPshᴰ-β₂ⱽ a LRⱽChangeOfObjects f)
+          ∙ LRC.⟨ CR.reind-∫≡ _ _ ⟩⋆π₂ⱽ)
+
+    module _ {b : X x} (exp : Exponentialⱽ Cᴰ (F a , lr) (F b)) (e : X x)
+      (j : CatIsoⱽ Cᴰ (F e) (exp .fst)) where
+      ExponentialⱽChangeOfObjects : Exponentialⱽ D (a , LRⱽChangeOfObjects) b
+      ExponentialⱽChangeOfObjects =
+        reflectRepresentableⱽ (πᴰ Cᴰ F) ff exp e j
+          (Isos→PshIso (λ (Γ , c , k) → precompIso (i c k)) λ _ _ f h →
+            Cᴰ.rectifyOut $
+            CR.reind-∫≡ _ _
+            ∙ Cᴰ.⟨ refl ⟩⋆⟨ Cᴰ.reind-filler⁻ _ ⟩
+            ∙ sym (Cᴰ.⋆Assoc _ _ _)
+            ∙ Cᴰ.⟨ square f ⟩⋆⟨ refl ⟩
+            ∙ Cᴰ.⋆Assoc _ _ _
+            ∙ Cᴰ.⟨ refl ⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩
+            ∙ Cᴰ.reind-filler _)
+
+  module _ {A : C.ob} (-×A : BinProductsWith C A)
+    (π* : ∀ Γ → Quadrable Cᴰ (BinProductsWithNotation.π₁ -×A {b = Γ}))
+    (w : ∀ {Γ} → X Γ → X (BinProductsWithNotation._×a -×A Γ))
+    (j : ∀ {Γ} (c : X Γ) → CatIsoⱽ Cᴰ (F (w c)) (π* Γ (F c) .fst)) where
+    private
+      module -×A = BinProductsWithNotation -×A
+
+    QuadrableChangeOfObjects : ∀ Γ → Quadrable D (-×A.π₁ {b = Γ})
+    QuadrableChangeOfObjects Γ c =
+      CartesianLiftChangeOfObjects -×A.π₁ (π* Γ (F c)) (w c) (j c)
+
+    private
+      wkC = wkA Cᴰ A -×A π*
+      wkD = wkA D A -×A QuadrableChangeOfObjects
+
+      module _ {Γ Δ₀ Δ} {d : X Δ₀} {c : X Δ} {γ₀ : C [ Δ₀ , Γ ]}
+        {γ : C [ Δ , Γ ]}
+        (f : (D / (C [-, Γ ])) [ (Δ₀ , d , γ₀) , (Δ , c , γ) ]) where
+        private
+          module Ld = CartesianLiftNotation Cᴰ (π* Δ₀ (F d))
+          module Lc = CartesianLiftNotation Cᴰ (π* Δ (F c))
+          module LDd = CartesianLiftNotation D (QuadrableChangeOfObjects Δ₀ d)
+          module LDc = CartesianLiftNotation D (QuadrableChangeOfObjects Δ c)
+          C⟪f⟫ = wkC Γ .Functor.F-hom (G .Functor.F-hom f) .snd .fst
+          D⟪f⟫ = wkD Γ .Functor.F-hom f .snd .fst
+          j₀ = j d .fst
+          j₁ = j c .fst
+
+          πj : (j₀ Cᴰ.⋆ᴰ Ld.πⱽ) Cᴰ.∫≡ LDd.πⱽ
+          πj = sym (Ld.⋆πⱽ≡⋆ᴰπⱽ j₀)
+            ∙ Ld.⟨ sym (Cᴰ.⋆IdL _) ∙ sym (CR.reind-∫≡ _ _) ⟩⋆πⱽ
+
+        wkSquare : (j₀ Cᴰ.⋆ᴰ C⟪f⟫) Cᴰ.∫≡ (D⟪f⟫ Cᴰ.⋆ᴰ j₁)
+        wkSquare = Lc.extensionalityᴰ (C.⋆IdL _ ∙ sym (C.⋆IdR _))
+          ( Lc.⋆πⱽ≡⋆ᴰπⱽ _
+          ∙ Cᴰ.⋆Assoc _ _ _
+          ∙ Cᴰ.⟨ refl ⟩⋆⟨ Lc.βᴰ' _ ∙ Cᴰ.reind-filler⁻ _ ⟩
+          ∙ sym (Cᴰ.⋆Assoc _ _ _)
+          ∙ Cᴰ.⟨ πj ⟩⋆⟨ refl ⟩
+          ∙ Cᴰ.reind-filler _
+          ∙ sym (LDc.βᴰ' _)
+          ∙ sym (LDc.⋆πⱽ≡⋆ᴰπⱽ _)
+          ∙ Lc.⟨ CR.reind-∫≡ _ _ ⟩⋆πⱽ)
+
+    module _ {Γ} {Aᴰ : X (Γ -×A.×a)}
+      (∀C : UniversalQuantifier Cᴰ A -×A π* (F Aᴰ)) (e : X Γ)
+      (k : CatIsoⱽ Cᴰ (F e) (∀C .fst)) where
+      UniversalQuantifierChangeOfObjects :
+        UniversalQuantifier D A -×A QuadrableChangeOfObjects Aᴰ
+      UniversalQuantifierChangeOfObjects =
+        reflectRepresentableⱽ (πᴰ Cᴰ F) ff ∀C e k
+          (Isos→PshIso (λ (Δ , c , γ) → precompIso (j c)) λ _ _ f h →
+            Cᴰ.rectifyOut $
+            CR.reind-∫≡ _ _
+            ∙ Cᴰ.⟨ refl ⟩⋆⟨ Cᴰ.reind-filler⁻ _ ⟩
+            ∙ sym (Cᴰ.⋆Assoc _ _ _)
+            ∙ Cᴰ.⟨ wkSquare f ⟩⋆⟨ refl ⟩
+            ∙ Cᴰ.⋆Assoc _ _ _
+            ∙ Cᴰ.⟨ refl ⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩
+            ∙ Cᴰ.reind-filler _)

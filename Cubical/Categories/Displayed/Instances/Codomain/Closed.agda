@@ -16,7 +16,8 @@ open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Representable.More
 open import
   Cubical.Categories.Presheaf.Constructions.BinProduct.LocalRepresentability
-open import Cubical.Categories.Limits.Pullback.Alt using (Pullbacks; Slice; Slice≡)
+open import Cubical.Categories.Limits.Pullback.Alt
+  using (Pullbacks; Slice; Slice≡; module PullbackNotation)
 open import Cubical.Categories.Limits.LocallyCartesianClosed.Base
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
@@ -55,6 +56,7 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
       LRa = LRⱽObᴰ→LRⱽ (Codomain C) (a , AllLRⱽCodomain a)
       ues = LocallyRepresentableⱽ→LocallyRepresentable
         (LRa .snd)
+      module Pa = PresheafᴰNotation (Codomain C) (C [-, x ]) (LRa .fst)
       module LRu (c : (Codomain C / (C [-, x ])) .Category.ob) =
         UniversalElementNotation (ues c)
       ×LR = ×LRⱽPshᴰ LRa
@@ -80,53 +82,60 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
         ε₁Hom : C [ Wᴰ .fst , c .fst ]
         ε₁Hom = ε₁ .snd .fst .fst
 
+        module Lk = PullbackNotation (pb (a .snd) k)
+        module PW = PullbackNotation (pb (c .snd) (C.id C.⋆ Lk.pbπ₂))
+
+        εfst₂ : ε₂ .fst ≡ PW.pbπ₂ C.⋆ Lk.pbπ₁
+        εfst₂ = cong (λ z → z .snd .fst) (Pa.reind-filler⁻ _)
+          ∙ cong₂ C._⋆_ (C.⋆IdL _) (C.⋆IdL _)
+
         WSlice : S.ob
         WSlice = Wᴰ .fst , Wᴰ .snd C.⋆ k
 
         mSlice : S [ WSlice , W'.vertex ]
         mSlice = W'.intro
-          ( ( ε₁Hom
-            , sym (C.⋆Assoc _ _ _)
+          ( ( PW.pbπ₁
+            , cong (C._⋆ _) (sym (C.⋆IdL _))
+              ∙ sym (C.⋆Assoc _ _ _)
               ∙ cong (C._⋆ k) (ε₁ .snd .fst .snd)
               ∙ C.⋆Assoc _ _ _
               ∙ cong (Wᴰ .snd C.⋆_) (ε₁ .snd .snd))
-          , ε₂)
+          , (PW.pbπ₂ C.⋆ Lk.pbπ₁ , cong (C._⋆ a .snd) (sym εfst₂) ∙ ε₂ .snd))
 
         ρ₁ = W'.element .fst
         ρ₂ = W'.element .snd
 
-        W'Over : Cod.ob[ Γ ]
-        W'Over = W'.vertex .fst , ρ₁ .fst C.⋆ c .snd
-
-        m'Total = LRu.intro (Γ , c , k)
-          ( (C.id , (ρ₁ .fst , sym (C.⋆IdR _)) , C.⋆IdL k)
-          , (ρ₂ .fst , ρ₂ .snd ∙ sym (ρ₁ .snd) ∙ sym (C.⋆Assoc _ _ _)))
+        m'Lk : C [ W'.vertex .fst , Lk.vert ]
+        m'Lk = Lk.pbIntro (ρ₂ .fst) (ρ₁ .fst C.⋆ c .snd)
+          (ρ₂ .snd ∙ sym (ρ₁ .snd) ∙ sym (C.⋆Assoc _ _ _))
 
         m'Slice : S [ W'.vertex , WSlice ]
-        m'Slice .fst = m'Total .snd .fst .fst
+        m'Slice .fst = PW.pbIntro (ρ₁ .fst) m'Lk
+          (sym (cong (m'Lk C.⋆_) (C.⋆IdL _) ∙ Lk.pbβ₂))
         m'Slice .snd =
           sym (C.⋆Assoc _ _ _)
-          ∙ cong (C._⋆ k) (m'Total .snd .fst .snd)
-          ∙ C.⋆Assoc _ _ _
-          ∙ cong (W'Over .snd C.⋆_) (m'Total .snd .snd)
+          ∙ cong (C._⋆ k)
+            ( cong (m'Slice .fst C.⋆_)
+                (sym (pb (c .snd) (C.id C.⋆ Lk.pbπ₂) .element .fst .snd))
+            ∙ sym (C.⋆Assoc _ _ _)
+            ∙ cong (C._⋆ c .snd) PW.pbβ₁)
           ∙ C.⋆Assoc _ _ _
           ∙ ρ₁ .snd
 
         mρ₁ : mSlice .fst C.⋆ ρ₁ .fst ≡ ε₁Hom
-        mρ₁ = cong (λ u → u .fst .fst) W'.β
+        mρ₁ = cong (λ u → u .fst .fst) W'.β ∙ sym (C.⋆IdL _)
 
         mρ₂ : mSlice .fst C.⋆ ρ₂ .fst ≡ ε₂ .fst
-        mρ₂ = cong (λ u → u .snd .fst) W'.β
-
-        m'β = LRu.β (Γ , c , k)
-          {p = (C.id , (ρ₁ .fst , sym (C.⋆IdR _)) , C.⋆IdL k)
-             , (ρ₂ .fst , ρ₂ .snd ∙ sym (ρ₁ .snd) ∙ sym (C.⋆Assoc _ _ _))}
+        mρ₂ = cong (λ u → u .snd .fst) W'.β ∙ sym εfst₂
 
         m'ε₁ : m'Slice .fst C.⋆ ε₁Hom ≡ ρ₁ .fst
-        m'ε₁ = cong (λ u → u .fst .snd .fst .fst) m'β
+        m'ε₁ = cong (m'Slice .fst C.⋆_) (C.⋆IdL _) ∙ PW.pbβ₁
 
         m'ε₂ : m'Slice .fst C.⋆ ε₂ .fst ≡ ρ₂ .fst
-        m'ε₂ = sym (Codomain-reind-fst C _ _) ∙ cong (λ u → u .snd .fst) m'β
+        m'ε₂ = cong (m'Slice .fst C.⋆_) εfst₂
+          ∙ sym (C.⋆Assoc _ _ _)
+          ∙ cong (C._⋆ Lk.pbπ₁) PW.pbβ₂
+          ∙ Lk.pbβ₁
 
         m'm : m'Slice S.⋆ mSlice ≡ S.id
         m'm = W'.extensionality (ΣPathP
@@ -135,32 +144,25 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
           , Slice≡ C (C.⋆Assoc _ _ _ ∙ cong (m'Slice .fst C.⋆_) mρ₂ ∙ m'ε₂
               ∙ sym (C.⋆IdL _))))
 
-        private
-          module CP = Category (Codomain C / (C [-, x ]))
-
-        mTotal : CP.Hom[ (Γ , Wᴰ , k) , (Γ , W'Over , k) ]
-        mTotal = ε₁ .fst
-          , ( mSlice .fst
-            , sym (C.⋆Assoc _ _ _)
-              ∙ cong (C._⋆ c .snd) mρ₁
-              ∙ ε₁ .snd .fst .snd)
-          , ε₁ .snd .snd
-
         mm' : mSlice S.⋆ m'Slice ≡ S.id
-        mm' = Slice≡ C (cong (λ u → u .snd .fst .fst)
-          (LRu.extensionality (Γ , c , k) {f = mTotal CP.⋆ m'Total} {f' = CP.id}
-            (ΣPathP
-              ( CP.⋆Assoc _ _ _
-                ∙ cong (mTotal CP.⋆_) (cong fst m'β)
-                ∙ Hom/≡ (ΣPathP (C.⋆IdR _ , Codomain≡ C (C.⋆IdR _) mρ₁))
-                ∙ sym (CP.⋆IdL _)
-              , Codomain≡ C refl
-                ( Codomain-reind-fst C _ _
-                ∙ C.⋆Assoc _ _ _
-                ∙ cong (mSlice .fst C.⋆_) m'ε₂
-                ∙ mρ₂
-                ∙ sym (C.⋆IdL _)
-                ∙ sym (Codomain-reind-fst C _ _))))))
+        mm' = Slice≡ C (PW.pbExtensionality {k = C.id}
+          ( C.⋆Assoc _ _ _
+          ∙ cong (mSlice .fst C.⋆_) PW.pbβ₁
+          ∙ mρ₁)
+          ( C.⋆Assoc _ _ _
+          ∙ cong (mSlice .fst C.⋆_) PW.pbβ₂
+          ∙ Lk.pbExtensionality
+            ( C.⋆Assoc _ _ _
+            ∙ cong (mSlice .fst C.⋆_) Lk.pbβ₁
+            ∙ mρ₂
+            ∙ εfst₂)
+            ( C.⋆Assoc _ _ _
+            ∙ cong (mSlice .fst C.⋆_) Lk.pbβ₂
+            ∙ sym (C.⋆Assoc _ _ _)
+            ∙ cong (C._⋆ c .snd) (mρ₁ ∙ C.⋆IdL _)
+            ∙ PW.pbCommutes
+            ∙ cong (PW.pbπ₂ C.⋆_) (C.⋆IdL _))
+          ∙ sym (C.⋆IdL _)))
 
       isos : ∀ ((Γ , c , k) : (Codomain C / (C [-, x ])) .Category.ob)
         → Iso (Cod.Hom[ k ][ c , E ]) Q.p[ Γ , c , k ]

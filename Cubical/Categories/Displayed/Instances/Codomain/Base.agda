@@ -142,3 +142,9 @@ module _ {ℓC ℓC' ℓCᴰ ℓCᴰ'} {C : Category ℓC ℓC'}
         LR.⋆π₂ⱽ)
       Pᴰ.∫≡ LR.π₂ⱽ
     ×LRⱽPshᴰ-β₂ⱽ = LR.β₂ⱽ' _ _ ∙ Cᴰ.reind-filler⁻ _ ∙ Cᴰ.reind-filler⁻ _
+
+    ×LRⱽPshᴰ-β₁ⱽ :
+      (((×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr)) ^opF) ⟪ m ⟫) .snd .fst
+        LR.⋆π₁ⱽ)
+      Cᴰ.∫≡ (LR.π₁ⱽ Cᴰ.⋆ᴰ m .snd .fst)
+    ×LRⱽPshᴰ-β₁ⱽ = LR.β₁ⱽ' _ _

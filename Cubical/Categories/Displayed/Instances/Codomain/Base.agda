@@ -123,7 +123,8 @@ module _ (C : Category ℓC ℓC') where
     CatIsoⱽCodomain^op .snd .retᴰ = Codomain≡ _ (e .snd .isIso.ret)
 
 instance
-  CodomainReindInst : {C : Category ℓC ℓC'} → ChosenReind (Codomain C)
+  CodomainReindInst : {C : Category ℓC ℓC'}
+    → ChosenReind (∫Cᴰ (weaken C C) (Slice∫wk C))
   CodomainReindInst = CodomainReind _
 
 module _ {ℓC ℓC' ℓCᴰ ℓCᴰ'} {C : Category ℓC ℓC'}

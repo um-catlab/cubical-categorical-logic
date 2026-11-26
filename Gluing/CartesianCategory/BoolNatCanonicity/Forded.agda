@@ -22,6 +22,7 @@ open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Limits.Terminal.More
 
 open import Cubical.Categories.Displayed.Section.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 
 open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
@@ -98,20 +99,21 @@ module _ where
     constOnTop e g =
       cong₂ _⋆ₑ_ (⊤→⊤IsId FREECC.term e) refl ∙ FREECC.⋆IdL _
 
-  S : Section Pts (SETCod ℓ-zero)
+  S : Section Pts (Codomain (SET ℓ-zero))
   S = FreeCC.elimLocal ×QUIVER Pts SETCodCCⱽ (mkElimInterpᴰ
-    (λ { bool → CanonicalFormBool ; nat → CanonicalFormNat })
-    λ { tr → mk ℓ-zero λ z → (_ , inl (constOnTop (z .fst) [t])) , refl
-      ; fl → mk ℓ-zero λ z → (_ , inr (constOnTop (z .fst) [f])) , refl
+    (λ { bool → Σcmp ℓ-zero CanonicalFormBool
+       ; nat → Σcmp ℓ-zero CanonicalFormNat })
+    λ { tr → mk ℓ-zero λ z → (_ , inl (constOnTop z [t])) , refl
+      ; fl → mk ℓ-zero λ z → (_ , inr (constOnTop z [f])) , refl
       ; ze → mk ℓ-zero λ z →
-          (_ , 0 , sym (constOnTop (z .fst) [ze])) , refl
+          (_ , 0 , sym (constOnTop z [ze])) , refl
       ; su → mk ℓ-zero λ z →
           (_ , suc (z .snd .fst) , cong₂ _⋆ₑ_ (z .snd .snd) refl) , refl
       })
 
   can : ∀ {o} (e : FREECC.Hom[ ⊤ , o ])
     → Fib ℓ-zero {Y = Pts ⟅ o ⟆} (S .F-obᴰ o) e
-  can = canonicalize ⊤ S tt*
+  can = canonicalize ⊤ S (_ , refl)
 
   canonNat : [nat] → ℕ
   canonNat e = can e .fst .snd .fst

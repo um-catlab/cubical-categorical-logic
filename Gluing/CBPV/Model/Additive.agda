@@ -10,6 +10,7 @@
 module Gluing.CBPV.Model.Additive where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
@@ -129,24 +130,24 @@ module BoolModelSyntax
   fundamentalLemma : DisplayedSection (∫F G.pts) (ModelCod T)
   fundamentalLemma = Fundamental.localElim baseObject λ ()
 
-  LogicalRelation : ∀ {k} (Γ : Ob k)
-    → Tm tt UnitTy Γ → hSet L
-  LogicalRelation {k = 𝒱} Γ = Fundamental.local-obᴰ baseObject Γ
-  LogicalRelation {k = 𝒞} Γ = Fundamental.local-obᴰ baseObject Γ .fst
+  LRCarrier : ∀ {k} (Γ : Ob k) → Type L
+  LRCarrier {k = 𝒱} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst ⟩
+  LRCarrier {k = 𝒞} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst .fst ⟩
 
-  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ)
-    → Σ[ w ∈ Σ _ (λ N → ⟨ LogicalRelation Γ N ⟩) ] w .fst ≡ M
+  LRTerm : ∀ {k} {Γ : Ob k} → LRCarrier Γ → Tm tt UnitTy Γ
+  LRTerm {k = 𝒱} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd
+  LRTerm {k = 𝒞} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd .fst
+
+  LogicalRelation : ∀ {k} (Γ : Ob k) → Tm tt UnitTy Γ → Type L
+  LogicalRelation Γ = fiber (LRTerm {Γ = Γ})
+
+  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ) → LogicalRelation Γ M
   canonical {k = 𝒱} M =
-    run .fst .snd (idS , tt*) , (λ i → run .snd i .snd (idS , tt*)) ∙ IdLS M
+    run .fst .snd idS , (λ i → run .snd i .snd idS) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
   canonical {k = 𝒞} M =
-    run .fst .snd (idS , tt*) , (λ i → run .snd i .snd (idS , tt*)) ∙ IdLS M
+    run .fst .snd idS , (λ i → run .snd i .snd idS) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
-
-  fundamentalAt : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ)
-    → ⟨ LogicalRelation Γ M ⟩
-  fundamentalAt {Γ = Γ} M = subst (λ N → ⟨ LogicalRelation Γ N ⟩)
-    (canonical M .snd) (canonical M .fst .snd)
 
   Val : VTy → hSet L
   Val A = G.pts .F-obᴰ A
@@ -158,32 +159,31 @@ module BoolModelSyntax
 
   pointsPreserve0 : Iso (Empty.⊥* {L}) ⟨ Val [0] ⟩
   pointsPreserve0 .Iso.fun = Empty.rec*
-  pointsPreserve0 .Iso.inv = fundamentalAt
-  pointsPreserve0 .Iso.sec V = Empty.rec* (fundamentalAt V)
+  pointsPreserve0 .Iso.inv V = canonical V .fst
+  pointsPreserve0 .Iso.sec V = Empty.rec* (canonical V .fst)
   pointsPreserve0 .Iso.ret ()
 
   module PointsPreserve+ (A B : VTy) where
     join : ⟨ Val A ⟩ ⊎ ⟨ Val B ⟩ → ⟨ Val (A [+] B) ⟩
     join = Sum.rec (λ V → seqS V [+I1]) (λ V → seqS V [+I2])
 
-    splitRelated : ∀ {V} → ⟨ LogicalRelation (A [+] B) V ⟩
+    splitRelated : ∀ {V} → LogicalRelation (A [+] B) V
       → ⟨ Val A ⟩ ⊎ ⟨ Val B ⟩
-    splitRelated (inl ((V , _) , _)) = inl V
-    splitRelated (inr ((V , _) , _)) = inr V
+    splitRelated (inl a , _) = inl (LRTerm {Γ = A} a)
+    splitRelated (inr b , _) = inr (LRTerm {Γ = B} b)
 
-    join-splitRelated : ∀ {V} (Vᴰ : ⟨ LogicalRelation (A [+] B) V ⟩)
+    join-splitRelated : ∀ {V} (Vᴰ : LogicalRelation (A [+] B) V)
       → join (splitRelated Vᴰ) ≡ V
-    join-splitRelated (inl ((V , _) , p)) =
-      sym (cong (seqS V) σ₁ⱽ≡[+I1]) ∙ p
-    join-splitRelated (inr ((V , _) , p)) =
-      sym (cong (seqS V) σ₂ⱽ≡[+I2]) ∙ p
+    join-splitRelated (inl a , p) =
+      sym (cong (seqS (LRTerm {Γ = A} a)) σ₁ⱽ≡[+I1]) ∙ p
+    join-splitRelated (inr b , p) =
+      sym (cong (seqS (LRTerm {Γ = B} b)) σ₂ⱽ≡[+I2]) ∙ p
 
     split : ⟨ Val (A [+] B) ⟩ → ⟨ Val A ⟩ ⊎ ⟨ Val B ⟩
-    split V = splitRelated (canonical V .fst .snd)
+    split V = splitRelated (canonical V)
 
     join-split : ∀ V → join (split V) ≡ V
-    join-split V =
-      join-splitRelated (canonical V .fst .snd) ∙ canonical V .snd
+    join-split V = join-splitRelated (canonical V)
 
     split-join : ∀ V → split (join V) ≡ V
     split-join (inl V) = cong inl (canonical V .snd)
@@ -214,11 +214,16 @@ module BoolModelSyntax
     retA : Tm tt A ([F] A)
     retA = [ret]
 
-    module OF = PushᶠNotation T {A = ValA} {B = CompFA}
-      (λ V → seqS V retⱽ) (LogicalRelation A)
+    LRA = Fundamental.local-obᴰ baseObject A
 
     module FreeA = UniversalElementNotation (MODELFree T ValA)
-    module Free∫ = UniversalElementNotation (MODELFree T OF.∫Aᴰ)
+    module Free∫ = UniversalElementNotation (MODELFree T (LRA .fst))
+
+    Free∫M : Category.ob (MODEL T L)
+    Free∫M = Free∫.vertex
+
+    h : MODEL T L [ Free∫M , CompFA ]
+    h = Free∫.intro (λ x → seqS (LRA .snd x) retⱽ)
 
     -- The homomorphism induced by V ↦ V ⋆ ret.
     recA : MODEL T L [ FreeValA , CompFA ]
@@ -227,26 +232,26 @@ module BoolModelSyntax
     recAβ : ∀ V → recA .fst (ηA V) ≡ seqS V retA
     recAβ = funExt⁻ (FreeA.β {c = CompFA} {p = λ V → seqS V retA})
 
-    section∫ : ⟨ CompFA .fst ⟩ → ⟨ OF.Free∫ .fst ⟩
-    section∫ M = canonical M .fst .snd .fst
+    section∫ : ⟨ CompFA .fst ⟩ → ⟨ Free∫M .fst ⟩
+    section∫ M = canonical M .fst
 
-    h-section∫ : ∀ M → OF.h .fst (section∫ M) ≡ M
-    h-section∫ M = canonical M .fst .snd .snd ∙ canonical M .snd
+    h-section∫ : ∀ M → h .fst (section∫ M) ≡ M
+    h-section∫ M = canonical M .snd
 
-    section∫Homo : MODEL T L [ CompFA , OF.Free∫ ]
+    section∫Homo : MODEL T L [ CompFA , Free∫M ]
     section∫Homo .fst = section∫
     section∫Homo .snd op γ op⟨γ⟩ op∘γ≡op⟨γ⟩ = cong section∫ op∘γ≡op⟨γ⟩
 
-    Freeπ₁ : MODEL T L [ OF.Free∫ , FreeValA ]
-    Freeπ₁ = Free∫.intro (λ x → ηA (x .fst))
+    Freeπ₁ : MODEL T L [ Free∫M , FreeValA ]
+    Freeπ₁ = Free∫.intro (λ x → ηA (LRA .snd x))
 
-    Freeπ₁β : ∀ x → Freeπ₁ .fst (var x) ≡ ηA (x .fst)
-    Freeπ₁β = funExt⁻ (Free∫.β {c = FreeValA} {p = λ x → ηA (x .fst)})
+    Freeπ₁β : ∀ x → Freeπ₁ .fst (var x) ≡ ηA (LRA .snd x)
+    Freeπ₁β = funExt⁻ (Free∫.β {c = FreeValA} {p = λ x → ηA (LRA .snd x)})
 
-    Freeπ₁-recA : (Freeπ₁ ⋆⟨ MODEL T L ⟩ recA) ≡ OF.h
+    Freeπ₁-recA : (Freeπ₁ ⋆⟨ MODEL T L ⟩ recA) ≡ h
     Freeπ₁-recA = Free∫.extensionality (funExt λ x →
-      cong (recA .fst) (Freeπ₁β x) ∙ recAβ (x .fst)
-      ∙ cong (seqS (x .fst)) (sym retⱽ≡[ret]))
+      cong (recA .fst) (Freeπ₁β x) ∙ recAβ (LRA .snd x)
+      ∙ cong (seqS (LRA .snd x)) (sym retⱽ≡[ret]))
 
     sectionA : ⟨ CompFA .fst ⟩ → ⟨ FreeValA .fst ⟩
     sectionA M = Freeπ₁ .fst (section∫ M)
@@ -310,16 +315,16 @@ module BoolModelSyntax
 
   private
     module P+ = PointsPreserve+ UnitTy UnitTy
-    module Free∫ = UniversalElementNotation (MODELFree T PF.OF.∫Aᴰ)
+    module Free∫ = UniversalElementNotation (MODELFree T (PF.LRA .fst))
 
     freeBool≅Val : CatIso (MODEL T L) FreeBoolMODEL PF.FreeValA
     freeBool≅Val = FreeMODELIso T {X = LiftBool} {Y = Val BoolTy} Bool≅ValBool
 
-    decodeGen : ⟨ PF.OF.∫Aᴰ ⟩ → ⟨ FreeBoolMODEL .fst ⟩
+    decodeGen : ⟨ PF.LRA .fst ⟩ → ⟨ FreeBoolMODEL .fst ⟩
     decodeGen x =
-      var (Bool≅ValBool .Iso.inv (P+.join (P+.splitRelated (x .snd))))
+      var (Bool≅ValBool .Iso.inv (P+.join (P+.splitRelated (x , refl))))
 
-    decodeBool : MODEL T L [ PF.OF.Free∫ , FreeBoolMODEL ]
+    decodeBool : MODEL T L [ PF.Free∫M , FreeBoolMODEL ]
     decodeBool = Free∫.intro decodeGen
 
     decodeBool≡ : decodeBool
@@ -327,7 +332,7 @@ module BoolModelSyntax
     decodeBool≡ = Free∫.extensionality (funExt λ x →
       funExt⁻ (Free∫.β {c = FreeBoolMODEL} {p = decodeGen}) x
       ∙ cong (λ V → var (Bool≅ValBool .Iso.inv V))
-          (P+.join-splitRelated (x .snd))
+          (P+.join-splitRelated (x , refl))
       ∙ sym (cong (freeBool≅Val .snd .isIso.inv .fst) (PF.Freeπ₁β x)))
 
   freeBool≅Syntax : CatIso (MODEL T L) FreeBoolMODEL SyntaxMODEL

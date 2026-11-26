@@ -111,24 +111,24 @@ module BoolStateSyntax where
   fundamentalLemma =
     Fundamental.localElim baseObject λ ()
 
-  LogicalRelation : ∀ {k} (Γ : Ob k)
-    → Tm tt UnitTy Γ → hSet ℓ-zero
-  LogicalRelation {k = 𝒱} Γ = Fundamental.local-obᴰ baseObject Γ
-  LogicalRelation {k = 𝒞} Γ = Fundamental.local-obᴰ baseObject Γ .fst
+  LRCarrier : ∀ {k} (Γ : Ob k) → Type ℓ-zero
+  LRCarrier {k = 𝒱} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst ⟩
+  LRCarrier {k = 𝒞} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst .fst ⟩
 
-  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ)
-    → Σ[ w ∈ Σ _ (λ N → ⟨ LogicalRelation Γ N ⟩) ] w .fst ≡ M
+  LRTerm : ∀ {k} {Γ : Ob k} → LRCarrier Γ → Tm tt UnitTy Γ
+  LRTerm {k = 𝒱} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd
+  LRTerm {k = 𝒞} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd .fst
+
+  LogicalRelation : ∀ {k} (Γ : Ob k) → Tm tt UnitTy Γ → Type ℓ-zero
+  LogicalRelation Γ = fiber (LRTerm {Γ = Γ})
+
+  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ) → LogicalRelation Γ M
   canonical {k = 𝒱} M =
-    run .fst .snd (idS , tt*) , (λ i → run .snd i .snd (idS , tt*)) ∙ IdLS M
+    run .fst .snd idS , (λ i → run .snd i .snd idS) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
   canonical {k = 𝒞} M =
-    run .fst .snd (idS , tt*) , (λ i → run .snd i .snd (idS , tt*)) ∙ IdLS M
+    run .fst .snd idS , (λ i → run .snd i .snd idS) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
-
-  fundamentalAt : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ)
-    → ⟨ LogicalRelation Γ M ⟩
-  fundamentalAt {Γ = Γ} M = subst (λ N → ⟨ LogicalRelation Γ N ⟩)
-    (canonical M .snd) (canonical M .fst .snd)
 
   private
     [ret]' : Tm tt BoolTy ([F] BoolTy)
@@ -159,13 +159,13 @@ module BoolStateSyntax where
       fiber (λ (V₁ : Tm tt UnitTy UnitTy) → seqS V₁ inl') V
       ⊎ fiber (λ (V₂ : Tm tt UnitTy UnitTy) → seqS V₂ inr') V
 
-    inspect-Bool : ∀ V → ⟨ LogicalRelation BoolTy V ⟩ → CanonicalBool V
-    inspect-Bool V (inl ((V₁ , _) , p)) =
+    inspect-Bool : ∀ V → LogicalRelation BoolTy V → CanonicalBool V
+    inspect-Bool V (inl V₁ , p) =
       inl (V₁ , sym (cong (seqS V₁) value-σ₁≡[+I1]) ∙ p)
-    inspect-Bool V (inr ((V₂ , _) , p)) =
+    inspect-Bool V (inr V₂ , p) =
       inr (V₂ , sym (cong (seqS V₂) value-σ₂≡[+I2]) ∙ p)
 
-    canonicalBool : ∀ V → ⟨ LogicalRelation BoolTy V ⟩
+    canonicalBool : ∀ V → LogicalRelation BoolTy V
       → Σ[ b ∈ Bool ] V ≡ quoteBool b
     canonicalBool V related = Sum.rec
       (λ (V₁ , V₁-inl≡V) → true ,
@@ -189,11 +189,10 @@ module BoolStateSyntax where
       (∀ b → Σ[ q ∈ Bool ] s b .snd ≡ quoteBool q)
 
   raw-FBool : ∀ M → RawFBool M
-  raw-FBool M .fst .fst b .fst = canonical M .fst .snd .fst b .fst
-  raw-FBool M .fst .fst b .snd = canonical M .fst .snd .fst b .snd .fst
-  raw-FBool M .fst .snd = canonical M .fst .snd .snd ∙ canonical M .snd
-  raw-FBool M .snd b =
-    canonicalBool _ (canonical M .fst .snd .fst b .snd .snd)
+  raw-FBool M .fst .fst b .fst = canonical M .fst b .fst
+  raw-FBool M .fst .fst b .snd = LRTerm {Γ = BoolTy} (canonical M .fst b .snd)
+  raw-FBool M .fst .snd = canonical M .snd
+  raw-FBool M .snd b = canonicalBool _ (canonical M .fst b .snd , refl)
 
   interpretFreeStateBool :
     ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩

@@ -36,7 +36,7 @@ module _ (CC : CartesianCategory ℓC ℓC')
 
   CartesianClosedCategoryⱽCodomain : CartesianClosedCategoryⱽ CC _ _
   CartesianClosedCategoryⱽCodomain .CCⱽ = CartesianCategoryⱽCodomain pb
-  CartesianClosedCategoryⱽCodomain .lrⱽ = AllLRⱽCodomain pb exps
+  CartesianClosedCategoryⱽCodomain .lrⱽ = AllLRⱽCodomain pb
   CartesianClosedCategoryⱽCodomain .expⱽ = ExponentialsⱽCodomain pb exps
   CartesianClosedCategoryⱽCodomain .forallⱽ =
     UniversalQuantifiersCodomain pb exps (CartesianCategory.bp CC)

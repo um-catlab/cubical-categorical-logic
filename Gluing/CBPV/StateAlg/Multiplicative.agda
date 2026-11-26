@@ -30,6 +30,7 @@ open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.StateAlgEnrichment
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.StateAlg
+open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.BoolState.Multiplicative
 
 open Category
@@ -105,8 +106,8 @@ module BoolStateSyntax where
   baseObject : ∀ {k} (X : BaseTy k)
     → Categoryᴰ.ob[_] (StateAlgCod ℓ-zero)
         (k , G.pts .F-obᴰ (gen X))
-  baseObject 𝟙 = hBaseRelation 𝟙
-  baseObject BoolTy = hBaseRelation BoolTy
+  baseObject 𝟙 = Σcmp ℓ-zero (hBaseRelation 𝟙)
+  baseObject BoolTy = Σcmp ℓ-zero (hBaseRelation BoolTy)
 
   fundamentalLemma :
     Section (∫F G.pts) (StateAlgCod ℓ-zero)
@@ -117,25 +118,24 @@ module BoolStateSyntax where
       false → (ı tt , λ z → seqS (z .fst) fls , false
         , cong₂ seqS (z .snd) refl ∙ IdLS fls) , refl
 
-  LogicalRelation : ∀ {k} (Γ : Ob k)
-    → Tm tt (gen 𝟙) Γ → hSet ℓ-zero
-  LogicalRelation {k = 𝒱} Γ = Fundamental.local-obᴰ baseObject Γ
-  LogicalRelation {k = 𝒞} Γ = Fundamental.local-obᴰ baseObject Γ .fst
+  LRCarrier : ∀ {k} (Γ : Ob k) → Type ℓ-zero
+  LRCarrier {k = 𝒱} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst ⟩
+  LRCarrier {k = 𝒞} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst .fst ⟩
 
-  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt (gen 𝟙) Γ)
-    → Σ[ w ∈ Σ _ (λ N → ⟨ LogicalRelation Γ N ⟩) ] w .fst ≡ M
+  LRTerm : ∀ {k} {Γ : Ob k} → LRCarrier Γ → Tm tt (gen 𝟙) Γ
+  LRTerm {k = 𝒱} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd
+  LRTerm {k = 𝒞} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd .fst
+
+  LogicalRelation : ∀ {k} (Γ : Ob k) → Tm tt (gen 𝟙) Γ → Type ℓ-zero
+  LogicalRelation Γ = fiber (LRTerm {Γ = Γ})
+
+  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt (gen 𝟙) Γ) → LogicalRelation Γ M
   canonical {k = 𝒱} M =
     run .fst .snd (idS , refl) , (λ i → run .snd i .snd (idS , refl)) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
   canonical {k = 𝒞} M =
     run .fst .snd (idS , refl) , (λ i → run .snd i .snd (idS , refl)) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
-
-  fundamentalAt : ∀ {k} {Γ : Ob k} (M : Tm tt (gen 𝟙) Γ)
-    → ⟨ LogicalRelation Γ M ⟩
-  fundamentalAt {Γ = Γ} M =
-    subst (λ N → ⟨ LogicalRelation Γ N ⟩) (canonical M .snd)
-      (canonical M .fst .snd)
 
   private
     [ret]' : Tm tt (gen BoolTy) ([F] (gen BoolTy))
@@ -158,10 +158,10 @@ module BoolStateSyntax where
       (∀ b → Σ[ q ∈ Bool ] s b .snd ≡ quoteBool q)
 
   raw-FBool : ∀ M → RawFBool M
-  raw-FBool M .fst .fst b .fst = canonical M .fst .snd .fst b .fst
-  raw-FBool M .fst .fst b .snd = canonical M .fst .snd .fst b .snd .fst
-  raw-FBool M .fst .snd = canonical M .fst .snd .snd ∙ canonical M .snd
-  raw-FBool M .snd b = canonical M .fst .snd .fst b .snd .snd
+  raw-FBool M .fst .fst b .fst = canonical M .fst b .fst
+  raw-FBool M .fst .fst b .snd = canonical M .fst b .snd .fst
+  raw-FBool M .fst .snd = canonical M .snd
+  raw-FBool M .snd b = canonical M .fst b .snd .snd
 
   interpretFreeStateBool :
     ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩

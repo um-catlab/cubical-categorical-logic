@@ -40,7 +40,6 @@ open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Limits
 open import Cubical.Categories.Displayed.Instances.Codomain.Guarded
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets.Base
-open import Cubical.Categories.Displayed.Instances.ChangeOfObjects.Guarded
 
 open import Guarded.Later.Properties k
 
@@ -107,23 +106,9 @@ module _ {B : hSet ℓ-zero} {a : Cod.ob[ B ]}
         (Codomain-reind-fst (SET ℓ-zero) (SETℓ.⋆IdL SETℓ.id) (nf Cod.⋆ᴰ f))
     ∙ funExt fixed)
 
-module _ {X : hSet ℓ-zero} (P : ⟨ X ⟩ → hSet ℓ-zero) where
-  ▷Fam : ⟨ X ⟩ → hSet ℓ-zero
-  ▷Fam x .fst = ▹ (Fib ℓ-zero P x)
-  ▷Fam x .snd = isSet▹ (next (isSetFib ℓ-zero P x))
-
-  ▷FamIso : CatIsoⱽ (Codomain (SET ℓ-zero)) (Σcmp ℓ-zero .F-obᴰ ▷Fam)
-    (▷Codomain PullbacksSET ▹SET nextAsNT (Σcmp ℓ-zero .F-obᴰ P))
-  ▷FamIso = CatIsoⱽCodomain (SET ℓ-zero)
-    ( (λ (x , u) → ((λ t → u t .fst) , x) , λ i t → u t .snd i)
-    , isiso (λ ((u , x) , e) → x , λ t → u t , λ i → e i t) refl refl)
-    refl
-
 SET▹Cod-Guarded : GuardedLogic (SET ℓ-zero) (ℓ-suc ℓ-zero) ℓ-zero
-SET▹Cod-Guarded = GuardedLogicChangeOfObjects
-  (GuardedLogicCodomain PullbacksSET ▹SET nextAsNT guarded-fixed-pointsⱽ▹SET)
-  ⦃ CodomainReind (SET ℓ-zero) ⦄ (Σcmp ℓ-zero .F-obᴰ) ▷Fam ▷FamIso
-  isFibrationSETCod TerminalsⱽSETCod
+SET▹Cod-Guarded =
+  GuardedLogicCodomain PullbacksSET ▹SET nextAsNT guarded-fixed-pointsⱽ▹SET
 
 module Delayᴰ {V : Type ℓ}{X : Type ℓ'} (ret : V → X) (δ : X → X) (Vᴰ : V → Type ℓᴰ) where
   -- Universal property:
@@ -164,11 +149,11 @@ module Delayᴰ {V : Type ℓ}{X : Type ℓ'} (ret : V → X) (δ : X → X) (V�
 𝓖-guardedLogic = reindexGuardedLogicChosenReind Γ SET▹Cod-Guarded
 
 𝓖 : Categoryᴰ EXP _ _
-𝓖 = reindexChosenReind (SETCod ℓ-zero) Γ
+𝓖 = reindexChosenReind (Codomain (SET ℓ-zero)) Γ
 
 private
   𝓖Reind : ChosenReind 𝓖
-  𝓖Reind = reindexReind (SETCod ℓ-zero) Γ
+  𝓖Reind = reindexReind (Codomain (SET ℓ-zero)) Γ
 
   module 𝓖 where
     open GuardedLogic 𝓖-guardedLogic hiding (module Cᴰ) public
@@ -183,7 +168,7 @@ can-lem γ M = sym (EXP.⋆IdL _) ∙ EXP.⟨ 1ηₑ ∙ sym 1ηₑ ⟩⋆⟨ re
 open Delayᴰ {V = Bool} quoteBool (_⋆ₑ [δ]) (λ M → Unit* {ℓ = ℓ-zero})
 
 [RetBoolᴰ] : 𝓖.ob[ [RetBool] ]
-[RetBoolᴰ] = λ x → Delayᴰ x
+[RetBoolᴰ] = Σcmp ℓ-zero {X = Γ ⟅ [RetBool] ⟆} λ x → Delayᴰ x
   , isSetDelayᴰ isSetBool (λ _ → isSetUnit*) isSetExp x
 
 ⟦_⟧ : ∀ B → 𝓖.ob[ B ]
@@ -191,12 +176,12 @@ open Delayᴰ {V = Bool} quoteBool (_⋆ₑ [δ]) (λ M → Unit* {ℓ = ℓ-zer
 
 bool-gen : ∀ b → 𝓖.Hom[ quoteBool b ][ 1ᴰ𝓖 .fst , [RetBoolᴰ] ]
 bool-gen b = mk ℓ-zero λ z →
-  (quoteBool b , terminates tt*) , can-lem (z .fst) (quoteBool b)
+  (quoteBool b , terminates tt*) , can-lem z (quoteBool b)
 
 [θᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ 𝓖.▷ⱽ .F-obᴰ ⟦ B ⟧ , ⟦ B ⟧ ]
-[θᴰ] [1] = !Cod
-[θᴰ] [RetBool] = mk ℓ-zero λ (M , u) →
-  (M ⋆ₑ [δ] , θᴰ λ t → subst Delayᴰ (u t .snd) (u t .fst .snd)) , refl
+[θᴰ] [1] = mk ℓ-zero λ z → (_ , refl)
+[θᴰ] [RetBool] = mk ℓ-zero λ ((u , M) , e) →
+  (M ⋆ₑ [δ] , θᴰ λ t → subst Delayᴰ (λ i → e i t) (u t .snd)) , refl
 
 [δᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ ⟦ B ⟧ , ⟦ B ⟧ ]
 [δᴰ] B = 𝓖.next .N-obᴰ ⟦ B ⟧ 𝓖.⋆ⱽᴰ [θᴰ] B
@@ -213,7 +198,7 @@ GuardedCanonicitySection = elim 𝓖 1ᴰ𝓖
 GuardedCanonicityFib : ∀ (M : Exp [1] [RetBool])
   → Fib ℓ-zero [RetBoolᴰ] (idₑ ⋆ₑ M)
 GuardedCanonicityFib M =
-  pt ℓ-zero (GuardedCanonicitySection .F-homᴰ M) (idₑ , tt*)
+  pt ℓ-zero (GuardedCanonicitySection .F-homᴰ M) idₑ
 
 GuardedCanonicity : ∀ (M : Exp [1] [RetBool]) → Delayᴰ M
 GuardedCanonicity M = subst Delayᴰ

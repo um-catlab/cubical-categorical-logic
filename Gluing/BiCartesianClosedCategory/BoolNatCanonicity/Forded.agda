@@ -24,6 +24,7 @@ open import Cubical.Categories.Instances.Sets.Properties
 open import Cubical.Categories.Limits.BiCartesianClosed.Base
 open import Cubical.Categories.Displayed.Instances.Weaken.UncurriedProperties
 open import Cubical.Categories.Displayed.Section.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Forded as FreeBiCCC
   renaming ([_,_] to [_,+_])
@@ -96,22 +97,23 @@ module _ where
     constOnTop e g =
       cong₂ _⋆ₑ_ (⊤→⊤IsId FREEBICCC.term e) refl ∙ FREEBICCC.⋆IdL _
 
-  S : Section (FREEBICCC.C [ ⊤ ,-]) (SETCod ℓ-zero)
+  S : Section (FREEBICCC.C [ ⊤ ,-]) (Codomain (SET ℓ-zero))
   S = FreeBiCCC.elimLocal +×⇒QUIVER
     (CorepCartesian FREEBICCC.CC ⊤)
     SETCodBCCCⱽ (mkElimInterpᴰ
-    (λ { bool → CanonicalFormBool ; nat → CanonicalFormNat })
-    λ { tr → mk ℓ-zero λ z → (_ , inl (constOnTop (z .fst) [t])) , refl
-      ; fl → mk ℓ-zero λ z → (_ , inr (constOnTop (z .fst) [f])) , refl
+    (λ { bool → Σcmp ℓ-zero CanonicalFormBool
+       ; nat → Σcmp ℓ-zero CanonicalFormNat })
+    λ { tr → mk ℓ-zero λ z → (_ , inl (constOnTop z [t])) , refl
+      ; fl → mk ℓ-zero λ z → (_ , inr (constOnTop z [f])) , refl
       ; ze → mk ℓ-zero λ z →
-          (_ , 0 , sym (constOnTop (z .fst) [ze])) , refl
+          (_ , 0 , sym (constOnTop z [ze])) , refl
       ; su → mk ℓ-zero λ z →
           (_ , suc (z .snd .fst) , cong₂ _⋆ₑ_ (z .snd .snd) refl) , refl
       })
 
   can : ∀ {o} (e : FREEBICCC.Hom[ ⊤ , o ])
     → Fib ℓ-zero {Y = (FREEBICCC.C [ ⊤ ,-]) ⟅ o ⟆} (S .F-obᴰ o) e
-  can = canonicalize ⊤ S tt*
+  can = canonicalize ⊤ S (_ , refl)
 
   ⟦-⟧SET : Functor FREEBICCC.C (SET ℓ-zero)
   ⟦-⟧SET = FreeBiCCC.rec +×⇒QUIVER SETBiCCC (mkElimInterpᴰ
@@ -212,10 +214,10 @@ module _ where
       canonicity-nat .Iso.inv n ⋆ₑ inj₂'
 
     step : ∀ e → Fib ℓ-zero (S .F-obᴰ ((↑ bool) + (↑ nat))) e → fiber inv+ e
-    step e ((_ , inl ((y , _) , q)) , p) = inl (evalBool y) ,
-      cong (_⋆ₑ inj₁') (canonicity-bool .Iso.ret y) ∙ q ∙ p
-    step e ((_ , inr ((y , _) , q)) , p) = inr (evalNat y) ,
-      cong (_⋆ₑ inj₂') (canonicity-nat .Iso.ret y) ∙ q ∙ p
+    step e (inl (y , _) , p) = inl (evalBool y) ,
+      cong (_⋆ₑ inj₁') (canonicity-bool .Iso.ret y) ∙ p
+    step e (inr (y , _) , p) = inr (evalNat y) ,
+      cong (_⋆ₑ inj₂') (canonicity-nat .Iso.ret y) ∙ p
 
   -- === Function Canonicity ===
   private
@@ -334,11 +336,11 @@ module _ where
       canonBool e = isInl (can e .fst .snd)
 
       canonSum : FREEBICCC.Hom[ ⊤ , (↑ bool) + (↑ nat) ] → Bool ⊎ ℕ
-      canonSum e = step (can e .fst .snd)
+      canonSum e = step (can e .fst)
         where
         step : _ → Bool ⊎ ℕ
-        step (inl ((y , _) , _)) = inl (canonBool y)
-        step (inr ((y , _) , _)) = inr (canonNat y)
+        step (inl (y , _)) = inl (canonBool y)
+        step (inr (y , _)) = inr (canonNat y)
 
       app : ∀ {Γ A B} → Expr +×⇒QUIVER Γ (A ⇒ B) → Expr +×⇒QUIVER Γ A
         → Expr +×⇒QUIVER Γ B

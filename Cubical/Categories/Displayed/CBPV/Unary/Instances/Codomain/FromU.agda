@@ -29,23 +29,18 @@ open import Cubical.Categories.Limits.Pullback.Alt
   using (Pullback; Pullbacks; Slice)
 
 open import Cubical.Categories.Displayed.Base
-open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.Instances.Sets.Base
-  hiding (_[-][-,_])
 open import Cubical.Categories.Displayed.Instances.ChangeOfObjects
 open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Limits
 open import Cubical.Categories.Displayed.Instances.Codomain.Fibration
 open import Cubical.Categories.Displayed.Instances.Codomain.Colimits
-open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Additive
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.FromProf
-open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Displayed.FromU
 
 open UniversalElement
 
@@ -85,13 +80,6 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
   carrier-⋆ {c = 𝒱 , _} {𝒞 , _} h f = refl
   carrier-⋆ {c = 𝒞 , _} {𝒞 , _} h f = refl
   carrier-⋆ {c = 𝒞 , _} {𝒱 , _} h (ı () , _)
-
-  valueCatIso : ∀ {A B : hSet ℓ} → Iso ⟨ A ⟩ ⟨ B ⟩
-    → CatIso D (𝒱 , A) (𝒱 , B)
-  valueCatIso e .fst = ı tt , Iso.fun e
-  valueCatIso e .snd .isIso.inv = ı tt , Iso.inv e
-  valueCatIso e .snd .isIso.sec = ΣPathP (refl , funExt (Iso.sec e))
-  valueCatIso e .snd .isIso.ret = ΣPathP (refl , funExt (Iso.ret e))
 
   module _ {k} {L M : CB.ob[ k ]} {R : hSet ℓ}
     (f : D [ (k , L) , (k , M) ]) (g : D [ (𝒱 , R) , (k , M) ]) where
@@ -330,20 +318,19 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
           ( Σ≡Prop (λ _ → C.isSetHom _ _) (♯-⋆ W (h .fst .snd) π₁)
           , Σ≡Prop (λ _ → C.isSetHom _ _) (♯-⋆ W (h .fst .snd) π₂))))
 
-module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ))
-  {Cᴰ : Categoryᴰ C (ℓ-suc ℓ) ℓ} (Uᴰ : Functorᴰ U Cᴰ (SETᴰ ℓ ℓ))
-  (cmpC : ∀ {B} → Categoryᴰ.ob[_] Cᴰ B → Categoryᴰ.ob[_] (Codomain C) B)
-  where
+module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)) where
   private
     D = ∫C (U→CBPV U)
     module D = Category D
-    module Cᴰ = Categoryᴰ Cᴰ
-    module CBᴰ = Categoryᴰ (U→CBPVᴰ U Uᴰ)
-    module SETᴰ = Categoryᴰ (SETᴰ ℓ ℓ)
+    module C = Category C
 
-  cmpU : ∀ {c} → CBᴰ.ob[ c ] → Categoryᴰ.ob[_] (Codomain D) c
-  cmpU {𝒱 , A} P = (𝒱 , ∫El ℓ P) , ı tt , fst
-  cmpU {𝒞 , B} Bᴰ = (𝒞 , cmpC Bᴰ .fst) , ı tt , cmpC Bᴰ .snd
+  UOb : D.ob → Type (ℓ-suc ℓ)
+  UOb (𝒱 , A) = Categoryᴰ.ob[ Codomain (SET ℓ) ] A
+  UOb (𝒞 , B) = Categoryᴰ.ob[ Codomain C ] B
+
+  cmpU : ∀ {c} → UOb c → Categoryᴰ.ob[_] (Codomain D) c
+  cmpU {𝒱 , A} P = (𝒱 , P .fst) , ı tt , P .snd
+  cmpU {𝒞 , B} P = (𝒞 , P .fst) , ı tt , P .snd
 
   UCod : CBPVCatᴰ (U→CBPV U) (ℓ-suc ℓ) ℓ
   UCod = ChangeOfObjectsᴰ (Codomain D) cmpU
@@ -352,107 +339,38 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
   UCodReind = ChangeOfObjectsReind (Codomain D) cmpU (CodomainReind D)
 
   private
-    instance
-      CodDReind : ChosenReind (Codomain D)
-      CodDReind = CodomainReind D
-
-  private
-    cmpV : ∀ {X} → SETᴰ.ob[ X ] → Categoryᴰ.ob[_] (Codomain D) (𝒱 , X)
-    cmpV {X} = cmpU {𝒱 , X}
+    module UCod = Categoryᴰ UCod
 
     valueHomD : ∀ {A B : hSet ℓ} → (⟨ A ⟩ → ⟨ B ⟩) → D [ (𝒱 , A) , (𝒱 , B) ]
     valueHomD f = ı tt , f
 
-    module UCod = Categoryᴰ UCod
-    module UCodR = ChosenReindNotation UCod ⦃ UCodReind ⦄
-
   ValueTerminalsⱽUCod : ValueTerminalsⱽ UCod
   ValueTerminalsⱽUCod X =
     TerminalⱽChangeOfObjects (Codomain D) cmpU {x = 𝒱 , X}
-      (TerminalsⱽCodomain (𝒱 , X)) 𝟙Cod
-      (CatIsoⱽCodomain D (valueCatIso U 𝟙CodIso) refl)
+      (X , λ x → x) (TerminalsⱽCodomain (𝒱 , X) .snd)
 
-  module _ {X : hSet ℓ} (a b : SETᴰ.ob[ X ]) where
+  module _ {X : hSet ℓ} (a b : UOb (𝒱 , X)) where
     private
-      transferred : BinProductⱽ UCod a b
-      transferred =
-        BinProductⱽChangeOfObjects (Codomain D) cmpU {x = 𝒱 , X}
-          (BinProductⱽCodomain (cmpV a) (cmpV b)
-            (ValuePullback U (cmpV a .snd) (cmpV b .snd)))
-          (a ×Cod b)
-          (CatIsoⱽCodomain D (valueCatIso U (×CodIso a b))
-            (ΣPathP (refl , funExt λ z → z .snd .fst .snd)))
-
-      π₁ᴰ : UCod.Hom[ D.id {x = 𝒱 , X} ][ a ×Cod b , a ]
-      π₁ᴰ = (ı tt , λ z → z .snd .fst .fst)
-        , ΣPathP (refl , funExt λ z → z .snd .fst .snd)
-
-      π₂ᴰ : UCod.Hom[ D.id {x = 𝒱 , X} ][ a ×Cod b , b ]
-      π₂ᴰ = (ı tt , λ z → z .snd .snd .fst)
-        , ΣPathP (refl , funExt λ z → z .snd .snd .snd)
-
-      pairᴰ : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {k : D [ Γ , (𝒱 , X) ]}
-        → UCod.Hom[ k ][ c , a ] → UCod.Hom[ k ][ c , b ]
-        → UCod.Hom[ k ][ c , a ×Cod b ]
-      pairᴰ {𝒱 , W} {k = _ , k} g₁ g₂ =
-        (ı tt , λ z → k (z .fst)
-          , (g₁ .fst .snd z , λ i → g₁ .snd i .snd z)
-          , (g₂ .fst .snd z , λ i → g₂ .snd i .snd z)) , refl
-      pairᴰ {𝒞 , W} {k = ı () , _}
+      bp = BinProductⱽCodomain (cmpU {𝒱 , X} a) (cmpU {𝒱 , X} b)
+        (ValuePullback U (cmpU {𝒱 , X} a .snd) (cmpU {𝒱 , X} b .snd))
 
     ValueBinProductⱽUCod : BinProductⱽ UCod a b
-    ValueBinProductⱽUCod .fst = a ×Cod b
-    ValueBinProductⱽUCod .snd = improvePshIso (transferred .snd)
-      ( (λ (_ , _ , k) h →
-          UCodR.reind⟨ D.⋆IdR k ⟩ (h UCod.⋆ᴰ π₁ᴰ)
-          , UCodR.reind⟨ D.⋆IdR k ⟩ (h UCod.⋆ᴰ π₂ᴰ))
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ h →
-                     ≡-× (Codomain≡ D refl refl) (Codomain≡ D refl refl)
-                 ; ((𝒞 , W) , c , (ı () , _)) })
-      ( (λ _ (g₁ , g₂) → pairᴰ g₁ g₂)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ (g₁ , g₂) →
-                     Codomain≡ D refl (ΣPathP (refl , funExt λ z →
-                       ΣPathP ((λ i → g₁ .snd i .snd z)
-                         , ΣPathP (FibPathP ℓ _ refl , FibPathP ℓ _ refl))))
-                 ; ((𝒞 , W) , c , (ı () , _)) })
+    ValueBinProductⱽUCod =
+      BinProductⱽChangeOfObjects (Codomain D) cmpU {x = 𝒱 , X}
+        (bp .fst .fst .snd , bp .fst .snd .snd) (bp .snd)
 
   ValueBinProductsⱽUCod : ValueBinProductsⱽ UCod
   ValueBinProductsⱽUCod = ValueBinProductⱽUCod
 
-  module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : SETᴰ.ob[ A' ]) where
+  module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : UOb (𝒱 , A')) where
     private
-      transferred : CartesianLift UCod (valueHomD f) P
-      transferred =
-        CartesianLiftChangeOfObjects (Codomain D) cmpU (valueHomD f)
-          (CartesianLiftCodomain (cmpV P) (𝒱 , A) (valueHomD f)
-            (ValuePullback U (cmpV P .snd) (valueHomD f)))
-          (Pull f P)
-          (CatIsoⱽCodomain D (valueCatIso U (PullCodIso f P)) refl)
-
-      πPull : UCod.Hom[ valueHomD f ][ Pull f P , P ]
-      πPull = (ı tt , λ z → z .snd .fst)
-        , ΣPathP (refl , funExt λ z → z .snd .snd)
-
-      introᴰ : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {k : D [ Γ , (𝒱 , A) ]}
-        → UCod.Hom[ k D.⋆ valueHomD f ][ c , P ]
-        → UCod.Hom[ k ][ c , Pull f P ]
-      introᴰ {𝒱 , W} {k = _ , k} gᴰ .fst =
-        ı tt , λ z → k (z .fst) , gᴰ .fst .snd z , λ i → gᴰ .snd i .snd z
-      introᴰ {𝒱 , W} {k = _ , k} gᴰ .snd = refl
-      introᴰ {𝒞 , W} {k = ı () , _}
+      cl = CartesianLiftCodomain (cmpU {𝒱 , A'} P) (𝒱 , A) (valueHomD f)
+        (ValuePullback U (cmpU {𝒱 , A'} P .snd) (valueHomD f))
 
     ValueCartesianLiftUCod : CartesianLift UCod (valueHomD f) P
-    ValueCartesianLiftUCod .fst = Pull f P
-    ValueCartesianLiftUCod .snd = improvePshIso (transferred .snd)
-      ( (λ _ hᴰ → hᴰ UCod.⋆ᴰ πPull)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ hᴰ →
-                     Codomain≡ D refl refl
-                 ; ((𝒞 , W) , c , (ı () , _)) })
-      ( (λ _ → introᴰ)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ gᴰ →
-                     Codomain≡ D refl (ΣPathP (refl , funExt λ z →
-                       ΣPathP (refl , ΣPathPProp (λ _ → A' .snd _ _) refl)))
-                 ; ((𝒞 , W) , c , (ı () , _)) })
+    ValueCartesianLiftUCod =
+      CartesianLiftChangeOfObjects (Codomain D) cmpU (valueHomD f)
+        (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
 
   ValueCartesianLiftsUCod : hasVerticalCartesianLiftsAt UCod 𝒱
   ValueCartesianLiftsUCod f P = ValueCartesianLiftUCod f P
@@ -460,302 +378,130 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
   ValueInitialsⱽUCod : ValueInitialsⱽ UCod
   ValueInitialsⱽUCod X =
     InitialⱽChangeOfObjects (Codomain D) cmpU {x = 𝒱 , X}
-      (InitialsⱽCodomain (ValueInitial U) (𝒱 , X)) 𝟘Cod
-      (CatIsoⱽCodomain^op D (valueCatIso U 𝟘CodIso)
-        (ΣPathP (refl , funExt λ { (_ , ()) })))
+      (init .fst .fst .snd , init .fst .snd .snd) (init .snd)
+    where init = InitialsⱽCodomain (ValueInitial U) (𝒱 , X)
 
-  module _ {X : hSet ℓ} (a b : SETᴰ.ob[ X ]) where
+  module _ {X : hSet ℓ} (a b : UOb (𝒱 , X)) where
     private
-      transferred : BinCoProductⱽ UCod a b
-      transferred =
-        BinCoProductⱽChangeOfObjects (Codomain D) cmpU {x = 𝒱 , X}
-          (BinCoProductⱽCodomain (cmpV a) (cmpV b)
-            (ValueBinCoProduct U (∫El ℓ a) (∫El ℓ b)))
-          (a +Cod b)
-          (CatIsoⱽCodomain^op D (valueCatIso U (+CodIso a b))
-            (ΣPathP (refl , funExt (+Cod-tri a b))))
-
-      σ₁ᴰ : UCod.Hom[ D.id {x = 𝒱 , X} ][ a , a +Cod b ]
-      σ₁ᴰ = (ı tt , λ z → z .fst , inl (z .snd)) , refl
-
-      σ₂ᴰ : UCod.Hom[ D.id {x = 𝒱 , X} ][ b , a +Cod b ]
-      σ₂ᴰ = (ı tt , λ z → z .fst , inr (z .snd)) , refl
-
-      caseᴰ : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {k : D [ (𝒱 , X) , Γ ]}
-        → UCod.Hom[ k ][ a , c ] → UCod.Hom[ k ][ b , c ]
-        → UCod.Hom[ k ][ a +Cod b , c ]
-      caseᴰ {𝒱 , W} g h .fst .fst = ı tt
-      caseᴰ {𝒱 , W} g h .fst .snd (x , inl p) = g .fst .snd (x , p)
-      caseᴰ {𝒱 , W} g h .fst .snd (x , inr q) = h .fst .snd (x , q)
-      caseᴰ {𝒱 , W} g h .snd i .fst = ı tt
-      caseᴰ {𝒱 , W} g h .snd i .snd (x , inl p) = g .snd i .snd (x , p)
-      caseᴰ {𝒱 , W} g h .snd i .snd (x , inr q) = h .snd i .snd (x , q)
-      caseᴰ {𝒞 , W} g h .fst .fst = ı tt
-      caseᴰ {𝒞 , W} g h .fst .snd (x , inl p) = g .fst .snd (x , p)
-      caseᴰ {𝒞 , W} g h .fst .snd (x , inr q) = h .fst .snd (x , q)
-      caseᴰ {𝒞 , W} g h .snd i .fst = ı tt
-      caseᴰ {𝒞 , W} g h .snd i .snd (x , inl p) = g .snd i .snd (x , p)
-      caseᴰ {𝒞 , W} g h .snd i .snd (x , inr q) = h .snd i .snd (x , q)
+      bcp = BinCoProductⱽCodomain (cmpU {𝒱 , X} a) (cmpU {𝒱 , X} b)
+        (ValueBinCoProduct U (a .fst) (b .fst))
 
     ValueBinCoProductⱽUCod : BinCoProductⱽ UCod a b
-    ValueBinCoProductⱽUCod .fst = a +Cod b
-    ValueBinCoProductⱽUCod .snd = improvePshIso (transferred .snd)
-      ( (λ (_ , _ , k) h →
-          UCodR.reind⟨ D.⋆IdL k ⟩ (σ₁ᴰ UCod.⋆ᴰ h)
-          , UCodR.reind⟨ D.⋆IdL k ⟩ (σ₂ᴰ UCod.⋆ᴰ h))
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ h →
-                     ≡-× (Codomain≡ D refl refl) (Codomain≡ D refl refl)
-                 ; ((𝒞 , W) , c , k) → funExt λ h →
-                     ≡-× (Codomain≡ D refl refl) (Codomain≡ D refl refl) })
-      ( (λ _ (g , h) → caseᴰ g h)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ (g , h) →
-                     Codomain≡ D refl (ΣPathP (refl ,
-                       funExt λ { (x , inl p) → refl ; (x , inr q) → refl }))
-                 ; ((𝒞 , W) , c , k) → funExt λ (g , h) →
-                     Codomain≡ D refl (ΣPathP (refl ,
-                       funExt λ { (x , inl p) → refl ; (x , inr q) → refl }))
-                 })
+    ValueBinCoProductⱽUCod =
+      BinCoProductⱽChangeOfObjects (Codomain D) cmpU {x = 𝒱 , X}
+        (bcp .fst .fst .snd , bcp .fst .snd .snd) (bcp .snd)
 
   ValueBinCoProductsⱽUCod : ValueBinCoProductsⱽ UCod
   ValueBinCoProductsⱽUCod = ValueBinCoProductⱽUCod
 
-  module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : SETᴰ.ob[ A ]) where
+  module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : UOb (𝒱 , A)) where
     private
-      transferred : CartesianLift (UCod ^opᴰ) (valueHomD f) P
-      transferred =
-        OpcartesianLiftChangeOfObjects (Codomain D) cmpU (valueHomD f)
-          (isOpfibrationCodomain (cmpV P) (𝒱 , A') (valueHomD f))
-          (Push f P)
-          (CatIsoⱽCodomain^op D (valueCatIso U (PushCodIso f P))
-            (ΣPathP (refl , funExt λ w → w .snd .snd)))
-
-      σᴰ : UCod.Hom[ valueHomD f ][ P , Push f P ]
-      σᴰ = (ı tt , λ z → f (z .fst) , z , refl) , refl
-
-      introᴰ : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {k : D [ (𝒱 , A') , Γ ]}
-        → UCod.Hom[ valueHomD f D.⋆ k ][ P , c ]
-        → UCod.Hom[ k ][ Push f P , c ]
-      introᴰ {𝒱 , W} {k = _ , k} gᴰ .fst =
-        ı tt , λ w → gᴰ .fst .snd (w .snd .fst)
-      introᴰ {𝒱 , W} {k = _ , k} gᴰ .snd = ΣPathP (refl , funExt λ w →
-        (λ i → gᴰ .snd i .snd (w .snd .fst)) ∙ cong k (w .snd .snd))
-      introᴰ {𝒞 , W} {k = _ , k} gᴰ .fst =
-        ı tt , λ w → gᴰ .fst .snd (w .snd .fst)
-      introᴰ {𝒞 , W} {k = _ , k} gᴰ .snd = ΣPathP (refl , funExt λ w →
-        (λ i → gᴰ .snd i .snd (w .snd .fst)) ∙ cong k (w .snd .snd))
+      ol = OpcartesianLiftCodomain (cmpU {𝒱 , A} P) (𝒱 , A') (valueHomD f)
 
     ValueOpcartesianLiftUCod : CartesianLift (UCod ^opᴰ) (valueHomD f) P
-    ValueOpcartesianLiftUCod .fst = Push f P
-    ValueOpcartesianLiftUCod .snd = improvePshIso (transferred .snd)
-      ( (λ _ hᴰ → σᴰ UCod.⋆ᴰ hᴰ)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ hᴰ → Codomain≡ D refl refl
-                 ; ((𝒞 , W) , c , k) → funExt λ hᴰ → Codomain≡ D refl refl })
-      ( (λ _ → introᴰ)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ gᴰ → Codomain≡ D refl refl
-                 ; ((𝒞 , W) , c , k) → funExt λ gᴰ → Codomain≡ D refl refl })
+    ValueOpcartesianLiftUCod =
+      OpcartesianLiftChangeOfObjects (Codomain D) cmpU (valueHomD f)
+        (ol .fst .fst .snd , ol .fst .snd .snd) (ol .snd)
 
   ValueOpcartesianLiftsUCod : hasVerticalOpcartesianLiftsAt UCod 𝒱
   ValueOpcartesianLiftsUCod f P = ValueOpcartesianLiftUCod f P
 
-  module _ {A : hSet ℓ} {B : C .Category.ob} (f : ⟨ A ⟩ → ⟨ U ⟅ B ⟆ ⟩)
-    (Bᴰ : Cᴰ.ob[ B ]) where
+  module _ {A : hSet ℓ} {B : C.ob} (f : ⟨ A ⟩ → ⟨ U ⟅ B ⟆ ⟩)
+    (Bᴰ : UOb (𝒞 , B)) where
     private
-      π = U ⟪ cmpC Bᴰ .snd ⟫
-
       hetHom : D [ (𝒱 , A) , (𝒞 , B) ]
       hetHom = ı tt , f
 
-    PullU : SETᴰ.ob[ A ]
-    PullU a .fst = Σ[ x ∈ ⟨ U ⟅ cmpC Bᴰ .fst ⟆ ⟩ ] π x ≡ f a
-    PullU a .snd = isSetΣ ((U ⟅ cmpC Bᴰ .fst ⟆) .snd) λ _ →
-      isProp→isSet ((U ⟅ B ⟆) .snd _ _)
-
-    private
-      transferred : CartesianLift UCod hetHom Bᴰ
-      transferred =
-        CartesianLiftChangeOfObjects (Codomain D) cmpU hetHom
-          (CartesianLiftCodomain (cmpU {𝒞 , B} Bᴰ) (𝒱 , A) hetHom
-            (ValuePullback U (cmpU {𝒞 , B} Bᴰ .snd) hetHom))
-          PullU
-          (CatIsoⱽCodomain D
-            (valueCatIso U (iso
-              (λ z → (z .snd .fst , z .fst) , z .snd .snd)
-              (λ w → w .fst .snd , w .fst .fst , w .snd)
-              (λ _ → refl) (λ _ → refl)))
-            refl)
-
-      πU : UCod.Hom[ hetHom ][ PullU , Bᴰ ]
-      πU .fst = ı tt , λ z → z .snd .fst
-      πU .snd = ΣPathP (refl , funExt λ z → z .snd .snd)
-
-      introU : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {k : D [ Γ , (𝒱 , A) ]}
-        → UCod.Hom[ k D.⋆ hetHom ][ c , Bᴰ ] → UCod.Hom[ k ][ c , PullU ]
-      introU {𝒱 , W} {k = _ , k} gᴰ .fst =
-        ı tt , λ z → k (z .fst) , gᴰ .fst .snd z , λ i → gᴰ .snd i .snd z
-      introU {𝒱 , W} {k = _ , k} gᴰ .snd = refl
-      introU {𝒞 , W} {k = ı () , _}
+      cl = CartesianLiftCodomain (cmpU {𝒞 , B} Bᴰ) (𝒱 , A) hetHom
+        (ValuePullback U (cmpU {𝒞 , B} Bᴰ .snd) hetHom)
 
     UCod-Uⱽ : CartesianLift UCod hetHom Bᴰ
-    UCod-Uⱽ .fst = PullU
-    UCod-Uⱽ .snd = improvePshIso (transferred .snd)
-      ( (λ _ hᴰ → hᴰ UCod.⋆ᴰ πU)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ hᴰ →
-                     Codomain≡ D refl refl
-                 ; ((𝒞 , W) , c , (ı () , _)) })
-      ( (λ _ → introU)
-      , funExt λ { ((𝒱 , W) , c , k) → funExt λ gᴰ →
-                     Codomain≡ D refl (ΣPathP (refl , funExt λ z →
-                       ΣPathP (refl , ΣPathPProp
-                         (λ _ → (U ⟅ B ⟆) .snd _ _) refl)))
-                 ; ((𝒞 , W) , c , (ı () , _)) })
+    UCod-Uⱽ =
+      CartesianLiftChangeOfObjects (Codomain D) cmpU hetHom
+        (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
 
-  module _ (F : LeftAdjoint U) (pbC : Pullbacks C)
-    (FibC : ∀ {M B} → C [ M , B ] → Cᴰ.ob[ B ])
-    (fibIso : ∀ {M B} (h : C [ M , B ])
-      → Σ[ e ∈ CatIso C (cmpC (FibC h) .fst) M ]
-          e .fst ⋆⟨ C ⟩ h ≡ cmpC (FibC h) .snd)
-    where
-    private
-      module C = Category C
-
-      fibIsoⱽ : ∀ {M B} (h : C [ M , B ])
-        → CatIsoⱽ (Codomain D) (cmpU {𝒞 , B} (FibC h)) ((𝒞 , M) , ı tt , h)
-      fibIsoⱽ h = CatIsoⱽCodomain D
-        ( (ı tt , fibIso h .fst .fst)
-        , isiso (ı tt , fibIso h .fst .snd .isIso.inv)
-            (ΣPathP (refl , fibIso h .fst .snd .isIso.sec))
-            (ΣPathP (refl , fibIso h .fst .snd .isIso.ret)))
-        (ΣPathP (refl , fibIso h .snd))
-
+  module _ (F : LeftAdjoint U) (pbC : Pullbacks C) where
     ComputationTerminalsⱽUCod : ComputationTerminalsⱽ UCod
     ComputationTerminalsⱽUCod B =
       TerminalⱽChangeOfObjects (Codomain D) cmpU {x = 𝒞 , B}
-        (TerminalsⱽCodomain (𝒞 , B)) (FibC (C.id {B})) (fibIsoⱽ C.id)
+        (B , C.id) (TerminalsⱽCodomain (𝒞 , B) .snd)
 
     ComputationBinProductsⱽUCod : ComputationBinProductsⱽ UCod
     ComputationBinProductsⱽUCod {B} a b =
       BinProductⱽChangeOfObjects (Codomain D) cmpU {x = 𝒞 , B}
-        (BinProductⱽCodomain (cmpU {𝒞 , B} a) (cmpU {𝒞 , B} b)
-          (ComputationPullback U F (pbC (cmpC a .snd) (cmpC b .snd))))
-        (FibC (pbC (cmpC a .snd) (cmpC b .snd) .vertex .snd))
-        (fibIsoⱽ _)
+        (bp .fst .fst .snd , bp .fst .snd .snd) (bp .snd)
+      where
+      bp = BinProductⱽCodomain (cmpU {𝒞 , B} a) (cmpU {𝒞 , B} b)
+        (ComputationPullback U F (pbC (a .snd) (b .snd)))
 
     ComputationCartesianLiftsUCod : hasVerticalCartesianLiftsAt UCod 𝒞
     ComputationCartesianLiftsUCod {B} {B'} ϕ Bᴰ =
-      CartesianLiftChangeOfObjects (Codomain D) cmpU ϕ' cl
-        (FibC (cl .fst .snd .snd)) (fibIsoⱽ _)
+      CartesianLiftChangeOfObjects (Codomain D) cmpU ϕ'
+        (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
       where
       ϕ' : D [ (𝒞 , B) , (𝒞 , B') ]
       ϕ' = ı tt , ϕ
 
-      cl : CartesianLift (Codomain D) ϕ' (cmpU {𝒞 , B'} Bᴰ)
       cl = CartesianLiftCodomain (cmpU {𝒞 , B'} Bᴰ) (𝒞 , B) ϕ'
-        (ComputationPullback U F (pbC (cmpC Bᴰ .snd) ϕ))
+        (ComputationPullback U F (pbC (Bᴰ .snd) ϕ))
 
-  module _ (F : LeftAdjoint U)
-    (FibC : ∀ {M B} → C [ M , B ] → Cᴰ.ob[ B ])
-    (fibIso : ∀ {M B} (h : C [ M , B ])
-      → Σ[ e ∈ CatIso C (cmpC (FibC h) .fst) M ]
-          e .fst ⋆⟨ C ⟩ h ≡ cmpC (FibC h) .snd)
-    {A : hSet ℓ} {B : C .Category.ob} (f : ⟨ A ⟩ → ⟨ U ⟅ B ⟆ ⟩)
-    (Aᴰ : SETᴰ.ob[ A ]) where
+  module _ (F : LeftAdjoint U) {A : hSet ℓ} {B : C.ob}
+    (f : ⟨ A ⟩ → ⟨ U ⟅ B ⟆ ⟩) (Aᴰ : UOb (𝒱 , A)) where
     private
-      module C = Category C
-      module FA = UniversalElementNotation (F (∫El ℓ Aᴰ))
+      module FA = UniversalElementNotation (F (Aᴰ .fst))
 
       hetHom : D [ (𝒱 , A) , (𝒞 , B) ]
       hetHom = ı tt , f
-
-    FreeFib : Cᴰ.ob[ B ]
-    FreeFib = FibC (FA.intro (λ z → f (z .fst)))
-
-    private
-      ♯f = FA.intro (λ z → f (z .fst))
-      e = fibIso ♯f .fst
-      e⁻ = e .snd .isIso.inv
-      π' = cmpC FreeFib .snd
 
       U-seq : ∀ {a b c} (k : C [ a , b ]) (l : C [ b , c ]) x
         → (U ⟪ k C.⋆ l ⟫) x ≡ (U ⟪ l ⟫) ((U ⟪ k ⟫) x)
       U-seq k l x i = U .Functor.F-seq k l i x
 
-      e⁻⋆e : ∀ {c} (k : C [ FA.vertex , c ]) → e⁻ C.⋆ (e .fst C.⋆ k) ≡ k
-      e⁻⋆e k = sym (C.⋆Assoc _ _ _)
-        ∙ cong (C._⋆ k) (e .snd .isIso.sec) ∙ C.⋆IdL _
+    FreeFib : UOb (𝒞 , B)
+    FreeFib = FA.vertex , FA.intro (λ z → f (Aᴰ .snd z))
 
-      unit : ⟨ ∫El ℓ Aᴰ ⟩ → ⟨ U ⟅ cmpC FreeFib .fst ⟆ ⟩
-      unit z = (U ⟪ e⁻ ⟫) (FA.element z)
-
-      unit-π : ∀ z → (U ⟪ π' ⟫) (unit z) ≡ f (z .fst)
-      unit-π z = sym (U-seq e⁻ π' (FA.element z))
-        ∙ (λ i → (U ⟪ (cong (e⁻ C.⋆_) (sym (fibIso ♯f .snd)) ∙ e⁻⋆e ♯f) i ⟫)
-            (FA.element z))
-        ∙ (λ i → FA.β {p = λ z → f (z .fst)} i z)
-
-      σ : UCod.Hom[ hetHom ][ Aᴰ , FreeFib ]
-      σ .fst = ı tt , unit
-      σ .snd = ΣPathP (refl , funExt unit-π)
+    private
+      ol = OpcartesianLiftCodomain (cmpU {𝒱 , A} Aᴰ) (𝒞 , B) hetHom
 
       η : Categoryᴰ.Hom[_][_,_] (Codomain D) (D.id {x = 𝒞 , B})
-        (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom .fst)
-        (cmpU {𝒞 , B} FreeFib)
-      η .fst = ı tt , unit
-      η .snd = ΣPathP (refl , funExt λ z →
-        unit-π z ∙ sym (λ i → U .Functor.F-id i (f (z .fst))))
+        (ol .fst) (cmpU {𝒞 , B} FreeFib)
+      η .fst = ı tt , FA.element
+      η .snd = ΣPathP (refl , FA.β
+        ∙ sym (λ i z → U .Functor.F-id i (f (Aᴰ .snd z))))
 
-      ext : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {g : D [ (𝒞 , B) , Γ ]}
-        → Categoryᴰ.Hom[_][_,_] (Codomain D) g
-            (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom .fst) (cmpU c)
+      ext : ∀ {Γ} {c : UOb Γ} {g : D [ (𝒞 , B) , Γ ]}
+        → Categoryᴰ.Hom[_][_,_] (Codomain D) g (ol .fst) (cmpU c)
         → UCod.Hom[ g ][ FreeFib , c ]
-      ext {𝒞 , C'} {c} {g = _ , ψ} h .fst =
-        ı tt , e .fst C.⋆ FA.intro (h .fst .snd)
+      ext {𝒞 , C'} {c} {g = _ , ψ} h .fst = ı tt , FA.intro (h .fst .snd)
       ext {𝒞 , C'} {c} {g = _ , ψ} h .snd = ΣPathP (refl ,
-        C.⋆Assoc _ _ _
-        ∙ cong (e .fst C.⋆_) (FA.extensionality (funExt λ z →
-            U-seq (FA.intro (h .fst .snd)) (cmpC c .snd) (FA.element z)
-            ∙ cong (U ⟪ cmpC c .snd ⟫) (λ i → FA.β {p = h .fst .snd} i z)
-            ∙ (λ i → h .snd i .snd z)
-            ∙ cong (U ⟪ ψ ⟫) (λ i → FA.β {p = λ z → f (z .fst)} (~ i) z)
-            ∙ sym (U-seq ♯f ψ (FA.element z))))
-        ∙ sym (C.⋆Assoc _ _ _)
-        ∙ cong (C._⋆ ψ) (fibIso ♯f .snd))
+        FA.extensionality (funExt λ z →
+          U-seq (FA.intro (h .fst .snd)) (c .snd) (FA.element z)
+          ∙ cong (U ⟪ c .snd ⟫) (λ i → FA.β {p = h .fst .snd} i z)
+          ∙ (λ i → h .snd i .snd z)
+          ∙ cong (U ⟪ ψ ⟫) (λ i → FA.β {p = λ z → f (Aᴰ .snd z)} (~ i) z)
+          ∙ sym (U-seq (FA.intro (λ z → f (Aᴰ .snd z))) ψ (FA.element z))))
       ext {𝒱 , _} {g = ı () , _}
 
-      ext-sec : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {g : D [ (𝒞 , B) , Γ ]}
-        (h : Categoryᴰ.Hom[_][_,_] (Codomain D) g
-          (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom .fst) (cmpU c))
-        → ChosenReindNotation._⋆ⱽᴰ_ (Codomain D) η (ext h) ≡ h
+      ext-sec : ∀ {Γ} {c : UOb Γ} {g : D [ (𝒞 , B) , Γ ]}
+        (h : Categoryᴰ.Hom[_][_,_] (Codomain D) g (ol .fst) (cmpU c))
+        → ChosenReindNotation._⋆ⱽᴰ_ (Codomain D) ⦃ CodomainReind D ⦄ η (ext h)
+          ≡ h
       ext-sec {𝒞 , C'} {c} {g = _ , ψ} h = Codomain≡ D refl (ΣPathP (refl ,
-        funExt λ z → sym (U-seq e⁻ _ (FA.element z))
-          ∙ (λ i → (U ⟪ e⁻⋆e (FA.intro (h .fst .snd)) i ⟫) (FA.element z))
-          ∙ (λ i → FA.β {p = h .fst .snd} i z)))
+        λ i z → FA.β {p = h .fst .snd} i z))
       ext-sec {𝒱 , _} {g = ı () , _}
 
-      ext-ret : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {g : D [ (𝒞 , B) , Γ ]}
+      ext-ret : ∀ {Γ} {c : UOb Γ} {g : D [ (𝒞 , B) , Γ ]}
         (h : UCod.Hom[ g ][ FreeFib , c ])
-        → ext (ChosenReindNotation._⋆ⱽᴰ_ (Codomain D) η h) ≡ h
+        → ext (ChosenReindNotation._⋆ⱽᴰ_ (Codomain D) ⦃ CodomainReind D ⦄
+            η h) ≡ h
       ext-ret {𝒞 , C'} {c} {g = _ , ψ} h = Codomain≡ D refl (ΣPathP (refl ,
-        cong (e .fst C.⋆_) (FA.intro≡ (funExt λ z →
-          sym (U-seq e⁻ (h .fst .snd) (FA.element z))))
-        ∙ sym (C.⋆Assoc _ _ _)
-        ∙ cong (C._⋆ h .fst .snd) (e .snd .isIso.ret) ∙ C.⋆IdL _))
+        FA.intro≡ refl))
       ext-ret {𝒱 , _} {g = ı () , _}
 
       reflected : CartesianLift (UCod ^opᴰ) hetHom Aᴰ
       reflected =
-        ReflectedOpcartesianLiftChangeOfObjects (Codomain D) cmpU hetHom
-          (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom) FreeFib
-          η ext ext-sec ext-ret
-
-      improved : CartesianLift (UCod ^opᴰ) hetHom Aᴰ
-      improved .fst = FreeFib
-      improved .snd = improvePshIso (reflected .snd)
-        ( (λ _ hᴰ → σ UCod.⋆ᴰ hᴰ)
-        , funExt λ { ((𝒱 , W) , c , (ı () , _))
-                   ; ((𝒞 , W) , c , k) → funExt λ hᴰ → Codomain≡ D refl refl })
-        ( (λ _ q → ext (q .fst , q .snd ∙ sym (D.⋆Assoc _ _ _)))
-        , funExt λ { ((𝒱 , W) , c , (ı () , _))
-                   ; ((𝒞 , W) , c , k) → funExt λ gᴰ → Codomain≡ D refl refl })
+        ReflectedOpcartesianLiftChangeOfObjects (Codomain D) cmpU
+          ⦃ CodomainReind D ⦄ hetHom ol FreeFib η ext ext-sec ext-ret
 
     UCod-Fⱽ : CartesianLift (UCod ^opᴰᴰ) hetHom Aᴰ
-    UCod-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UCod improved
+    UCod-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UCod reflected

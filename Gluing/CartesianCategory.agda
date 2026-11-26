@@ -24,6 +24,7 @@ open import Cubical.Categories.Instances.Sets.More
 open import Cubical.Categories.Instances.Sets.Properties
 
 open import Cubical.Categories.Displayed.Section.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Gluing.Canonicity
 
@@ -119,21 +120,24 @@ module _ where
     const g e =
       sym (FREECC.C .⋆IdL _) ∙ cong₂ (seq' FREECC.C) 𝟙extensionality refl
 
-  Canonicalize : Section pts (SETCod ℓ-zero)
+  Canonicalize : Section pts (Codomain (SET ℓ-zero))
   Canonicalize = elimLocal QUIVER pts (SETCodCCⱽ {ℓ-zero}) (mkInterpᴰ
-    (λ { ans → CF })
+    (λ { ans → Σcmp ℓ-zero {X = pts ⟅ [ans] ⟆} CF })
     (λ { t,f → mk ℓ-zero λ z →
-      let p = z .fst ⋆⟨ FREECC.C ⟩ ↑ₑ t,f in
-      (p , ((p , ((p ⋆⟨ FREECC.C ⟩ Exp.π₁
-                  , inl (const [t] (z .fst) ∙ sym (FREECC.C .⋆Assoc _ _ _)))
-                  , refl)) , refl)
-         , ((p , ((p ⋆⟨ FREECC.C ⟩ Exp.π₂
-                  , inr (const [f] (z .fst) ∙ sym (FREECC.C .⋆Assoc _ _ _)))
-                  , refl)) , refl))
+      let p = z ⋆⟨ FREECC.C ⟩ ↑ₑ t,f in
+      (((((p ⋆⟨ FREECC.C ⟩ Exp.π₁
+            , inl (const [t] z ∙ sym (FREECC.C .⋆Assoc _ _ _)))
+          , p) , refl)
+        , (((p ⋆⟨ FREECC.C ⟩ Exp.π₂
+            , inr (const [f] z ∙ sym (FREECC.C .⋆Assoc _ _ _)))
+          , p) , refl))
+        , refl)
       , refl }))
 
-  canonicityCod : ∀ e → Fib ℓ-zero {Y = pts ⟅ [ans] ⟆} CF e
-  canonicityCod = canonicalize 𝟙 Canonicalize tt*
+  canonicityCod : ∀ e
+    → Fib ℓ-zero {Y = pts ⟅ [ans] ⟆} (Canonicalize .F-obᴰ [ans]) e
+  canonicityCod = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FREECC.C} 𝟙
+    Canonicalize (FREECC.C .id , refl)
 
   canonicity : ∀ e → CanonicalForm e
   canonicity e = Sum.map (λ p → p ∙ canonicityCod e .snd)

@@ -126,7 +126,7 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
         Fγ = (B.π₁ C.⋆ γ) B.,p B.π₂
 
         Wc : Cod.ob[ Δ B.× A ]
-        Wc = Lc.vert , C.id C.⋆ Lc.pbπ₂
+        Wc = Lc.vert , Lc.pbπ₂
 
         Z : S.ob
         Z = c .fst , c .snd C.⋆ γ
@@ -203,7 +203,6 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
           vp̂ : vfst C.⋆ Aᴰ .snd ≡ Q.pbπ₂
           vp̂ = C.⋆Assoc _ _ _
             ∙ cong (QR C.⋆_) (g .snd)
-            ∙ cong (λ z → QR C.⋆ (z C.⋆ Fγ)) (C.⋆IdL _)
             ∙ sym (C.⋆Assoc _ _ _)
             ∙ cong (C._⋆ Fγ) Lc.pbβ₂
             ∙ pairQFγ
@@ -238,7 +237,6 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
           instCod .snd = C.⋆Assoc _ _ _
             ∙ cong (λ z → RQ C.⋆ z .fst) (fib⁻ uh uh-fib)
             ∙ Q.pbβ₂
-            ∙ cong (C._⋆ Fγ) (sym (C.⋆IdL _))
 
           instπ₁ : (RQ C.⋆ ⟪ uh ⟫×P .fst) C.⋆ X₁P.pbπ₁
             ≡ Lc.pbπ₁ C.⋆ (h .fst C.⋆ Π.pbπ₁)
@@ -297,22 +295,22 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
           → W∀.introᴰ (Cod.reind e (Wc.πⱽ Cod.⋆ᴰ h)) .fst
             C.⋆ PW∀.pbπ₁
           ≡ Lh.pbπ₁ C.⋆ h .fst
-        wkβ₁ {e} = cong (W∀.introᴰ x .fst C.⋆_) (sym (C.⋆IdL _ ∙ C.⋆IdL _))
+        wkβ₁ {e} = cong (W∀.introᴰ x .fst C.⋆_) (sym (C.⋆IdL _))
           ∙ cong (λ z → z .snd .fst) (W∀.βᴰ' x)
           ∙ Codomain-reind-fst C e (Wc.πⱽ Cod.⋆ᴰ h)
-          ∙ cong (C._⋆ h .fst) (C.⋆IdL _ ∙ C.⋆IdL _)
+          ∙ cong (C._⋆ h .fst) (C.⋆IdL _)
           where
           x = Cod.reind e (Wc.πⱽ Cod.⋆ᴰ h)
 
         wkβ₂ : ∀ {e : (C.id C.⋆ B.π₁) C.⋆ γ ≡ Fh C.⋆ B.π₁}
           → W∀.introᴰ (Cod.reind e (Wc.πⱽ Cod.⋆ᴰ h)) .fst
-            C.⋆ (C.id C.⋆ PW∀.pbπ₂)
-          ≡ (C.id C.⋆ Lh.pbπ₂) C.⋆ Fh
+            C.⋆ PW∀.pbπ₂
+          ≡ Lh.pbπ₂ C.⋆ Fh
         wkβ₂ {e} = W∀.introᴰ (Cod.reind e (Wc.πⱽ Cod.⋆ᴰ h)) .snd
 
         wk-inst : (w : C [ Lh.vert , PW∀.vert ])
           → w C.⋆ PW∀.pbπ₁ ≡ Lh.pbπ₁ C.⋆ h .fst
-          → w C.⋆ (C.id C.⋆ PW∀.pbπ₂) ≡ (C.id C.⋆ Lh.pbπ₂) C.⋆ Fh
+          → w C.⋆ PW∀.pbπ₂ ≡ Lh.pbπ₂ C.⋆ Fh
           → w C.⋆ (RQ ∀Cod C.id C.⋆ ⟪ uh ∀Cod C.id Cod.idᴰ ⟫×P .fst)
             ≡ RQ c γ C.⋆ ⟪ uh c γ h ⟫×P .fst
         wk-inst w e₁ e₂ = X₁P.pbExtensionality
@@ -327,10 +325,8 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
           ∙ cong (w C.⋆_)
             ( instπ₂ ∀Cod C.id Cod.idᴰ
             ∙ cong (PW∀.pbπ₂ C.⋆_) Fid≡id
-            ∙ C.⋆IdR _
-            ∙ sym (C.⋆IdL _))
+            ∙ C.⋆IdR _)
           ∙ e₂
-          ∙ cong (C._⋆ Fh) (C.⋆IdL _)
           ∙ sym (instπ₂ c γ h))
 
         inst≡ : yoRecⱽ ∀Spec instElt .PshHom.N-ob (Δ , c , γ) h ≡ instCod c γ h

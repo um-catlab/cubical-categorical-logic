@@ -144,45 +144,43 @@ StackRelationGenerators :
     HeadFirstInterpretation ReverseStoredInterpretation
 StackRelationGenerators =
   FreeBiCCC.mkElimInterpᴰ
-    (λ { stack (xs , ys) →
+    (λ { stack → Σcmp ℓ-zero λ (xs , ys) →
            (xs ≡ rev ys) ,
            isProp→isSet
              (isOfHLevelList 0 isSetBool _ _) })
     λ
       { emptyStack → mk ℓ-zero λ _ → (_ , refl) , refl
       ; push → mk ℓ-zero λ
-        { (((b , xs) , (c , ys)) ,
-            ((_ , (_ , inl ((u , _) , e)) , q') , q) ,
-            ((_ , (w , q0) , p') , p)) →
+        { ((((inl u , ((b , xs) , (c , ys))) , e) , ((w , _) , p)) , q) →
             (_ , cong₂ _∷_
-                (cong decodeBool (sameTwo u inl (e ∙ q' ∙ cong fst₂ q)))
-                (sameStack w q0 (p' ∙ cong snd₂ p))
+                (cong decodeBool (sameTwo u inl e))
+                (sameStack (w .fst) (w .snd) (p ∙ cong snd₂ (sym q)))
               ∙ sym (rev-snoc ys (decodeBool c)))
             , refl
-        ; (((b , xs) , (c , ys)) ,
-            ((_ , (_ , inr ((u , _) , e)) , q') , q) ,
-            ((_ , (w , q0) , p') , p)) →
+        ; ((((inr u , ((b , xs) , (c , ys))) , e) , ((w , _) , p)) , q) →
             (_ , cong₂ _∷_
-                (cong decodeBool (sameTwo u inr (e ∙ q' ∙ cong fst₂ q)))
-                (sameStack w q0 (p' ∙ cong snd₂ p))
+                (cong decodeBool (sameTwo u inr e))
+                (sameStack (w .fst) (w .snd) (p ∙ cong snd₂ (sym q)))
               ∙ sym (rev-snoc ys (decodeBool c)))
             , refl
         }
       ; pop → mk ℓ-zero λ
-        { (([] , ys) , q) →
-            (_ , inl (((tt* , tt*) , tt*) , popPath q)) , refl
+        { (([] , ys) , q) → inl (tt* , tt*) , popPath q
         ; (((true ∷ xs) , ys) , q) →
-            (_ , inr ((((encodeBool true , xs) , (encodeBool true , rev xs)) ,
-              ((_ , (_ , inl (((tt* , tt*) , tt*) , refl)) , refl) , refl) ,
-              ((_ , (_ , sym (rev-rev xs)) , refl) , refl)) ,
-              popPath q))
-            , refl
+            inr (((((inl (tt* , tt*)
+                , (encodeBool true , xs) , (encodeBool true , rev xs)) , refl)
+              , ((((xs , rev xs) , sym (rev-rev xs))
+                , (encodeBool true , xs) , (encodeBool true , rev xs)) , refl))
+              , refl))
+            , popPath q
         ; (((false ∷ xs) , ys) , q) →
-            (_ , inr ((((encodeBool false , xs) , (encodeBool false , rev xs)) ,
-              ((_ , (_ , inr (((tt* , tt*) , tt*) , refl)) , refl) , refl) ,
-              ((_ , (_ , sym (rev-rev xs)) , refl) , refl)) ,
-              popPath q))
-            , refl
+            inr (((((inr (tt* , tt*)
+                , (encodeBool false , xs) , (encodeBool false , rev xs)) , refl)
+              , ((((xs , rev xs) , sym (rev-rev xs))
+                , (encodeBool false , xs) , (encodeBool false , rev xs))
+                , refl))
+              , refl))
+            , popPath q
         }
       }
 
@@ -230,8 +228,8 @@ private
       ⋆ₑ [ !ₑ Eq.refl ⋆ₑ σ₂ Eq.refl Eq.refl ,+ π₁ Eq.refl Eq.refl ] Eq.refl
 
     _ : isInl
-      (pt ℓ-zero (StackLogicalRelation .F-homᴰ client) ((tt* , tt*) , tt*)
-        .fst .snd) ≡ true
+      (pt ℓ-zero (StackLogicalRelation .F-homᴰ client) (tt* , tt*) .fst)
+        ≡ true
     _ = refl
 
     _ : (i : I) → isInl

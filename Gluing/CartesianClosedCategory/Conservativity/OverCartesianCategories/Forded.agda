@@ -142,22 +142,25 @@ module _ (Q : Quiver ℓQ ℓQ') where
     nerve-pres-bp =
       RightAdjointProf-pres-bp ⊆ (FREE-1,×,⇒.CC .CartesianCategory.bp)
 
-  OB : (o : Q .fst) → Presheafᴰ (nerve ⟅ ⊆ ⟅ ProdExpr.↑ o ⟆ ⟆) (Unitᴰ
+  OBFamily : (o : Q .fst) → Presheafᴰ (nerve ⟅ ⊆ ⟅ ProdExpr.↑ o ⟆ ⟆) (Unitᴰ
     FREE-1,×.C) ℓ
-  OB o .F-ob (o' , _ , f) =
+  OBFamily o .F-ob (o' , _ , f) =
     (Σ[ g ∈ FREE-1,×.C [ o' , ProdExpr.↑ o ] ] ⊆ ⟪ g ⟫ ≡ f) ,
     isSetΣ (FREE-1,×.C .isSetHom)
       (λ _ → isSet→isGroupoid (FREE-1,×,⇒.C .isSetHom) _ _)
-  OB o .F-hom (h , _ , e) (g , p) =
+  OBFamily o .F-hom (h , _ , e) (g , p) =
     h FREE-1,×.⋆ g ,
     ⊆ .F-seq h g ∙ cong (λ x → ⊆ ⟪ h ⟫ ⋆⟨ FREE-1,×,⇒.C ⟩ x) p ∙ e
-  OB o .F-id = funExt λ _ → ΣPathPProp
+  OBFamily o .F-id = funExt λ _ → ΣPathPProp
     (λ _ → FREE-1,×,⇒.C .isSetHom _ _) (FREE-1,×.⋆IdL _)
-  OB o .F-seq _ _ = funExt λ _ → ΣPathPProp
+  OBFamily o .F-seq _ _ = funExt λ _ → ΣPathPProp
     (λ _ → FREE-1,×,⇒.C .isSetHom _ _) (FREE-1,×.⋆Assoc _ _ _)
 
+  OB : (o : Q .fst) → Categoryᴰ.ob[ Codomain (PSH ℓ) ] _
+  OB o = ΣPsh ℓ (OBFamily o)
+
   HOM : (e : Q.mor) →
-    Categoryᴰ.Hom[_][_,_] (PSHCod ℓ) (nerve ⟪ ⊆ ⟪ FCC.↑ₑ ×Q e ⟫ ⟫)
+    Categoryᴰ.Hom[_][_,_] (Codomain (PSH ℓ)) (nerve ⟪ ⊆ ⟪ FCC.↑ₑ ×Q e ⟫ ⟫)
       (OB (Q.dom e)) (OB (Q.cod e))
   HOM e = mkPsh ℓ
     ( (λ Γ z →
@@ -171,17 +174,20 @@ module _ (Q : Quiver ℓQ ℓQ') where
         , ΣPathPProp (λ _ → FREE-1,×,⇒.isSetHom _ _)
             (FREE-1,×.⋆Assoc _ _ _)))
 
-  S : Section nerve (PSHCod ℓ)
+  S : Section nerve (Codomain (PSH ℓ))
   S = FCCC.elimLocal ×⇒Q (nerve , nerve-pres-bp) (PSHCodCCCⱽ ℓ-zero)
     (mkElimInterpᴰ OB HOM)
 
   mkElem : (o Γ : ×Q.Expr) (g : FREE-1,×.C [ Γ , o ])
-         → ⟨ S .F-obᴰ (⊆ ⟅ o ⟆) .F-ob (Γ , tt , ⊆ ⟪ g ⟫) ⟩
-  mkElem (ProdExpr.↑ x) Γ g = g , refl
-  mkElem ProdExpr.⊤ Γ g = tt*
+    → Σ[ z ∈ fst (S .F-obᴰ (⊆ ⟅ o ⟆) .fst .F-ob Γ) ]
+        S .F-obᴰ (⊆ ⟅ o ⟆) .snd .N-ob Γ z ≡ ⊆ ⟪ g ⟫
+  mkElem (ProdExpr.↑ x) Γ g = (⊆ ⟪ g ⟫ , g , refl) , refl
+  mkElem ProdExpr.⊤ Γ g = ⊆ ⟪ g ⟫ , refl
   mkElem (l ProdExpr.× r) Γ g =
-    ((⊆ ⟪ g ⟫ , (⊆ ⟪ g₁ ⟫ , mkElem l Γ g₁) , refl) , refl)
-    , ((⊆ ⟪ g ⟫ , (⊆ ⟪ g₂ ⟫ , mkElem r Γ g₂) , refl) , refl)
+    ( ( ((mkElem l Γ g₁ .fst , ⊆ ⟪ g ⟫) , mkElem l Γ g₁ .snd)
+      , ((mkElem r Γ g₂ .fst , ⊆ ⟪ g ⟫) , mkElem r Γ g₂ .snd))
+    , refl)
+    , refl
     where
     g₁ = g FREE-1,×.⋆ FCC.π₁' ×Q
     g₂ = g FREE-1,×.⋆ FCC.π₂' ×Q
@@ -191,8 +197,10 @@ module _ (Q : Quiver ℓQ ℓQ') where
         ⊆ ⟪ g ⟫ ≡ FREE-1,×,⇒.id FREE-1,×,⇒.⋆ f
   preimage x y f =
     let w = ptPsh ℓ (S .F-homᴰ f) .fst x
-              (FREE-1,×,⇒.id , mkElem x x FREE-1,×.id)
-    in w .fst .snd .fst , w .fst .snd .snd ∙ w .snd
+              (mkElem x x FREE-1,×.id .fst)
+    in w .fst .snd .fst
+      , w .fst .snd .snd ∙ w .snd
+        ∙ cong (λ h → h FREE-1,×,⇒.⋆ f) (mkElem x x FREE-1,×.id .snd)
 
   private
     RetrTy : ×Q.Expr → Type _

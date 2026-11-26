@@ -7,7 +7,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.TotalCategory
-open import Cubical.Categories.Instances.Sets
+open import Cubical.Categories.Instances.Sets hiding (PullbacksSET)
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; l to 𝓥; r to 𝓒)
 open import Cubical.Categories.Presheaf.Morphism.Alt
@@ -19,6 +19,9 @@ open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
 open import Cubical.Categories.Displayed.Instances.Weaken
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
+open import Cubical.Categories.Displayed.Instances.Codomain.Colimits
+open import Cubical.Categories.Displayed.Instances.Codomain.Fibration
+open import Cubical.Categories.Instances.Sets.Properties
 open import Cubical.Categories.Displayed.Limits.CartesianV'
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
@@ -28,15 +31,16 @@ open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Sets
 
 module _ (ℓ : Level) where
   SetCBPVCod : CBPVCatᴰ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
-  SetCBPVCod = reindexChosenReind (SETCod ℓ) (weakenΠ KIND (SET ℓ))
+  SetCBPVCod = reindexChosenReind (Codomain (SET ℓ)) (weakenΠ KIND (SET ℓ))
 
   SetCBPVCodReind : ChosenReind SetCBPVCod
-  SetCBPVCodReind = reindexReind (SETCod ℓ) (weakenΠ KIND (SET ℓ))
+  SetCBPVCodReind = reindexReind (Codomain (SET ℓ)) (weakenΠ KIND (SET ℓ))
 
   private
     SETCodCCⱽ^op : CartesianCategoryⱽ (SET ℓ ^op) (ℓ-suc ℓ) ℓ
-    SETCodCCⱽ^op = cartesiancategoryⱽ (SETCod ℓ ^opᴰ) InitialsⱽSETCod
-      BinCoProductsⱽSETCod isOpfibrationSETCod
+    SETCodCCⱽ^op = cartesiancategoryⱽ (Codomain (SET ℓ) ^opᴰ)
+      (InitialsⱽCodomain InitialSET)
+      (BinCoProductsⱽCodomain BinCoProductsSET) isOpfibrationCodomain
 
     module Cart = CartesianCategoryⱽ
       (CartesianCategoryⱽReindexChosenReind SETCodCCⱽ (weakenΠ KIND (SET ℓ)))
@@ -45,8 +49,9 @@ module _ (ℓ : Level) where
 
   SetCBPVCod-Uⱽ : hasUⱽ SetCBPVCod
   SetCBPVCod-Uⱽ f Bᴰ =
-    reindexCartesianLiftChosenReind (SETCod ℓ) (weakenΠ KIND (SET ℓ)) (_ , f) Bᴰ
-      (isFibrationSETCod Bᴰ _ f)
+    reindexCartesianLiftChosenReind (Codomain (SET ℓ)) (weakenΠ KIND (SET ℓ))
+      (_ , f) Bᴰ
+      (isFibrationCodomain PullbacksSET Bᴰ _ f)
 
   SetCBPVCod-Fⱽ : hasFⱽ SetCBPVCod
   SetCBPVCod-Fⱽ f Aᴰ =
@@ -57,9 +62,10 @@ module _ (ℓ : Level) where
         (λ c c' g p → f*Aᴰ .snd .PshIso.trans .PshHom.N-hom c c' g p))
       (f*Aᴰ .snd .PshIso.nIso)
     where
-    f*Aᴰ = reindexCartesianLiftChosenReind (SETCod ℓ ^opᴰ) (SetCBPVΠ^op ℓ) (_ , f)
+    f*Aᴰ = reindexCartesianLiftChosenReind (Codomain (SET ℓ) ^opᴰ)
+      (SetCBPVΠ^op ℓ) (_ , f)
       Aᴰ
-      (isOpfibrationSETCod Aᴰ _ f)
+      (isOpfibrationCodomain Aᴰ _ f)
 
   SetCBPVCodⱽ : MultCBPVCatⱽ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
   SetCBPVCodⱽ .fst = SetCBPVCod

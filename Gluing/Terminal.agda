@@ -22,6 +22,7 @@ open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Limits.Terminal
 open import Cubical.Categories.Displayed.Presheaf.Representable
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.Sets.Properties
@@ -116,12 +117,13 @@ private
 
   open UniversalElementⱽ
 
-  TerminalⱽSETCod' : Terminalⱽ (SETCod ℓ-zero) (Pts ⟅ 𝟙 ⟆)
-  TerminalⱽSETCod' .vertexⱽ = 𝟙Cod
-  TerminalⱽSETCod' .elementⱽ = tt
-  TerminalⱽSETCod' .universalⱽ .fst _ = !Cod
-  TerminalⱽSETCod' .universalⱽ .snd .fst _ = refl
-  TerminalⱽSETCod' .universalⱽ .snd .snd = !Cod-η
+  TerminalⱽCod : Terminalⱽ (Codomain (SET ℓ-zero)) (Pts ⟅ 𝟙 ⟆)
+  TerminalⱽCod .vertexⱽ = Pts ⟅ 𝟙 ⟆ , λ x → x
+  TerminalⱽCod .elementⱽ = tt
+  TerminalⱽCod .universalⱽ .fst _ = mk ℓ-zero λ z → (_ , refl)
+  TerminalⱽCod .universalⱽ .snd .fst _ = refl
+  TerminalⱽCod .universalⱽ .snd .snd hᴰ =
+    Codomain≡ (SET ℓ-zero) refl (sym (hᴰ .snd))
 
   CF : FQ [ 𝟙 , [b] ] → hSet ℓ-zero
   CF exp = CanonicalForm exp , isSetCanonicalForm
@@ -129,16 +131,19 @@ private
   const : (g : FQ [ 𝟙 , [b] ]) (x : FQ [ 𝟙 , 𝟙 ]) → g ≡ x ⋆⟨ FQ ⟩ g
   const g x = sym (FQ .⋆IdL _) ∙ cong₂ (seq' FQ) 𝟙extensionality refl
 
-Canonicalize : Section Pts (SETCod ℓ-zero)
-Canonicalize = elimLocal _ _ _ _ TerminalⱽSETCod'
-  (λ { e _ → Empty.⊥* , isProp→isSet isProp⊥*
-     ; b → CF })
-  λ { t → mk ℓ-zero λ z → (_ , inl (const [t] (z .fst))) , refl
-    ; f → mk ℓ-zero λ z → (_ , inr (const [f] (z .fst))) , refl
-    ; d → !Cod }
+Canonicalize : Section Pts (Codomain (SET ℓ-zero))
+Canonicalize = elimLocal _ _ _ _ TerminalⱽCod
+  (λ { e → Σcmp ℓ-zero {X = Pts ⟅ inl e ⟆} λ _ →
+           Empty.⊥* , isProp→isSet isProp⊥*
+     ; b → Σcmp ℓ-zero {X = Pts ⟅ [b] ⟆} CF })
+  λ { t → mk ℓ-zero λ z → (_ , inl (const [t] z)) , refl
+    ; f → mk ℓ-zero λ z → (_ , inr (const [f] z)) , refl
+    ; d → mk ℓ-zero λ z → (_ , refl) }
 
-canonicityCod : ∀ exp → Fib ℓ-zero {Y = Pts ⟅ [b] ⟆} CF exp
-canonicityCod = canonicalize 𝟙 Canonicalize tt*
+canonicityCod : ∀ exp
+  → Fib ℓ-zero {Y = Pts ⟅ [b] ⟆} (Canonicalize .F-obᴰ [b]) exp
+canonicityCod = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FQ} 𝟙
+  Canonicalize (FQ .id , refl)
 
 canonicity : ∀ exp → CanonicalForm exp
 canonicity exp = Sum.map (λ p → p ∙ canonicityCod exp .snd)

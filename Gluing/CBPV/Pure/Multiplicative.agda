@@ -59,30 +59,29 @@ module MultiplicativeGluing
       → Tm {k1 = 𝓥} {k2 = k} tt (gen {k = 𝓥} 𝟙) (gen {k = k} X)
       → hSet L)
     where
-    LR : ∀ {k} (Γ : Ob k) → Tm tt (gen 𝟙) Γ → hSet L
-    LR = LocalElim.local-obᴰ pts (SetCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄ ı-Ob
+    LR : ∀ {k} (Γ : Ob k) → Categoryᴰ.ob[ Codomain (SET L) ] (_ , isSetTm)
+    LR = LocalElim.local-obᴰ pts (SetCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄
+      λ X → Σcmp L (ı-Ob X)
 
     module _
       (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
         → ∀ (M : Tm tt (gen 𝟙) Γ)
-        → ⟨ LR Γ M ⟩ → ⟨ LR Δ (seqS M (gen f)) ⟩)
+        → Fib L (LR Γ) M → Fib L (LR Δ) (seqS M (gen f)))
       where
       fund-lemma : Section (∫F pts) (SetCBPVCod L)
       fund-lemma =
-        LocalElim.localElim pts (SetCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄ ı-Ob
-          λ f → mk L λ z → (_ , ı-Fun f (z .fst) (z .snd)) , refl
+        LocalElim.localElim pts (SetCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄
+          (λ X → Σcmp L (ı-Ob X))
+          λ f → mk L λ z → ı-Fun f _ (z , refl)
 
       canonical : ∀ (M : Tm tt (gen 𝟙) Γ)
-        → ⟨ LR (gen 𝟙) idS ⟩ → Fib L {Y = _ , isSetTm} (LR Γ) M
+        → Fib L (LR (gen 𝟙)) idS → Fib L {Y = _ , isSetTm} (LR Γ) M
       canonical M lem .fst =
-        pt L (fund-lemma .F-homᴰ (_ , M)) (idS , lem) .fst
+        pt L (fund-lemma .F-homᴰ (_ , M)) (lem .fst) .fst
       canonical M lem .snd =
-        pt L (fund-lemma .F-homᴰ (_ , M)) (idS , lem) .snd ∙ IdLS M
-
-      corollary : ∀ (M : Tm tt (gen 𝟙) Γ)
-        → ⟨ LR (gen 𝟙) idS ⟩ → ⟨ LR Γ M ⟩
-      corollary M lem = subst (λ M → ⟨ LR _ M ⟩) (c .snd) (c .fst .snd)
-        where c = canonical M lem
+        pt L (fund-lemma .F-homᴰ (_ , M)) (lem .fst) .snd
+        ∙ cong (λ N → seqS N M) (lem .snd)
+        ∙ IdLS M
 
 module EZ-Can where
   data BaseTy : Kind → Type ℓ-zero where
@@ -137,20 +136,24 @@ module EZ-Can where
     ∀ {M : Tm tt (gen 𝟙) ([F] (gen Ans))}
     → Fib ℓ-zero {Y = _ , isSetTm} (LR ([F] (gen Ans))) M
     → (M ≡ seqS tru [ret]) ⊎ (M ≡ seqS fls [ret])
-  FCanonical→Canonical ((_ , ((V , inl V≡tru) , retV≡e)) , e≡M) =
-    inl (sym (retV≡e ∙ e≡M) ∙ cong₂ seqS V≡tru [ret]'≡ret)
-  FCanonical→Canonical ((_ , ((V , inr V≡fls) , retV≡e)) , e≡M) =
-    inr (sym (retV≡e ∙ e≡M) ∙ cong₂ seqS V≡fls [ret]'≡ret)
+  FCanonical→Canonical ((V , inl V≡tru) , e≡M) =
+    inl (sym e≡M ∙ cong₂ seqS V≡tru [ret]'≡ret)
+  FCanonical→Canonical ((V , inr V≡fls) , e≡M) =
+    inr (sym e≡M ∙ cong₂ seqS V≡fls [ret]'≡ret)
 
   AllCanonical : ∀ ((_ , M) :
     (∫C (MultCBPV .fst)) [ (𝓥 , gen 𝟙) , (𝓒 , [F] (gen Ans)) ])
     → (M ≡ seqS tru [ret]) ⊎ (M ≡ seqS fls [ret])
   AllCanonical (_ , M) = FCanonical→Canonical $ canonical
-    (λ { true V V≡id → inl (cong₂ seqS V≡id refl ∙ IdLS tru)
-       ; false V V≡id → inr (cong₂ seqS V≡id refl ∙ IdLS fls)
+    (λ { true M ((V , V≡id) , p) →
+           (_ , inl (cong₂ seqS V≡id refl ∙ IdLS tru))
+           , cong (λ N → seqS N tru) p
+       ; false M ((V , V≡id) , p) →
+           (_ , inr (cong₂ seqS V≡id refl ∙ IdLS fls))
+           , cong (λ N → seqS N fls) p
        })
     M
-    refl
+    ((idS , refl) , refl)
 
 private
   module Examples where

@@ -21,6 +21,7 @@ open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.Free.Category.Forded as Free
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.Sets.More
@@ -125,17 +126,20 @@ module Normalization (Q : Quiver ℓC ℓC') where
         NF : ∀ {o2} → FQ [ o1 , o2 ] → hSet _
         NF e = NormalForm e , isSetNormalForm
 
-        S : Section o1-pts (SETCod _)
-        S = Free.elimLocal Q _ _ (record
-          { _$gᴰ_ = λ o → NF
+        S : Section o1-pts (Codomain (SET (ℓ-max ℓC ℓC')))
+        S = Free.elimLocal Q (Codomain (SET (ℓ-max ℓC ℓC')))
+          ⦃ CodomainReind (SET (ℓ-max ℓC ℓC')) ⦄ o1-pts (record
+          { _$gᴰ_ = λ o → Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ o ⟆} NF
           ; _<$g>ᴰ_ = λ m → mk _ {X = o1-pts ⟅ Q .snd .dom m ⟆}
               {Y = o1-pts ⟅ Q .snd .cod m ⟆} {h = o1-pts ⟪ ⇑ Q m ⟫}
-              {P = NF} {Q = NF} λ z →
+              {P = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .dom m ⟆} NF}
+              {Q = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .cod m ⟆} NF} λ z →
               (_ , cons m (z .fst) Eq.refl Eq.refl (z .snd)) , refl })
 
       normalizeCod : ∀ {o2} (e : FQ [ o1 , o2 ])
-        → Fib _ {Y = o1-pts ⟅ o2 ⟆} NF e
-      normalizeCod = canonicalize o1 S (nil Eq.refl Eq.refl)
+        → Fib _ {Y = o1-pts ⟅ o2 ⟆} (S .F-obᴰ o2) e
+      normalizeCod = canonicalize {ℓC = ℓC} {ℓC' = ℓ-max ℓC ℓC'} {C = FQ} o1 S
+        ((FQ.id , nil Eq.refl Eq.refl) , refl)
 
       normalForm : ∀ {o2} (e : FQ [ o1 , o2 ]) → List (Q .snd .mor)
       normalForm e = forget (normalizeCod e .fst .snd)
@@ -291,9 +295,11 @@ module Example2 where
     motive = λ (e : FQ [ ⊤ , b ]) →  (e ≡ [t]) ⊎ (e ≡ [f])
 
     canonicalize-b : ∀ (e : FQ [ ⊤ , b ]) → (e ≡ [t]) ⊎ (e ≡ [f])
-    canonicalize-b e = Fib→⊎ (canonicalize ⊤ Canonicalize refl e)
+    canonicalize-b e = Fib→⊎ (canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero}
+      {C = FQ} ⊤ Canonicalize
+      ((FQ .id , refl) , refl) e)
       where
-      ⊤-pts : Functor FQ (SET _)
+      ⊤-pts : Functor FQ (SET ℓ-zero)
       ⊤-pts = FQ [ ⊤ ,-]
 
       ıo : ∀ o → FQ [ ⊤ , o ] → hSet ℓ-zero
@@ -307,11 +313,14 @@ module Example2 where
       ıe t e e≡id = inl (cong (comp' FQ [t]) e≡id ∙ FQ .⋆IdL _)
       ıe f e e≡id = inr (cong (comp' FQ [f]) e≡id ∙ FQ .⋆IdL _)
 
-      Canonicalize : Section ⊤-pts (SETCod _)
-      Canonicalize = Free.elimLocal QUIVER _ _ (record
-        { _$gᴰ_ = ıo
-        ; _<$g>ᴰ_ = λ m → mk _ {X = ⊤-pts ⟅ DOM m ⟆} {Y = ⊤-pts ⟅ COD m ⟆}
-            {h = ⊤-pts ⟪ ⇑ QUIVER m ⟫} {P = ıo (DOM m)} {Q = ıo (COD m)}
+      Canonicalize : Section ⊤-pts (Codomain (SET ℓ-zero))
+      Canonicalize = Free.elimLocal QUIVER (Codomain (SET ℓ-zero))
+        ⦃ CodomainReind (SET ℓ-zero) ⦄ ⊤-pts (record
+        { _$gᴰ_ = λ o → Σcmp ℓ-zero {X = ⊤-pts ⟅ o ⟆} (ıo o)
+        ; _<$g>ᴰ_ = λ m → mk ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆} {Y = ⊤-pts ⟅ COD m ⟆}
+            {h = ⊤-pts ⟪ ⇑ QUIVER m ⟫}
+            {P = Σcmp ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆} (ıo (DOM m))}
+            {Q = Σcmp ℓ-zero {X = ⊤-pts ⟅ COD m ⟆} (ıo (COD m))}
             λ z → (_ , ıe m (z .fst) (z .snd)) , refl })
 
     decide : FQ [ ⊤ , b ] → Bool

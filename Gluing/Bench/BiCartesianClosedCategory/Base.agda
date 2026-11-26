@@ -5,6 +5,7 @@ module Gluing.Bench.BiCartesianClosedCategory.Base where
 -- terms of the forded free BiCCC over the Bool/Nat quiver.
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Structure
 open import Cubical.Data.Bool using (Bool; true; false)
 open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; _·_)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
@@ -105,7 +106,7 @@ isInl (inr _) = false
 
 -- run closed programs by canonicity and read off the result
 canonicalBit : E ⊤ Bit → Bool
-canonicalBit t = isInl (can t .fst .snd)
+canonicalBit t = isInl (can t .fst)
 
 canonicalNat : E ⊤ (↑ nat) → ℕ
 canonicalNat t = can t .fst .snd .fst
@@ -115,11 +116,11 @@ bitℕ true = 1
 bitℕ false = 0
 
 -- the value of a canonical word
-decodeWord : ∀ n {x} → S .F-obᴰ (Word n) x .fst → ℕ
+decodeWord : ∀ n → ⟨ S .F-obᴰ (Word n) .fst ⟩ → ℕ
 decodeWord zero r = 0
 decodeWord (suc n) r =
-  bitℕ (isInl (r .fst .fst .snd .fst .snd))
-    + 2 · decodeWord n (r .snd .fst .snd .fst .snd)
+  bitℕ (isInl (r .fst .fst .fst .fst))
+    + 2 · decodeWord n (r .fst .snd .fst .fst)
 
 canonicalWord : ∀ n → E ⊤ (Word n) → ℕ
-canonicalWord n t = decodeWord n (can t .fst .snd)
+canonicalWord n t = decodeWord n (can t .fst)

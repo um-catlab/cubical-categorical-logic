@@ -22,6 +22,7 @@ open import Cubical.Categories.Instances.Sets.More
 open import Cubical.Categories.Instances.Free.Category.Forded as Free
 
 open import Cubical.Categories.Displayed.Section.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 
 open import Gluing.Canonicity
@@ -103,19 +104,22 @@ module _ where
 
     ıh : ∀ (m : MOR) → Pointwise ℓ-zero {X = Pts ⟅ QUIVER .snd .dom m ⟆}
       {Y = Pts ⟅ QUIVER .snd .cod m ⟆} (Pts ⟪ ⇑ QUIVER m ⟫)
-      (ıo (QUIVER .snd .dom m)) (ıo (QUIVER .snd .cod m))
+      (Σcmp ℓ-zero (ıo (QUIVER .snd .dom m)))
+      (Σcmp ℓ-zero (ıo (QUIVER .snd .cod m)))
     ıh m z = (z .fst ⋆⟨ FQ ⟩ ⇑ QUIVER m , ıe m (z .fst) (z .snd)) , refl
 
-  S : Section Pts (SETCod ℓ-zero)
+  S : Section Pts (Codomain (SET ℓ-zero))
   S = Free.elimLocal QUIVER _ _ (record
-    { _$gᴰ_ = ıo
+    { _$gᴰ_ = λ o → Σcmp ℓ-zero (ıo o)
     ; _<$g>ᴰ_ = λ m → mk ℓ-zero {X = Pts ⟅ QUIVER .snd .dom m ⟆}
         {Y = Pts ⟅ QUIVER .snd .cod m ⟆} {h = Pts ⟪ ⇑ QUIVER m ⟫}
-        {P = ıo (QUIVER .snd .dom m)} {Q = ıo (QUIVER .snd .cod m)}
+        {P = Σcmp ℓ-zero (ıo (QUIVER .snd .dom m))}
+        {Q = Σcmp ℓ-zero (ıo (QUIVER .snd .cod m))}
         (ıh m) })
 
-  can : ∀ {o} (e : FQ [ ⊤ , o ]) → Fib ℓ-zero {Y = Pts ⟅ o ⟆} (ıo o) e
-  can = canonicalize ⊤ S refl
+  can : ∀ {o} (e : FQ [ ⊤ , o ]) → Fib ℓ-zero {Y = Pts ⟅ o ⟆}
+    (Σcmp ℓ-zero (ıo o)) e
+  can = canonicalize ⊤ S ((_ , refl) , refl)
 
   canonNat : [nat] → ℕ
   canonNat e = can e .fst .snd .fst

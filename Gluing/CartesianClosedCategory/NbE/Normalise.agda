@@ -2,9 +2,9 @@
 module Gluing.CartesianClosedCategory.NbE.Normalise where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv using (fiber)
 
 open import Cubical.Data.Sigma hiding (_×_)
-open import Cubical.Data.Unit
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Quiver.Base
 
@@ -18,8 +18,6 @@ open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Base
-open import
-  Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Quantifier
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
 open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
@@ -57,7 +55,7 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     ctx = contextType Q
     Motive = NbEMotive Q
     module GL = ChosenReindNotation (CartesianClosedCategoryᴰ.Cᴰ Motive)
-      ⦃ reindexReind (PSHCod ℓ) N ⦄
+      ⦃ reindexReind (Codomain (PSH {C = REN Q} ℓ)) N ⦄
 
   ı-hom : ∀ e → GL.Hom[ ↑ₑ e ][ Gl Q (Q.dom e)
     , Gl Q (Q.cod e) ]
@@ -68,30 +66,34 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
   ı : Interpᴰ Q Motive
   ı = interpᴰ (λ o → Nf[ ↑ o ]) ı-hom
 
-  NbESection : Section N (PSHCod ℓ)
+  NbESection : Section N (Codomain (PSH {C = REN Q} ℓ))
   NbESection = elimLocal Q (nerve Q , nerve-pres-bp Q)
     (PSHCodCCCⱽ ℓQ') ı
 
-  env : ∀ {Δ} Γ (ρ : Ren Q Δ Γ)
-    → Σ[ x ∈ fst (∫ᴾ ℓ (Gl Q (ctx Γ)) .F-ob Δ) ] x .fst ≡ rT ρ
-  env (↑ A) ρ = reflect Q A .fst .N-ob _ x
+  reflectRenaming : ∀ {Δ} Γ (ρ : Ren Q Δ Γ)
+    → fiber (Gl Q (ctx Γ) .snd .N-ob Δ) (rT ρ)
+  reflectRenaming (↑ A) ρ = reflect Q A .fst .N-ob _ x
     , tri≡ Q {f = idₑ} {P = Ne[ A ]} {P' = Gl Q A} (reflect Q A) x
       ∙ ⋆ₑIdR _
     where
-    x : fst (∫ᴾ ℓ Ne[ A ] .F-ob _)
+    x : fst (Ne[ A ] .fst .F-ob _)
     x = rT ρ , var (normVar Q.obExpr _ ρ)
       , cong rT (normVar≡ Q.obExpr _ ρ)
-  env (Γ × Γ') ρ = (rT ρ
-    , ((rT ρ , env Γ (ρ RENCC.⋆ RENCC.π₁)) , refl)
-    , ((rT ρ , env Γ' (ρ RENCC.⋆ RENCC.π₂)) , refl)) , refl
-  env ⊤ ρ = (rT ρ , tt*) , refl
+  reflectRenaming (Γ × Γ') ρ =
+    ( ( ((reflectRenaming Γ (ρ RENCC.⋆ RENCC.π₁) .fst , rT ρ)
+        , reflectRenaming Γ (ρ RENCC.⋆ RENCC.π₁) .snd)
+      , ((reflectRenaming Γ' (ρ RENCC.⋆ RENCC.π₂) .fst , rT ρ)
+        , reflectRenaming Γ' (ρ RENCC.⋆ RENCC.π₂) .snd))
+    , refl)
+    , refl
+  reflectRenaming ⊤ ρ = rT ρ , refl
 
   module _ {Γ A} (t : Term Q Γ A) where
     private
-      envElt : fst (∫ᴾ ℓ (Gl Q (ctx Γ)) .F-ob Γ)
-      envElt = env Γ RENCC.id .fst
+      envElt : fst (Gl Q (ctx Γ) .fst .F-ob Γ)
+      envElt = reflectRenaming Γ RENCC.id .fst
 
-      value : fst (∫ᴾ ℓ (Gl Q A) .F-ob Γ)
+      value : fst (Gl Q A .fst .F-ob Γ)
       value = NbESection .F-homᴰ t .fst .N-ob Γ envElt
 
     normalise : Nf Q Γ A
@@ -101,15 +103,15 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     soundness = nfOf≡ Q {A} {Gl Q A} (reify Q A) value
       ∙ tri≡ Q {f = t} {P = Gl Q (ctx Γ)} {P' = Gl Q A}
           (NbESection .F-homᴰ t) envElt
-      ∙ cong (_⋆ₑ t) (env Γ RENCC.id .snd) ∙ ⋆ₑIdL t
+      ∙ cong (_⋆ₑ t) (reflectRenaming Γ RENCC.id .snd) ∙ ⋆ₑIdL t
 
 private
   module Examples where
-    a : Unit
-    a = tt
+    data Base : Type where
+      a : Base
 
     Q : ×⇒Quiver ℓ-zero ℓ-zero
-    Q .×⇒Quiver.ob = Unit
+    Q .×⇒Quiver.ob = Base
     Q .×⇒Quiver.Q .QuiverOver.mor = ⊥
     Q .×⇒Quiver.Q .QuiverOver.dom ()
     Q .×⇒Quiver.Q .QuiverOver.cod ()

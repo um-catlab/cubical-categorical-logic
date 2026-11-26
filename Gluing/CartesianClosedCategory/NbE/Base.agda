@@ -18,12 +18,11 @@ open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
 open import
   Cubical.Categories.Instances.Free.CartesianClosedCategory.UncurriedElim
+open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Instances.Terminal.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Base
-open import
-  Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Quantifier
 
 open import Gluing.CartesianClosedCategory.Renamings
 open import Gluing.CartesianClosedCategory.NormalForms
@@ -54,15 +53,18 @@ module NfPresheaf (Q : ×⇒Quiver ℓQ ℓQ') where
     R = REN Q
     rT = renamingTerm Q
 
-  Nf[_] : ∀ A → Presheafᴰ (nerve Q ⟅ A ⟆) (Unitᴰ R) ℓ
-  Nf[ A ] .F-ob (Γ , _ , t) =
+  NfFamily : ∀ A → Presheafᴰ (nerve Q ⟅ A ⟆) (Unitᴰ R) ℓ
+  NfFamily A .F-ob (Γ , _ , t) =
     (Σ[ n ∈ Nf Q Γ A ] (⌈_⌉ Q n ≡ t))
     , isSetΣ isSetNf (λ _ → isProp→isSet (isSetExpr _ _))
-  Nf[ A ] .F-hom (ρ , _ , e) (n , p) =
+  NfFamily A .F-hom (ρ , _ , e) (n , p) =
     renNf Q ρ n
     , renNf-natural Q ρ n ∙ cong (rT ρ ⋆ₑ_) p ∙ e
-  Nf[ A ] .F-id = funExt λ (n , p) →
+  NfFamily A .F-id = funExt λ (n , p) →
     ΣPathPProp (λ _ → isSetExpr _ _) (renNf-id Q n)
-  Nf[ A ] .F-seq f g = funExt λ (n , p) →
+  NfFamily A .F-seq f g = funExt λ (n , p) →
     ΣPathPProp (λ _ → isSetExpr _ _)
       (sym (renNf-seq Q (g .fst) (f .fst) n))
+
+  Nf[_] : ∀ A → Categoryᴰ.ob[ Codomain (PSH ℓ) ] (nerve Q ⟅ A ⟆)
+  Nf[ A ] = ΣPsh ℓ (NfFamily A)

@@ -33,6 +33,7 @@ open import Cubical.Categories.Displayed.ChosenReind
 open import
   Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.ExponentialD
   using (module ExponentialᴰNotation)
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 
 open import Cubical.Categories.Instances.Free.Lambda.ArrowOnly
@@ -110,7 +111,8 @@ module _ where
 
   ⟦_⟧ : ∀ Γ → Categoryᴰ.ob[ GLUE ] Γ
   ⟦_⟧ = elimCtx GLUE (F*Termᴰ SETCC Pts F-× SETCodCCCⱽ)
-    (F*BPᴰ SETCC Pts F-× SETCodCCCⱽ) (F*Expᴰ SETCC Pts F-× SETCodCCCⱽ) CF
+    (F*BPᴰ SETCC Pts F-× SETCodCCCⱽ) (F*Expᴰ SETCC Pts F-× SETCodCCCⱽ)
+    (λ A → Σcmp ℓ-zero (CF A))
 
   module ⇒ᴰ {A B} (Aᴰ : Categoryᴰ.ob[ GLUE ] (x: A))
     (Bᴰ : Categoryᴰ.ob[ GLUE ] (x: B)) =
@@ -120,14 +122,15 @@ module _ where
   sucBody : GLUE [ seqS (seqS wk [su] ,x= var) [app] ][
     ⟦ [] ,x: (↑ nat) ⟧ , ⟦ x: (↑ nat) ⟧ ]
   sucBody = mk ℓ-zero λ z →
-    let n = z .snd .snd .fst .snd .fst .snd .fst
-        q = z .snd .snd .fst .snd .fst .snd .snd
-          ∙ z .snd .snd .fst .snd .snd
-          ∙ cong (λ p → seqS p var) (z .snd .snd .snd)
+    let γ = z .fst .fst .fst .snd
+        n = z .fst .snd .fst .fst .snd .fst
+        q = z .fst .snd .fst .fst .snd .snd
+          ∙ z .fst .snd .snd
+          ∙ cong (λ p → seqS p var) (sym (z .snd))
     in (_ , suc n ,
       cong₂ (λ a b → seqS (a ,x= b) [app])
-        (canLem {γ⊤ = seqS (z .fst) wk} ∙ seqAssoc _ _ _) q
-      ∙ cong (λ a → seqS a [app]) (sym (seq,x= (z .fst) _ var))
+        (canLem {γ⊤ = seqS γ wk} ∙ seqAssoc _ _ _) q
+      ∙ cong (λ a → seqS a [app]) (sym (seq,x= γ _ var))
       ∙ seqAssoc _ _ _) , refl
 
   ıc : ∀ {A} (f : FunSym A) → GLUE [ gen f ][ ⟦ [] ⟧ , ⟦ x: A ⟧ ]
@@ -138,12 +141,12 @@ module _ where
     ChosenReind.reind⟨_⟩ (F*cr SETCC Pts F-× SETCodCCCⱽ) (sym (⇒η [su]))
       (⇒ᴰ.λᴰ ⟦ x: (↑ nat) ⟧ ⟦ x: (↑ nat) ⟧ sucBody)
 
-  CAN : Section Pts (SETCod ℓ-zero)
-  CAN = elimLocal SETCC Pts F-× SETCodCCCⱽ CF ıc
+  CAN : Section Pts (Codomain (SET ℓ-zero))
+  CAN = elimLocal SETCC Pts F-× SETCodCCCⱽ (λ A → Σcmp ℓ-zero (CF A)) ıc
 
   can : ∀ {A} (M : Tm [] (x: (↑ A)))
-    → Fib ℓ-zero {Y = Pts ⟅ x: (↑ A) ⟆} (CF A) M
-  can = canonicalize [] CAN tt*
+    → Fib ℓ-zero {Y = Pts ⟅ x: (↑ A) ⟆} (CAN .F-obᴰ (x: (↑ A))) M
+  can = canonicalize [] CAN (_ , refl)
 
   eval : ∀ {A} → Tm [] (x: (↑ A)) → CanonicalForm A
   eval M = can M .fst .snd .fst

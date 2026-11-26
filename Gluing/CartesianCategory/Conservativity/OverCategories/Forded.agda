@@ -71,21 +71,24 @@ module _ (Q : Quiver ℓQ ℓQ') where
   nerve : Functor FREE-1,×.C (PSH {C = FREE} ℓ)
   nerve = reindPshF ⊆ ∘F YO
 
-  OB : (o : Q .fst) → Presheafᴰ (nerve ⟅ ⊆ ⟅ o ⟆ ⟆) (Unitᴰ FREE) ℓ
-  OB o .F-ob (o' , _ , f) =
+  OBFamily : (o : Q .fst) → Presheafᴰ (nerve ⟅ ⊆ ⟅ o ⟆ ⟆) (Unitᴰ FREE) ℓ
+  OBFamily o .F-ob (o' , _ , f) =
     (Σ[ g ∈ FREE [ o' , o ] ] ⊆ ⟪ g ⟫ ≡ f) ,
     isSetΣ (FREE .isSetHom)
       (λ _ → isSet→isGroupoid (FREE-1,×.C .isSetHom) _ _)
-  OB o .F-hom (h , _ , e) (g , p) =
+  OBFamily o .F-hom (h , _ , e) (g , p) =
     h FREE.⋆ g ,
     ⊆ .F-seq h g ∙ cong (λ x → ⊆ ⟪ h ⟫ ⋆⟨ FREE-1,×.C ⟩ x) p ∙ e
-  OB o .F-id = funExt λ _ → ΣPathPProp
+  OBFamily o .F-id = funExt λ _ → ΣPathPProp
     (λ _ → FREE-1,×.C .isSetHom _ _) (FREE .⋆IdL _)
-  OB o .F-seq _ _ = funExt λ _ → ΣPathPProp
+  OBFamily o .F-seq _ _ = funExt λ _ → ΣPathPProp
     (λ _ → FREE-1,×.C .isSetHom _ _) (FREE .⋆Assoc _ _ _)
 
+  OB : (o : Q .fst) → Categoryᴰ.ob[ Codomain (PSH ℓ) ] _
+  OB o = ΣPsh ℓ (OBFamily o)
+
   HOM : (e : Q.mor) →
-    Categoryᴰ.Hom[_][_,_] (PSHCod ℓ) (nerve ⟪ ⊆ ⟪ FC.⇑ Q e ⟫ ⟫)
+    Categoryᴰ.Hom[_][_,_] (Codomain (PSH ℓ)) (nerve ⟪ ⊆ ⟪ FC.⇑ Q e ⟫ ⟫)
       (OB (Q.dom e)) (OB (Q.cod e))
   HOM e = mkPsh ℓ
     ( (λ Γ z →
@@ -99,7 +102,7 @@ module _ (Q : Quiver ℓQ ℓQ') where
         , ΣPathPProp (λ _ → FREE-1,×.C .isSetHom _ _)
             (FREE .⋆Assoc _ _ _)))
 
-  S : Section nerve (PSHCod {C = FREE} ℓ)
+  S : Section nerve (Codomain (PSH {C = FREE} ℓ))
   S = FCC.elimLocal (Quiver→×Quiver Q) nerve PSHCodCCⱽ (mkElimInterpᴰ OB HOM)
 
   preimage : ∀ {o o'} (f : FREE-1,×.C [ ⊆ ⟅ o ⟆ , ⊆ ⟅ o' ⟆ ])

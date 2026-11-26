@@ -112,26 +112,24 @@ module _ where
           (pointwise FlipperQuiver SETBiCCC SETCodBCCCⱽ
             InterpBoolData InterpNatData)
           SETCodBCCCⱽ)
-        BoolNatRelationOb
+        (λ o → Σcmp ℓ-zero (BoolNatRelationOb o))
         (+×⇒Quiver.cod FlipperQuiver read))
       ((pointwise FlipperQuiver SETBiCCC SETCodBCCCⱽ
         InterpBoolData InterpNatData) .fst .F-hom
         (↑ₑ FlipperQuiver read) (b , n))
   readRelation b zero p =
-    (_ , inl (((tt* , lift tt) , _) ,
-      cong (λ b' → (if b' then inl tt* else inr tt*) , inl (lift tt)) p))
-    , refl
+    inl (tt* , lift tt)
+    , cong (λ b' → (if b' then inl tt* else inr tt*) , inl (lift tt)) p
   readRelation b (suc zero) p =
-    (_ , inr (((tt* , lift tt) , _) ,
-      cong (λ b' → (if b' then inl tt* else inr tt*) , inr (lift tt)) p))
-    , refl
+    inr (tt* , lift tt)
+    , cong (λ b' → (if b' then inl tt* else inr tt*) , inr (lift tt)) p
   readRelation b (suc (suc n)) p = readRelation b n p
 
   BoolNatRelationGenerators :
     LogicalRelationGenerators FlipperQuiver SETBiCCC SETCodBCCCⱽ
       InterpBoolData InterpNatData
   BoolNatRelationGenerators =
-    FreeBiCCC.mkElimInterpᴰ BoolNatRelationOb
+    FreeBiCCC.mkElimInterpᴰ (λ o → Σcmp ℓ-zero (BoolNatRelationOb o))
       λ { init → mk ℓ-zero λ z → (_ , refl) , refl
         ; flip → mk ℓ-zero λ z →
             (_ , evenb-suc (z .fst .snd) ∙ cong not (z .snd)) , refl
@@ -177,8 +175,8 @@ module _ where
         ⋆ₑ ↑ₑ FlipperQuiver read
 
       _ : isInl
-        (pt ℓ-zero (FlipperLogicalRelation .F-homᴰ client) ((tt* , tt*) , tt*)
-          .fst .snd) ≡ false
+        (pt ℓ-zero (FlipperLogicalRelation .F-homᴰ client) (tt* , tt*) .fst)
+        ≡ false
       _ = refl
 
       _ : (i : I) → isInl

@@ -68,17 +68,18 @@ module UnaryGluing
     where
     CBPV-SETCod : Categoryᴰ (∫C CBPV-SET) (ℓ-suc (ℓ-max ℓ ℓ')) (ℓ-max ℓ ℓ')
     CBPV-SETCod =
-      reindexChosenReind (SETCod (ℓ-max ℓ ℓ')) (weakenΠ KIND (SET (ℓ-max ℓ ℓ')))
+      reindexChosenReind (Codomain (SET (ℓ-max ℓ ℓ')))
+        (weakenΠ KIND (SET (ℓ-max ℓ ℓ')))
 
     fund-lemma : Section _ CBPV-SETCod
     fund-lemma = LocalElim.localElim closed CBPV-SETCod
-      ⦃ reindexReind (SETCod (ℓ-max ℓ ℓ'))
+      ⦃ reindexReind (Codomain (SET (ℓ-max ℓ ℓ')))
           (weakenΠ KIND (SET (ℓ-max ℓ ℓ'))) ⦄
-      ı-Ob λ f →
+      (λ Γ → Σcmp (ℓ-max ℓ ℓ') (ı-Ob Γ)) λ f →
       mk (ℓ-max ℓ ℓ') λ z → (_ , ı-Fun f (z .fst) (z .snd)) , refl
 
     canonical : ∀ (M : Tm tt 𝟙 Γ) → ⟨ ı-Ob 𝟙 idS ⟩
-      → Fib (ℓ-max ℓ ℓ') (ı-Ob Γ) M
+      → Fib (ℓ-max ℓ ℓ') (Σcmp (ℓ-max ℓ ℓ') (ı-Ob Γ)) M
     canonical M lem .fst =
       pt (ℓ-max ℓ ℓ') (fund-lemma .F-homᴰ (_ , M)) (idS , lem) .fst
     canonical M lem .snd =
@@ -121,7 +122,8 @@ module EZ-Can where
   open UnaryGluing.FundLem OB FUN 𝟙 (λ _ → hCanonical)
 
   Fib→Canonical : ∀ {M}
-    → Fib ℓ-zero {Y = _ , isSetTm} (hCanonical {k = 𝓒} {Γ = Ans}) M
+    → Fib ℓ-zero {Y = _ , isSetTm}
+        (Σcmp ℓ-zero (hCanonical {k = 𝓒} {Γ = Ans})) M
     → Canonical M
   Fib→Canonical ((_ , can) , p) = Sum.map (sym p ∙_) (sym p ∙_) can
 

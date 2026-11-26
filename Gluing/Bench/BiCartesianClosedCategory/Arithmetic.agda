@@ -5,6 +5,7 @@ module Gluing.Bench.BiCartesianClosedCategory.Arithmetic where
 -- overflow-checked sum returning an optional word.
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Structure
 open import Agda.Builtin.FromNat
 open import Cubical.Data.Bool using ()
   renaming (if_then_else_ to ifᵇ_then_else_)
@@ -52,13 +53,13 @@ checkedSum n acc (x ∷ xs) =
   letE (⟨ ⟨ acc , quoteWord n x ⟩' , fls ⟩' ⋆ₑ rippleCarryAdder n)
   (if v0 ⋆ₑ π₂' then !ₑ' ⋆ₑ σ₁' else checkedSum n (v0 ⋆ₑ π₁') xs)
 
-decodeOption : ∀ n {x} → S .F-obᴰ (Option (Word n)) x .fst → Maybe ℕ
+decodeOption : ∀ n → ⟨ S .F-obᴰ (Option (Word n)) .fst ⟩ → Maybe ℕ
 decodeOption n (inl _) = nothing
-decodeOption n (inr ((_ , r) , _)) = just (decodeWord n r)
+decodeOption n (inr r) = just (decodeWord n r)
 
 -- run a closed optional word by canonicity
 canonicalOption : ∀ n → E ⊤ (Option (Word n)) → Maybe ℕ
-canonicalOption n t = decodeOption n (can t .fst .snd)
+canonicalOption n t = decodeOption n (can t .fst)
 
 -- reference: the sum if it fits in n bits
 refCheckedSum : ℕ → List ℕ → Maybe ℕ

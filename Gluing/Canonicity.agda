@@ -17,6 +17,7 @@ open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Limits.Terminal.More
 
 open import Cubical.Categories.Displayed.Section.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Limits.Cartesian.More public
 
@@ -29,21 +30,19 @@ private
 module _
   {C : Category ℓC ℓC'}
   (base : C .ob)
-  (S : Section (C [ base ,-]) (SETCod ℓC'))
-  (seed : ⟨ S .F-obᴰ base (C .id) ⟩)
+  (S : Section (C [ base ,-]) (Codomain (SET ℓC')))
+  (seed : Fib ℓC' {Y = (C [ base ,-]) ⟅ base ⟆} (S .F-obᴰ base) (C .id))
   where
 
   canonicalize : ∀ {o} (e : C [ base , o ])
     → Fib ℓC' {Y = (C [ base ,-]) ⟅ o ⟆} (S .F-obᴰ o) e
-  canonicalize e .fst =
-    pt ℓC' {X = (C [ base ,-]) ⟅ base ⟆} {Y = (C [ base ,-]) ⟅ _ ⟆}
-      {h = (C [ base ,-]) ⟪ e ⟫} {P = S .F-obᴰ base} {Q = S .F-obᴰ _}
-      (S .F-homᴰ e) (C .id , seed) .fst
+  canonicalize e .fst = S .F-homᴰ e .fst (seed .fst)
   canonicalize e .snd =
     pt ℓC' {X = (C [ base ,-]) ⟅ base ⟆} {Y = (C [ base ,-]) ⟅ _ ⟆}
       {h = (C [ base ,-]) ⟪ e ⟫} {P = S .F-obᴰ base} {Q = S .F-obᴰ _}
-      (S .F-homᴰ e) (C .id , seed) .snd
-    ∙ C .⋆IdL e
+      (S .F-homᴰ e) (seed .fst) .snd
+    ∙∙ cong ((C [ base ,-]) ⟪ e ⟫) (seed .snd)
+    ∙∙ C .⋆IdL e
 
 module _ {ℓ ℓ'} {[A] : Type ℓ} {A : Type ℓ'} (g : A → [A]) where
   Fib→fiber : ∀ {e} (c : Σ[ w ∈ Σ [A] (fiber g) ] (w .fst ≡ e)) → fiber g e

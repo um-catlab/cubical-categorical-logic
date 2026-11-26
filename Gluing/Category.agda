@@ -21,6 +21,7 @@ open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.Free.Category.Quiver as Free
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Instances.Sets
 
@@ -68,20 +69,25 @@ module Normalization (Q : Quiver ℓC ℓC') where
   hasNormalForm' : ∀ {o1 o2} → (e : FQ [ o1 , o2 ])
     → Σ[ nf ∈ _ ] readBack nf ≡ e
   hasNormalForm' {o1} e =
-    Fib→fiber readBack (canonicalize o1 normalize (nil , refl) e)
+    Fib→fiber readBack (canonicalize {ℓC = ℓC} {ℓC' = ℓ-max ℓC ℓC'} {C = FQ}
+      o1 normalize
+      ((FQ.id , nil , refl) , refl) e)
     where
-    Pts : Functor FQ (SET _)
+    Pts : Functor FQ (SET (ℓ-max ℓC ℓC'))
     Pts = FQ [ o1 ,-]
     hasNF : ∀ {o2} → FQ [ o1 , o2 ] → hSet _
     hasNF e = fiber readBack e
       , isSetΣ isSetNF' (λ _ → isProp→isSet (FQ .isSetHom _ _))
-    normalize : Section Pts (SETCod _)
-    normalize = GlobalSectionReindex→SectionChosenReind (SETCod _) Pts
-      (Free.elim Q (reindexChosenReind (SETCod _) Pts) (record
-        { _$gᴰ_ = λ o2 → hasNF
-        ; _<$g>ᴰ_ = λ g → mk _ {X = Pts ⟅ Q .snd .dom g ⟆}
+    normalize : Section Pts (Codomain (SET (ℓ-max ℓC ℓC')))
+    normalize = GlobalSectionReindex→SectionChosenReind
+      (Codomain (SET (ℓ-max ℓC ℓC'))) Pts
+      (Free.elim Q (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) Pts)
+      (record
+        { _$gᴰ_ = λ o2 → Σcmp (ℓ-max ℓC ℓC') {X = Pts ⟅ o2 ⟆} hasNF
+        ; _<$g>ᴰ_ = λ g → mk (ℓ-max ℓC ℓC') {X = Pts ⟅ Q .snd .dom g ⟆}
             {Y = Pts ⟅ Q .snd .cod g ⟆} {h = Pts ⟪ ↑ g ⟫}
-            {P = hasNF} {Q = hasNF}
+            {P = Σcmp (ℓ-max ℓC ℓC') {X = Pts ⟅ Q .snd .dom g ⟆} hasNF}
+            {Q = Σcmp (ℓ-max ℓC ℓC') {X = Pts ⟅ Q .snd .cod g ⟆} hasNF}
             λ z → (_ , cons g (z .snd .fst) , cong (comp' FQ _) (z .snd .snd))
               , refl
         }))
@@ -166,23 +172,29 @@ module Normalization (Q : Quiver ℓC ℓC') where
     normalize : ∀ {o1}{o2} → (e : FQ [ o1 , o2 ]) → NormalForm e
     normalize {o1} = λ e → subst NormalForm (can e .snd) (can e .fst .snd)
       where
-      o1-pts : Functor FQ (SET _)
+      o1-pts : Functor FQ (SET (ℓ-max ℓC ℓC'))
       o1-pts = FQ [ o1 ,-]
 
       NF : ∀ {o2} → FQ [ o1 , o2 ] → hSet _
       NF e = NormalForm e , isSetNormalForm
 
-      S : Section o1-pts (SETCod _)
-      S = GlobalSectionReindex→SectionChosenReind (SETCod _) o1-pts
-        (Free.elim Q (reindexChosenReind (SETCod _) o1-pts) (record
-          { _$gᴰ_ = λ o → NF
-          ; _<$g>ᴰ_ = λ m → mk _ {X = o1-pts ⟅ Q .snd .dom m ⟆}
+      S : Section o1-pts (Codomain (SET (ℓ-max ℓC ℓC')))
+      S = GlobalSectionReindex→SectionChosenReind
+        (Codomain (SET (ℓ-max ℓC ℓC'))) o1-pts
+        (Free.elim Q
+          (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) o1-pts)
+        (record
+          { _$gᴰ_ = λ o → Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ o ⟆} NF
+          ; _<$g>ᴰ_ = λ m → mk (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .dom m ⟆}
               {Y = o1-pts ⟅ Q .snd .cod m ⟆} {h = o1-pts ⟪ ↑ m ⟫}
-              {P = NF} {Q = NF}
+              {P = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .dom m ⟆} NF}
+              {Q = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .cod m ⟆} NF}
               λ z → (_ , cons m (z .snd)) , refl }))
 
-      can : ∀ {o2} (e : FQ [ o1 , o2 ]) → Fib _ {Y = o1-pts ⟅ o2 ⟆} NF e
-      can = canonicalize o1 S nil
+      can : ∀ {o2} (e : FQ [ o1 , o2 ]) → Fib _ {Y = o1-pts ⟅ o2 ⟆}
+        (S .F-obᴰ o2) e
+      can = canonicalize {ℓC = ℓC} {ℓC' = ℓ-max ℓC ℓC'} {C = FQ} o1 S
+        ((FQ.id , nil) , refl)
 
     -- uniqNF : ∀ {o1 o2} → (e : FQ [ o1 , o2 ]) → isContr (NormalForm e)
     -- uniqNF = λ e → (normalize e) , lem where
@@ -329,9 +341,10 @@ module Example2 where
     motive = λ (e : FQ [ ⊤ , b ]) →  (e ≡ [t]) ⊎ (e ≡ [f])
 
     canonicalize-b : ∀ (e : FQ [ ⊤ , b ]) → (e ≡ [t]) ⊎ (e ≡ [f])
-    canonicalize-b e = Fib→⊎ (canonicalize ⊤ Canonicalize refl e)
+    canonicalize-b e = Fib→⊎ (canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FQ}
+      ⊤ Canonicalize ((FQ .id , refl) , refl) e)
       where
-      ⊤-pts : Functor FQ (SET _)
+      ⊤-pts : Functor FQ (SET ℓ-zero)
       ⊤-pts = FQ [ ⊤ ,-]
 
       ıo : ∀ o → FQ [ ⊤ , o ] → hSet ℓ-zero
@@ -345,12 +358,17 @@ module Example2 where
       ıe t e e≡id = inl (cong (comp' FQ [t]) e≡id ∙ FQ .⋆IdL _)
       ıe f e e≡id = inr (cong (comp' FQ [f]) e≡id ∙ FQ .⋆IdL _)
 
-      Canonicalize : Section ⊤-pts (SETCod _)
-      Canonicalize = GlobalSectionReindex→SectionChosenReind (SETCod _) ⊤-pts
-        (Free.elim QUIVER (reindexChosenReind (SETCod _) ⊤-pts) (record
-          { _$gᴰ_ = ıo
-          ; _<$g>ᴰ_ = λ m → mk _ {X = ⊤-pts ⟅ DOM m ⟆} {Y = ⊤-pts ⟅ COD m ⟆}
-              {h = ⊤-pts ⟪ ↑ m ⟫} {P = ıo (DOM m)} {Q = ıo (COD m)}
+      Canonicalize : Section ⊤-pts (Codomain (SET ℓ-zero))
+      Canonicalize =
+        GlobalSectionReindex→SectionChosenReind (Codomain (SET ℓ-zero)) ⊤-pts
+        (Free.elim QUIVER (reindexChosenReind (Codomain (SET ℓ-zero)) ⊤-pts)
+        (record
+          { _$gᴰ_ = λ o → Σcmp ℓ-zero {X = ⊤-pts ⟅ o ⟆} (ıo o)
+          ; _<$g>ᴰ_ = λ m → mk ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆}
+              {Y = ⊤-pts ⟅ COD m ⟆}
+              {h = ⊤-pts ⟪ ↑ m ⟫}
+              {P = Σcmp ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆} (ıo (DOM m))}
+              {Q = Σcmp ℓ-zero {X = ⊤-pts ⟅ COD m ⟆} (ıo (COD m))}
               λ z → (_ , ıe m (z .fst) (z .snd)) , refl }))
 
     decide : FQ [ ⊤ , b ] → Bool

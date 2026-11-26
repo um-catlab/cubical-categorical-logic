@@ -170,7 +170,7 @@ can-lem γ M = sym (EXP.⋆IdL _) ∙ EXP.⟨ 1ηₑ ∙ sym 1ηₑ ⟩⋆⟨ re
 open Delayᴰ {V = Bool} quoteBool (_⋆ₑ [δ]) (λ M → ωUnit* {ℓ = ℓ-zero})
 
 [RetBoolᴰ] : 𝓖.ob[ [RetBool] ]
-[RetBoolᴰ] = λ x → (Delayᴰ x)
+[RetBoolᴰ] = Σω ℓ-zero {X = Γ ⟅ [RetBool] ⟆} λ x → (Delayᴰ x)
   , (isSet|Delayᴰ| isSetExp isSetBool (λ _ _ → isSetUnit*) x)
 
 ⟦_⟧ : ∀ B → 𝓖.ob[ B ]
@@ -178,23 +178,28 @@ open Delayᴰ {V = Bool} quoteBool (_⋆ₑ [δ]) (λ M → ωUnit* {ℓ = ℓ-z
 
 bool-gen : ∀ b → 𝓖.Hom[ quoteBool b ][ 1ᴰ𝓖 .fst , [RetBoolᴰ] ]
 bool-gen b = mkω ℓ-zero
-  ( (λ n z → (quoteBool b , terminates tt*) , can-lem (z .fst) (quoteBool b))
+  ( (λ n z → (quoteBool b , terminates tt*) , can-lem z (quoteBool b))
   , λ _ _ _ _ → refl)
 
-θ-pt : ∀ n (z : ∫ωT ℓ-zero (▷ω [RetBoolᴰ]) .fst n)
-  → FibωT ℓ-zero [RetBoolᴰ] (z .fst ⋆ₑ [δ]) .fst n
-θ-pt zero z = (z .fst ⋆ₑ [δ] , timeout) , refl
-θ-pt (suc n) (N , (N' , d) , e) = (N' ⋆ₑ [δ] , steps d) , cong (_⋆ₑ [δ]) e
+private
+  ▷RB = 𝓖.▷ⱽ .F-obᴰ [RetBoolᴰ]
 
-θ-nat : ∀ n z z' → ∫ωT ℓ-zero (▷ω [RetBoolᴰ]) .snd n z ≡ z'
-  → ∫ωT ℓ-zero [RetBoolᴰ] .snd n (θ-pt (suc n) z .fst) ≡ θ-pt n z' .fst
-θ-nat zero (N , (N' , d) , e) z' p i =
-  (e ∙ cong fst p) i ⋆ₑ [δ] , timeout
+θ-pt : ∀ n (z : ▷RB .fst .fst .fst n)
+  → Σ[ w ∈ [RetBoolᴰ] .fst .fst .fst n ]
+      w .fst ≡ ▷RB .snd .fst n z ⋆ₑ [δ]
+θ-pt zero ((_ , M) , e) = (M ⋆ₑ [δ] , timeout) , refl
+θ-pt (suc n) (((N' , d) , M) , e) = (N' ⋆ₑ [δ] , steps d) , cong (_⋆ₑ [δ]) e
+
+θ-nat : ∀ n z z' → ▷RB .fst .fst .snd n z ≡ z'
+  → [RetBoolᴰ] .fst .fst .snd n (θ-pt (suc n) z .fst) ≡ θ-pt n z' .fst
+θ-nat zero (((N' , d) , M) , e) z' p i =
+  (e ∙ cong snd (cong fst p)) i ⋆ₑ [δ] , timeout
 θ-nat (suc n) z z' p i =
-  p i .snd .fst .fst ⋆ₑ [δ] , steps (p i .snd .fst .snd)
+  p i .fst .fst .fst ⋆ₑ [δ] , steps (p i .fst .fst .snd)
 
 [θᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ 𝓖.▷ⱽ .F-obᴰ ⟦ B ⟧ , ⟦ B ⟧ ]
-[θᴰ] [1] = !ω
+[θᴰ] [1] = mkω ℓ-zero ((λ n z → _ , refl) , λ n z z' p →
+  cong (λ w → 𝓖.▷ⱽ .F-obᴰ ⟦ [1] ⟧ .snd .fst n w ⋆ₑ [δ]) p)
 [θᴰ] [RetBool] = mkω ℓ-zero (θ-pt , θ-nat)
 
 [δᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ ⟦ B ⟧ , ⟦ B ⟧ ]
@@ -210,9 +215,11 @@ GuardedCanonicitySection = elim 𝓖 1ᴰ𝓖
     (Syn.guarded-fixed-points M) ⦃ 𝓖Reind ⦄
 
 GuardedCanonicityFib : ∀ (M : Exp [1] [RetBool]) n
-  → FibωT ℓ-zero [RetBoolᴰ] (idₑ ⋆ₑ M) .fst n
-GuardedCanonicityFib M n =
-  ptω ℓ-zero (GuardedCanonicitySection .F-homᴰ M) .fst n (idₑ , tt*)
+  → Σ[ w ∈ [RetBoolᴰ] .fst .fst .fst n ] w .fst ≡ idₑ ⋆ₑ M
+GuardedCanonicityFib M n .fst =
+  GuardedCanonicitySection .F-homᴰ M .fst .fst n idₑ
+GuardedCanonicityFib M n .snd i =
+  GuardedCanonicitySection .F-homᴰ M .snd i .fst n idₑ
 
 GuardedCanonicity : ∀ (M : Exp [1] [RetBool]) n → |Delayᴰ| M n
 GuardedCanonicity M n = subst (λ M → |Delayᴰ| M n)

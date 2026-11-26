@@ -11,6 +11,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation.Base hiding (_⇒_)
 open import Cubical.Categories.Presheaf.Base
+open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Instances.Terminal.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.ChosenReind
@@ -47,69 +48,81 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     Motive = NbEMotive Q
     module Motive = CartesianClosedCategoryᴰ Motive
     module GL = ChosenReindNotation Motive.Cᴰ
-      ⦃ reindexReind (PSHCod ℓ) N ⦄
+      ⦃ reindexReind (Codomain (PSH {C = R} ℓ)) N ⦄
 
-  Gl : ∀ A → Presheafᴰ (N ⟅ A ⟆) (Unitᴰ R) ℓ
+  private
+    module Cod = Categoryᴰ (Codomain (PSH {C = R} ℓ))
+
+  Gl : ∀ A → Cod.ob[ N ⟅ A ⟆ ]
   Gl = elimOb Q Motive (λ o → Nf[ ↑ o ])
 
-  module _ {A} {P : Presheafᴰ (N ⟅ A ⟆) (Unitᴰ R) ℓ}
+  module _ {A} {P : Cod.ob[ N ⟅ A ⟆ ]}
     (φ : GL.Hom[ idₑ ][ P , Nf[ A ] ]) where
-    module _ {Γ} (z : fst (∫ᴾ ℓ P .F-ob Γ)) where
+    module _ {Γ} (z : fst (P .fst .F-ob Γ)) where
       nfOf : Nf Q Γ A
       nfOf = φ .fst .N-ob Γ z .snd .fst
 
-      nfOf≡ : ⌈_⌉ Q nfOf ≡ z .fst
+      nfOf≡ : ⌈_⌉ Q nfOf ≡ P .snd .N-ob Γ z
       nfOf≡ = φ .fst .N-ob Γ z .snd .snd ∙ ptPsh ℓ φ .fst Γ z .snd
-        ∙ ⋆ₑIdR (z .fst)
+        ∙ ⋆ₑIdR (P .snd .N-ob Γ z)
 
-    nfOf-nat : ∀ {Δ Γ} (ρ : R [ Δ , Γ ]) (z : fst (∫ᴾ ℓ P .F-ob Γ))
-      → nfOf (∫ᴾ ℓ P .F-hom ρ z) ≡ renNf Q ρ (nfOf z)
+    nfOf-nat : ∀ {Δ Γ} (ρ : R [ Δ , Γ ]) (z : fst (P .fst .F-ob Γ))
+      → nfOf (P .fst .F-hom ρ z) ≡ renNf Q ρ (nfOf z)
     nfOf-nat ρ z = cong (λ w → w .snd .fst) (funExt⁻ (φ .fst .N-hom ρ) z)
 
-  module _ {A B} {f : Expr Q A B} {P : Presheafᴰ (N ⟅ A ⟆) (Unitᴰ R) ℓ}
-    {P' : Presheafᴰ (N ⟅ B ⟆) (Unitᴰ R) ℓ} (φ : GL.Hom[ f ][ P , P' ]) {Γ}
-    (z : fst (∫ᴾ ℓ P .F-ob Γ)) where
-    tri≡ : φ .fst .N-ob Γ z .fst ≡ z .fst ⋆ₑ f
+  module _ {A B} {f : Expr Q A B} {P : Cod.ob[ N ⟅ A ⟆ ]}
+    {P' : Cod.ob[ N ⟅ B ⟆ ]} (φ : GL.Hom[ f ][ P , P' ]) {Γ}
+    (z : fst (P .fst .F-ob Γ)) where
+    tri≡ : P' .snd .N-ob Γ (φ .fst .N-ob Γ z) ≡ P .snd .N-ob Γ z ⋆ₑ f
     tri≡ = ptPsh ℓ φ .fst Γ z .snd
 
     hom-nat : ∀ {Δ} (ρ : R [ Δ , Γ ])
-      → φ .fst .N-ob Δ (∫ᴾ ℓ P .F-hom ρ z)
-        ≡ ∫ᴾ ℓ P' .F-hom ρ (φ .fst .N-ob Γ z)
+      → φ .fst .N-ob Δ (P .fst .F-hom ρ z)
+        ≡ P' .fst .F-hom ρ (φ .fst .N-ob Γ z)
     hom-nat ρ = funExt⁻ (φ .fst .N-hom ρ) z
 
-  module _ {A B} (X : Presheafᴰ (N ⟅ A ⟆) (Unitᴰ R) ℓ)
-    (Y : Presheafᴰ (N ⟅ B ⟆) (Unitᴰ R) ℓ) {Γ} where
+  module _ {A B} (X : Cod.ob[ N ⟅ A ⟆ ]) (Y : Cod.ob[ N ⟅ B ⟆ ]) {Γ} where
     private
       XY = Motive.bpᴰ X Y .fst
-    module _ (z : fst (∫ᴾ ℓ XY .F-ob Γ)) where
-      cX : fst (∫ᴾ ℓ X .F-ob Γ)
-      cX = z .snd .fst .fst .snd .fst
-      cY : fst (∫ᴾ ℓ Y .F-ob Γ)
-      cY = z .snd .snd .fst .snd .fst
-      eX : cX .fst ≡ z .fst ⋆ₑ π₁
-      eX = z .snd .fst .fst .snd .snd ∙ cong (_⋆ₑ π₁) (z .snd .fst .snd)
-      eY : cY .fst ≡ z .fst ⋆ₑ π₂
-      eY = z .snd .snd .fst .snd .snd ∙ cong (_⋆ₑ π₂) (z .snd .snd .snd)
+    module _ (z : fst (XY .fst .F-ob Γ)) where
+      pairBase = z .fst .fst .fst .snd
+      cX : fst (X .fst .F-ob Γ)
+      cX = z .fst .fst .fst .fst
+      cY : fst (Y .fst .F-ob Γ)
+      cY = z .fst .snd .fst .fst
+      eX : X .snd .N-ob Γ cX ≡ pairBase ⋆ₑ π₁
+      eX = z .fst .fst .snd
+      eY : Y .snd .N-ob Γ cY ≡ pairBase ⋆ₑ π₂
+      eY = z .fst .snd .snd ∙ cong (_⋆ₑ π₂) (sym (z .snd))
 
-    pairElt : (x : fst (∫ᴾ ℓ X .F-ob Γ)) (y : fst (∫ᴾ ℓ Y .F-ob Γ))
-      → fst (∫ᴾ ℓ XY .F-ob Γ)
+    pairElt : (x : fst (X .fst .F-ob Γ)) (y : fst (Y .fst .F-ob Γ))
+      → fst (XY .fst .F-ob Γ)
     pairElt x y =
-      ⟨ x .fst , y .fst ⟩
-      , ((⟨ x .fst , y .fst ⟩ , x , sym ×β₁) , refl)
-      , ((⟨ x .fst , y .fst ⟩ , y , sym ×β₂) , refl)
+      ( ((x , ⟨ X .snd .N-ob Γ x , Y .snd .N-ob Γ y ⟩) , sym ×β₁)
+      , ((y , ⟨ X .snd .N-ob Γ x , Y .snd .N-ob Γ y ⟩) , sym ×β₂))
+      , refl
 
-    pairElt-η : (z : fst (∫ᴾ ℓ XY .F-ob Γ)) {x : fst (∫ᴾ ℓ X .F-ob Γ)}
-      {y : fst (∫ᴾ ℓ Y .F-ob Γ)} → cX z ≡ x → cY z ≡ y → z ≡ pairElt x y
-    pairElt-η z {x} {y} p q = ΣPathP (base
-      , ΣPathP
-        ( FibPathPPsh ℓ base (ΣPathP (z .snd .fst .snd ∙ base
-            , FibPathPPsh ℓ (cong (_⋆ₑ π₁) (z .snd .fst .snd ∙ base)) p))
-        , FibPathPPsh ℓ base (ΣPathP (z .snd .snd .snd ∙ base
-            , FibPathPPsh ℓ (cong (_⋆ₑ π₂) (z .snd .snd .snd ∙ base)) q))))
+    pairElt-η : (z : fst (XY .fst .F-ob Γ)) {x : fst (X .fst .F-ob Γ)}
+      {y : fst (Y .fst .F-ob Γ)} → cX z ≡ x → cY z ≡ y → z ≡ pairElt x y
+    pairElt-η z {x} {y} p q = ΣPathPProp (λ _ → isSetExpr _ _)
+      (ΣPathP
+        ( ΣPathPProp (λ _ → isSetExpr _ _) (ΣPathP (p , b))
+        , ΣPathPProp (λ _ → isSetExpr _ _) (ΣPathP (q , sym (z .snd) ∙ b))))
       where
-      base : z .fst ≡ ⟨ x .fst , y .fst ⟩
-      base = ×η
-        ∙ cong₂ ⟨_,_⟩ (sym (eX z) ∙ cong fst p) (sym (eY z) ∙ cong fst q)
+      b : pairBase z ≡ ⟨ X .snd .N-ob Γ x , Y .snd .N-ob Γ y ⟩
+      b = ×η
+        ∙ cong₂ ⟨_,_⟩ (sym (eX z) ∙ cong (X .snd .N-ob Γ) p)
+            (sym (eY z) ∙ cong (Y .snd .N-ob Γ) q)
+
+  module _ {A B} (X : Cod.ob[ N ⟅ A ⟆ ]) (Y : Cod.ob[ N ⟅ B ⟆ ]) {Δ Γ}
+    (ρ : R [ Δ , Γ ]) (z : fst (Motive.bpᴰ X Y .fst .fst .F-ob Γ)) where
+    cX-nat : cX X Y (Motive.bpᴰ X Y .fst .fst .F-hom ρ z)
+      ≡ X .fst .F-hom ρ (cX X Y z)
+    cX-nat = refl
+
+    cY-nat : cY X Y (Motive.bpᴰ X Y .fst .fst .F-hom ρ z)
+      ≡ Y .fst .F-hom ρ (cY X Y z)
+    cY-nat = refl
 
   reflect : ∀ A → GL.Hom[ idₑ ][ Ne[ A ] , Gl A ]
   reify : ∀ A → GL.Hom[ idₑ ][ Gl A , Nf[ A ] ]
@@ -139,29 +152,38 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
         , ΣPathPProp (λ _ → isSetExpr _ _) refl))
   reify ⊤ = mkPsh ℓ {h = N ⟪ idₑ ⟫} {P = Gl ⊤}
     {Q = Nf[ ⊤ ]}
-    ( (λ Γ z → (z .fst , unit , sym (⊤η _)) , sym (⋆ₑIdR (z .fst)))
+    ( (λ Γ z → (z , unit , sym (⊤η _)) , sym (⋆ₑIdR z))
     , λ ρ → funExt λ z → ΣPathP (refl
         , ΣPathPProp (λ _ → isSetExpr _ _) refl))
   reify (A × B) = mkPsh ℓ {h = N ⟪ idₑ ⟫} {P = Gl (A × B)}
     {Q = Nf[ A × B ]}
-    ( (λ Γ z → (z .fst
-        , pair (nfOf (reify A) (cX (Gl A) (Gl B) z))
-            (nfOf (reify B) (cY (Gl A) (Gl B) z))
+    ( (λ Γ z → (pairBase {A} {B} (Gl A) (Gl B) z
+        , pair (nfOf {A} {Gl A} (reify A) (cX {A} {B} (Gl A) (Gl B) z))
+            (nfOf {B} {Gl B} (reify B) (cY {A} {B} (Gl A) (Gl B) z))
         , cong₂ ⟨_,_⟩
-            (nfOf≡ (reify A) (cX (Gl A) (Gl B) z) ∙ eX (Gl A) (Gl B) z)
-            (nfOf≡ (reify B) (cY (Gl A) (Gl B) z) ∙ eY (Gl A) (Gl B) z)
+            (nfOf≡ {A} {Gl A} (reify A) (cX {A} {B} (Gl A) (Gl B) z)
+              ∙ eX {A} {B} (Gl A) (Gl B) z)
+            (nfOf≡ {B} {Gl B} (reify B) (cY {A} {B} (Gl A) (Gl B) z)
+              ∙ eY {A} {B} (Gl A) (Gl B) z)
           ∙ sym ×η)
-        , sym (⋆ₑIdR (z .fst)))
-    , λ ρ → funExt λ z → ΣPathP (refl
+        , sym (⋆ₑIdR (pairBase {A} {B} (Gl A) (Gl B) z)))
+    , λ ρ → funExt λ z → ΣPathP (funExt⁻ (Gl (A × B) .snd .N-hom ρ) z
         , ΣPathPProp (λ _ → isSetExpr _ _)
-            (cong₂ pair (nfOf-nat (reify A) ρ (cX (Gl A) (Gl B) z))
-              (nfOf-nat (reify B) ρ (cY (Gl A) (Gl B) z)))))
+            (cong₂ pair
+              ( cong (nfOf {A} {Gl A} (reify A))
+                  (cX-nat {A} {B} (Gl A) (Gl B) ρ z)
+              ∙ nfOf-nat {A} {Gl A} (reify A) ρ (cX {A} {B} (Gl A) (Gl B) z))
+              ( cong (nfOf {B} {Gl B} (reify B))
+                  (cY-nat {A} {B} (Gl A) (Gl B) ρ z)
+              ∙ nfOf-nat {B} {Gl B} (reify B) ρ
+                  (cY {A} {B} (Gl A) (Gl B) z)))))
   reify (A ⇒ B) = mkPsh ℓ {h = N ⟪ idₑ ⟫} {P = Gl (A ⇒ B)}
     {Q = Nf[ A ⇒ B ]}
-    ( (λ Γ z → (z .fst
-        , lam (nfOf (reify B) (appGl .fst .N-ob (Γ × (↑ A)) (argElt z)))
+    ( (λ Γ z → (GlAB .snd .N-ob Γ z
+        , lam (nfOf {B} {Gl B} (reify B)
+            (appGl .fst .N-ob (Γ × (↑ A)) (argElt z)))
         , body≡ z)
-        , sym (⋆ₑIdR (z .fst)))
+        , sym (⋆ₑIdR (GlAB .snd .N-ob Γ z)))
     , λ ρ → funExt λ z → ΣPathP (refl
         , ΣPathPProp (λ _ → isSetExpr _ _) (cong lam (nat ρ z))))
     where
@@ -170,53 +192,55 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     appGl : GL.Hom[ eval ][ AppDom , Gl B ]
     appGl = Motive.appᴰ {A} {B} {Gl A} {Gl B}
     module _ {Γ} where
-      varElt : fst (∫ᴾ ℓ Ne[ A ] .F-ob (Γ × (↑ A)))
+      varElt : fst (Ne[ A ] .fst .F-ob (Γ × (↑ A)))
       varElt = π₂ , var (vz Q) , refl
-      varGl : fst (∫ᴾ ℓ (Gl A) .F-ob (Γ × (↑ A)))
+      varGl : fst (Gl A .fst .F-ob (Γ × (↑ A)))
       varGl = reflect A .fst .N-ob (Γ × (↑ A)) varElt
-      module _ (z : fst (∫ᴾ ℓ GlAB .F-ob Γ)) where
-        wkElt : fst (∫ᴾ ℓ GlAB .F-ob (Γ × (↑ A)))
-        wkElt = ∫ᴾ ℓ GlAB .F-hom (wkRen Q A) z
-        argElt : fst (∫ᴾ ℓ AppDom .F-ob (Γ × (↑ A)))
-        argElt = pairElt GlAB (Gl A) wkElt varGl
+      module _ (z : fst (GlAB .fst .F-ob Γ)) where
+        wkElt : fst (GlAB .fst .F-ob (Γ × (↑ A)))
+        wkElt = GlAB .fst .F-hom (wkRen Q A) z
+        argElt : fst (AppDom .fst .F-ob (Γ × (↑ A)))
+        argElt = pairElt {A ⇒ B} {A} GlAB (Gl A) wkElt varGl
         body≡ : λ- (⌈_⌉ Q
-          (nfOf (reify B) (appGl .fst .N-ob (Γ × (↑ A)) argElt))) ≡ z .fst
+          (nfOf {B} {Gl B} (reify B) (appGl .fst .N-ob (Γ × (↑ A)) argElt)))
+          ≡ GlAB .snd .N-ob Γ z
         body≡ = cong λ-_
-            ( nfOf≡ (reify B) (appGl .fst .N-ob (Γ × (↑ A)) argElt)
+            ( nfOf≡ {B} {Gl B} (reify B) (appGl .fst .N-ob (Γ × (↑ A)) argElt)
             ∙ tri≡ {f = eval} {P = AppDom} {P' = Gl B} appGl argElt
             ∙ cong (_⋆ₑ eval) (cong₂ ⟨_,_⟩
-                refl
+                (funExt⁻ (GlAB .snd .N-hom (wkRen Q A)) z)
                 (tri≡ {f = idₑ} {P = Ne[ A ]} {P' = Gl A}
                   (reflect A) varElt
                   ∙ ⋆ₑIdR _)))
-          ∙ sym (λη (z .fst))
+          ∙ sym (λη (GlAB .snd .N-ob Γ z))
     module _ {Δ Γ} (ρ : R [ Δ , Γ ]) where
       private
         ρ⁺ = extendRenaming Q A ρ
-      varEq : ∫ᴾ ℓ Ne[ A ] .F-hom ρ⁺ (varElt {Γ}) ≡ varElt {Δ}
+      varEq : Ne[ A ] .fst .F-hom ρ⁺ (varElt {Γ}) ≡ varElt {Δ}
       varEq = ΣPathP (×β₂ , ΣPathPProp (λ _ → isSetExpr _ _)
         (cong var (ren-extend-vz Q A ρ)))
-      varGlEq : ∫ᴾ ℓ (Gl A) .F-hom ρ⁺ (varGl {Γ}) ≡ varGl {Δ}
+      varGlEq : Gl A .fst .F-hom ρ⁺ (varGl {Γ}) ≡ varGl {Δ}
       varGlEq = sym (hom-nat {f = idₑ} {P = Ne[ A ]} {P' = Gl A}
           (reflect A) (varElt {Γ}) ρ⁺)
         ∙ cong (reflect A .fst .N-ob (Δ × (↑ A))) varEq
-      module _ (z : fst (∫ᴾ ℓ GlAB .F-ob Γ)) where
-        wkEq : ∫ᴾ ℓ GlAB .F-hom ρ⁺ (wkElt z) ≡ wkElt (∫ᴾ ℓ GlAB .F-hom ρ z)
-        wkEq = sym (funExt⁻ (∫ᴾ ℓ GlAB .F-seq _ _) z)
-          ∙ cong (λ σ → ∫ᴾ ℓ GlAB .F-hom σ z) (weakening-natural Q A ρ)
-          ∙ funExt⁻ (∫ᴾ ℓ GlAB .F-seq _ _) z
-        argEq : argElt (∫ᴾ ℓ GlAB .F-hom ρ z)
-          ≡ ∫ᴾ ℓ AppDom .F-hom ρ⁺ (argElt z)
-        argEq = sym (pairElt-η GlAB (Gl A)
-          (∫ᴾ ℓ AppDom .F-hom ρ⁺ (argElt z)) wkEq varGlEq)
-        bnat₁ : appGl .fst .N-ob (Δ × (↑ A)) (∫ᴾ ℓ AppDom .F-hom ρ⁺ (argElt z))
-          ≡ ∫ᴾ ℓ (Gl B) .F-hom ρ⁺ (appGl .fst .N-ob (Γ × (↑ A)) (argElt z))
+      module _ (z : fst (GlAB .fst .F-ob Γ)) where
+        wkEq : GlAB .fst .F-hom ρ⁺ (wkElt z) ≡ wkElt (GlAB .fst .F-hom ρ z)
+        wkEq = sym (funExt⁻ (GlAB .fst .F-seq _ _) z)
+          ∙ cong (λ σ → GlAB .fst .F-hom σ z) (weakening-natural Q A ρ)
+          ∙ funExt⁻ (GlAB .fst .F-seq _ _) z
+        argEq : argElt (GlAB .fst .F-hom ρ z)
+          ≡ AppDom .fst .F-hom ρ⁺ (argElt z)
+        argEq = sym (pairElt-η {A ⇒ B} {A} GlAB (Gl A)
+          (AppDom .fst .F-hom ρ⁺ (argElt z)) wkEq varGlEq)
+        bnat₁ : appGl .fst .N-ob (Δ × (↑ A)) (AppDom .fst .F-hom ρ⁺ (argElt z))
+          ≡ Gl B .fst .F-hom ρ⁺ (appGl .fst .N-ob (Γ × (↑ A)) (argElt z))
         bnat₁ = hom-nat {f = eval} {P = AppDom} {P' = Gl B}
           appGl (argElt z) ρ⁺
-        nat : nfOf (reify B)
-            (appGl .fst .N-ob (Δ × (↑ A)) (argElt (∫ᴾ ℓ GlAB .F-hom ρ z)))
+        nat : nfOf {B} {Gl B} (reify B)
+            (appGl .fst .N-ob (Δ × (↑ A)) (argElt (GlAB .fst .F-hom ρ z)))
           ≡ renNf Q ρ⁺
-            (nfOf (reify B) (appGl .fst .N-ob (Γ × (↑ A)) (argElt z)))
+            (nfOf {B} {Gl B} (reify B)
+              (appGl .fst .N-ob (Γ × (↑ A)) (argElt z)))
         nat = cong (nfOf {B} {Gl B} (reify B))
             (cong (appGl .fst .N-ob (Δ × (↑ A))) argEq ∙ bnat₁)
           ∙ nfOf-nat {B} {Gl B} (reify B) ρ⁺

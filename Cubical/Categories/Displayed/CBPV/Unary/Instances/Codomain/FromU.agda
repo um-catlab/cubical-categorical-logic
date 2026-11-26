@@ -503,5 +503,20 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
         ReflectedOpcartesianLiftChangeOfObjects (Codomain D) cmpU
           ⦃ CodomainReind D ⦄ hetHom ol FreeFib η ext ext-sec ext-ret
 
+      σ : UCod.Hom[ hetHom ][ Aᴰ , FreeFib ]
+      σ .fst = ı tt , FA.element
+      σ .snd = ΣPathP (refl , FA.β)
+
+      improved : CartesianLift (UCod ^opᴰ) hetHom Aᴰ
+      improved .fst = FreeFib
+      improved .snd = improvePshIso (reflected .snd)
+        ( (λ _ hᴰ → σ UCod.⋆ᴰ hᴰ)
+        , funExt λ { ((𝒱 , W) , c , (ı () , _))
+                   ; ((𝒞 , W) , c , k) → funExt λ hᴰ → Codomain≡ D refl refl })
+        ( (λ (Γ , c , g) q → ext {Γ} {c} {g}
+            (q .fst , q .snd ∙ sym (D.⋆Assoc (cmpU {𝒱 , A} Aᴰ .snd) hetHom g)))
+        , funExt λ { ((𝒱 , W) , c , (ı () , _))
+                   ; ((𝒞 , W) , c , k) → funExt λ gᴰ → Codomain≡ D refl refl })
+
     UCod-Fⱽ : CartesianLift (UCod ^opᴰᴰ) hetHom Aᴰ
-    UCod-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UCod reflected
+    UCod-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UCod improved

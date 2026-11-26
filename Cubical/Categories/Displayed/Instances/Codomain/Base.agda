@@ -23,10 +23,6 @@ open import Cubical.Categories.Displayed.Instances.Weaken.Properties
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Instances.Fiber
 open import Cubical.Categories.Instances.Sets
-open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
-open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
-open import
-  Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.Exponential
 
 private
   variable
@@ -97,55 +93,7 @@ module _ (C : Category ℓC ℓC') where
   Δ .F-idᴰ = Codomain≡ refl refl
   Δ .F-seqᴰ f g = Codomain≡ refl refl
 
-  module _ {x} {a b : Codomain.ob[ x ]} (e : CatIso C (a .fst) (b .fst))
-    (tri : e .fst C.⋆ b .snd ≡ a .snd) where
-    open isIsoᴰ
-    private
-      v = e .snd .isIso.inv
-
-      v-tri : v C.⋆ a .snd ≡ b .snd
-      v-tri =
-        cong (v C.⋆_) (sym tri)
-        ∙ sym (C.⋆Assoc _ _ _)
-        ∙ cong (C._⋆ b .snd) (e .snd .isIso.sec)
-        ∙ C.⋆IdL _
-
-    CatIsoⱽCodomain : CatIsoⱽ Codomain a b
-    CatIsoⱽCodomain .fst = e .fst , tri ∙ sym (C.⋆IdR _)
-    CatIsoⱽCodomain .snd .invᴰ = v , v-tri ∙ sym (C.⋆IdR _)
-    CatIsoⱽCodomain .snd .secᴰ = Codomain≡ _ (e .snd .isIso.sec)
-    CatIsoⱽCodomain .snd .retᴰ = Codomain≡ _ (e .snd .isIso.ret)
-
-    CatIsoⱽCodomain^op : CatIsoⱽ (Codomain ^opᴰ) a b
-    CatIsoⱽCodomain^op .fst = v , v-tri ∙ sym (C.⋆IdR _)
-    CatIsoⱽCodomain^op .snd .invᴰ = e .fst , tri ∙ sym (C.⋆IdR _)
-    CatIsoⱽCodomain^op .snd .secᴰ = Codomain≡ _ (e .snd .isIso.sec)
-    CatIsoⱽCodomain^op .snd .retᴰ = Codomain≡ _ (e .snd .isIso.ret)
-
 instance
   CodomainReindInst : {C : Category ℓC ℓC'}
     → ChosenReind (∫Cᴰ (weaken C C) (Slice∫wk C))
   CodomainReindInst = CodomainReind _
-
-module _ {ℓC ℓC' ℓCᴰ ℓCᴰ'} {C : Category ℓC ℓC'}
-  {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} {x} (xᴰ : Categoryᴰ.ob[_] Cᴰ x)
-  (lr : isLRⱽObᴰ Cᴰ xᴰ) where
-  private
-    module LR = LRⱽPresheafᴰNotation Cᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr))
-    module Pᴰ = PresheafᴰNotation Cᴰ (C [-, x ]) (Cᴰ [-][-, xᴰ ])
-    module Cᴰ = Fibers Cᴰ
-
-  module _ {Δ Γ} {Δᴰ : Cᴰ.ob[ Δ ]} {Γᴰ : Cᴰ.ob[ Γ ]}
-    {δ : C [ Δ , x ]} {γ : C [ Γ , x ]}
-    (m : (Cᴰ / (C [-, x ])) [ (Δ , Δᴰ , δ) , (Γ , Γᴰ , γ) ]) where
-    ×LRⱽPshᴰ-β₂ⱽ :
-      (((×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr)) ^opF) ⟪ m ⟫) .snd .fst
-        LR.⋆π₂ⱽ)
-      Pᴰ.∫≡ LR.π₂ⱽ
-    ×LRⱽPshᴰ-β₂ⱽ = LR.β₂ⱽ' _ _ ∙ Cᴰ.reind-filler⁻ _ ∙ Cᴰ.reind-filler⁻ _
-
-    ×LRⱽPshᴰ-β₁ⱽ :
-      (((×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr)) ^opF) ⟪ m ⟫) .snd .fst
-        LR.⋆π₁ⱽ)
-      Cᴰ.∫≡ (LR.π₁ⱽ Cᴰ.⋆ᴰ m .snd .fst)
-    ×LRⱽPshᴰ-β₁ⱽ = LR.β₁ⱽ' _ _

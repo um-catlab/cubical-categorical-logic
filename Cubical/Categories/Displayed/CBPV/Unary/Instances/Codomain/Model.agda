@@ -8,7 +8,6 @@ open import Cubical.Foundations.Structure
 open import Cubical.Prop
 
 open import Cubical.Data.Sigma
-open import Cubical.Data.Sum
 open import Cubical.Data.Unit
 
 open import Cubical.Algebra.Theory.Base
@@ -21,7 +20,6 @@ open import Cubical.Categories.Instances.WalkingArrow
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.ChangeOfObjects
-open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Displayed.Instances.Algebra.Model
@@ -66,113 +64,53 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
 
   private
     module Tᴰ = Categoryᴰ ModelCod
-    module Tᴰop = Categoryᴰ (ModelCod ^opᴰᴰ)
 
-  module _ {A : hSet L} {B : MOD.ob} (f : ⟨ A ⟩ → ⟨ B .fst ⟩)
+  module PushᶠNotation {A : hSet L} {B : MOD.ob} (f : ⟨ A ⟩ → ⟨ B .fst ⟩)
     (Aᴰ : Mᴰ.ob[ 𝒱 , A ]) where
     private
       ΣA = Σ ⟨ A ⟩ λ a → ⟨ Aᴰ a ⟩
 
-      fᶠ : ∫C (ModelCBPV T .fst ^opᴰ) [ (𝒞 , B) , (𝒱 , A) ]
-      fᶠ = ı tt , f
+    ∫Aᴰ : hSet L
+    ∫Aᴰ = ΣA , isSetΣ (A .snd) λ a → Aᴰ a .snd
 
-    module PushᶠNotation where
-      ∫Aᴰ : hSet L
-      ∫Aᴰ = ΣA , isSetΣ (A .snd) λ a → Aᴰ a .snd
+    Free∫ : MOD.ob
+    Free∫ = FreeModel ΣA
 
-      Free∫ : MOD.ob
-      Free∫ = FreeModel ΣA
+    h : MOD [ Free∫ , B ]
+    h = recFM ΣA B (λ x → f (x .fst))
 
-      h : MOD [ Free∫ , B ]
-      h = recFM ΣA B (λ x → f (x .fst))
-
-    open PushᶠNotation
-
-    Pushᶠ : Mᴰ.ob[ 𝒞 , B ]
-    Pushᶠ = FiberModelᴰ {M = Free∫} {N = B} h
-
-    pushᶠσ : Tᴰop.Hom[ fᶠ ][ Pushᶠ , Aᴰ ]
-    pushᶠσ .fst = ı tt , λ z → f (z .fst) , var z , refl
-    pushᶠσ .snd = refl
-
+  module _ {M B : MOD.ob} (h : MOD [ M , B ]) where
     private
-      module _ {C : MOD.ob} (Cᴰ : Mᴰ.ob[ 𝒞 , C ])
-        (g : ΣA → ⟨ ∫Model {M = C} Cᴰ .fst ⟩) where
-        outM : MOD [ Free∫ , ∫Model {M = C} Cᴰ ]
-        outM = recFM ΣA (∫Model {M = C} Cᴰ) g
+      Fh : Mᴰ.ob[ 𝒞 , B ]
+      Fh = FiberModelᴰ {M = M} {N = B} h
 
-        outF : ⟨ ∫Model {M = B} Pushᶠ .fst ⟩ → ⟨ ∫Model {M = C} Cᴰ .fst ⟩
-        outF x = outM .fst (x .snd .fst)
+      out : MOD [ ∫Model {M = B} Fh , M ]
+      out .fst z = z .snd .fst
+      out .snd op γ op⟨γ⟩ p = cong (λ z → z .snd .fst) p
 
-        outH : MOD [ ∫Model {M = B} Pushᶠ , ∫Model {M = C} Cᴰ ]
-        outH .fst = outF
-        outH .snd op γ op⟨γ⟩ p = cong outF p
+      into : MOD [ M , ∫Model {M = B} Fh ]
+      into .fst m = h .fst m , m , refl
+      into .snd op γ op⟨γ⟩ p = ΣPathP (h .snd op γ op⟨γ⟩ p
+        , ΣPathP (p , isProp→PathP (λ i → B .fst .snd _ _) _ _))
 
-        out-sq : (ψ : MOD [ B , C ])
-          → (∀ z → g z .fst ≡ ψ .fst (f (z .fst)))
-          → ∀ x → outF x .fst ≡ ψ .fst (x .fst)
-        out-sq ψ sq x =
-          funExt⁻ lem (x .snd .fst) ∙ cong (ψ .fst) (x .snd .snd)
-          where
-          φ₁ φ₂ : MOD [ Free∫ , C ]
-          φ₁ = outM ⋆⟨ MOD ⟩ projHomo Cᴰ
-          φ₂ = h ⋆⟨ MOD ⟩ ψ
-          lem : φ₁ .fst ≡ φ₂ .fst
-          lem = recFM-uniq ΣA C φ₁
-            ∙ cong (λ k → recFM ΣA C k .fst) (funExt sq)
-            ∙ sym (recFM-uniq ΣA C φ₂)
-
-      ιF : ⟨ Free∫ .fst ⟩ → ⟨ ∫Model {M = B} Pushᶠ .fst ⟩
-      ιF t = h .fst t , t , refl
-
-      ιH : MOD [ Free∫ , ∫Model {M = B} Pushᶠ ]
-      ιH .fst = ιF
-      ιH .snd op γ op⟨γ⟩ p =
-        ΣPathP (refl , ΣPathP (refl , B .fst .snd _ _ _ _)) ∙ cong ιF p
-
-      η-pt : ∀ {C : MOD.ob} (Cᴰ : Mᴰ.ob[ 𝒞 , C ])
-        (k : MOD [ ∫Model {M = B} Pushᶠ , ∫Model {M = C} Cᴰ ]) x
-        → k .fst x ≡ outF Cᴰ (λ z → k .fst (pushᶠσ .fst .snd z)) x
-      η-pt Cᴰ k x = cong (k .fst) xP
-        ∙ funExt⁻ (recFM-uniq ΣA (∫Model Cᴰ) (ιH ⋆⟨ MOD ⟩ k)) (x .snd .fst)
-        where
-        xP : x ≡ ιF (x .snd .fst)
-        xP i = x .snd .snd (~ i) , x .snd .fst , λ j → x .snd .snd (~ i ∧ j)
-
-      out : ∀ {z} {c : Mᴰ.ob[ z ]}
-        {g : ∫C (ModelCBPV T .fst ^opᴰ) [ z , (𝒞 , B) ]}
-        → Tᴰop.Hom[ g ⋆⟨ ∫C (ModelCBPV T .fst ^opᴰ) ⟩ fᶠ ][ c , Aᴰ ]
-        → Tᴰop.Hom[ g ][ c , Pushᶠ ]
-      out {𝒞 , C} {Cᴰ} {_ , ψ} gᴰ .fst = ı tt , outH Cᴰ (gᴰ .fst .snd)
-      out {𝒞 , C} {Cᴰ} {_ , ψ} gᴰ .snd = ΣPathP (refl ,
-        isFaithfulMODELForget T _ _ _ _
-          (funExt (out-sq Cᴰ (gᴰ .fst .snd) ψ λ z i → gᴰ .snd i .snd z)))
-      out {𝒱 , _} {g = ı () , _}
-
-      out-β : ∀ {z} {c : Mᴰ.ob[ z ]}
-        {g : ∫C (ModelCBPV T .fst ^opᴰ) [ z , (𝒞 , B) ]}
-        (gᴰ : Tᴰop.Hom[ g ⋆⟨ ∫C (ModelCBPV T .fst ^opᴰ) ⟩ fᶠ ][
-          c , Aᴰ ])
-        → out gᴰ Tᴰop.⋆ᴰ pushᶠσ ≡ gᴰ
-      out-β {𝒞 , C} {Cᴰ} {_ , ψ} gᴰ = Codomain≡ ∫MC refl refl
-      out-β {𝒱 , _} {g = ı () , _}
-
-      out-η : ∀ {z} {c : Mᴰ.ob[ z ]}
-        {g : ∫C (ModelCBPV T .fst ^opᴰ) [ z , (𝒞 , B) ]}
-        (hᴰ : Tᴰop.Hom[ g ][ c , Pushᶠ ])
-        → out (hᴰ Tᴰop.⋆ᴰ pushᶠσ) ≡ hᴰ
-      out-η {𝒞 , C} {Cᴰ} {_ , ψ} hᴰ = Codomain≡ ∫MC refl (ΣPathP (refl ,
-        isFaithfulMODELForget T _ _ _ _ (funExt λ x →
-          sym (η-pt Cᴰ (hᴰ .fst .snd) x))))
-      out-η {𝒱 , _} {g = ı () , _}
-
-    ModelCod-Fⱽ : CartesianLift (ModelCod ^opᴰᴰ) fᶠ Aᴰ
-    ModelCod-Fⱽ = mkCartesianLift (ModelCod ^opᴰᴰ) pushᶠσ out out-β out-η
+    FiberModelIso : Σ[ e ∈ CatIso MOD (∫Model {M = B} Fh) M ]
+      e .fst ⋆⟨ MOD ⟩ h ≡ projHomo Fh
+    FiberModelIso .fst .fst = out
+    FiberModelIso .fst .snd .isIso.inv = into
+    FiberModelIso .fst .snd .isIso.sec =
+      isFaithfulMODELForget T _ _ _ _ refl
+    FiberModelIso .fst .snd .isIso.ret =
+      isFaithfulMODELForget T _ _ _ _ (funExt λ z i →
+        z .snd .snd i , z .snd .fst , λ j → z .snd .snd (i ∧ j))
+    FiberModelIso .snd =
+      isFaithfulMODELForget T _ _ _ _ (funExt λ z → z .snd .snd)
 
   ModelCodⱽ : MultCBPVCatⱽ (ModelCBPV T .fst) (ℓ-suc L) L
   ModelCodⱽ .fst = ModelCod
   ModelCodⱽ .snd .fst f Bᴰ = UCod-Uⱽ U Uᴰ ∫ModelCmp f Bᴰ
-  ModelCodⱽ .snd .snd f Aᴰ = ModelCod-Fⱽ f Aᴰ
+  ModelCodⱽ .snd .snd f Aᴰ =
+    UCod-Fⱽ U Uᴰ ∫ModelCmp (MODELFree T) (λ h → FiberModelᴰ h)
+      FiberModelIso f Aᴰ
 
   ModelCodModel : ModelEnrichmentᴰ T (ModelCBPVModel T) ModelCod
   ModelCodModel .fst {A} {B} Aᴰ Bᴰ = eff , effEq
@@ -207,32 +145,6 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
     Codomain≡ ∫MC refl
       (ΣPathP (refl , funExt λ z → Sᴰ .fst .snd .snd op _ _ refl)
       ∙ (λ i → (pᴰ i Tᴰ.⋆ᴰ Sᴰ) .fst))
-
-  module _ {M B : MOD.ob} (h : MOD [ M , B ]) where
-    private
-      Fh : Mᴰ.ob[ 𝒞 , B ]
-      Fh = FiberModelᴰ {M = M} {N = B} h
-
-      out : MOD [ ∫Model {M = B} Fh , M ]
-      out .fst z = z .snd .fst
-      out .snd op γ op⟨γ⟩ p = cong (λ z → z .snd .fst) p
-
-      into : MOD [ M , ∫Model {M = B} Fh ]
-      into .fst m = h .fst m , m , refl
-      into .snd op γ op⟨γ⟩ p = ΣPathP (h .snd op γ op⟨γ⟩ p
-        , ΣPathP (p , isProp→PathP (λ i → B .fst .snd _ _) _ _))
-
-    FiberModelIso : Σ[ e ∈ CatIso MOD (∫Model {M = B} Fh) M ]
-      e .fst ⋆⟨ MOD ⟩ h ≡ projHomo Fh
-    FiberModelIso .fst .fst = out
-    FiberModelIso .fst .snd .isIso.inv = into
-    FiberModelIso .fst .snd .isIso.sec =
-      isFaithfulMODELForget T _ _ _ _ refl
-    FiberModelIso .fst .snd .isIso.ret =
-      isFaithfulMODELForget T _ _ _ _ (funExt λ z i →
-        z .snd .snd i , z .snd .fst , λ j → z .snd .snd (i ∧ j))
-    FiberModelIso .snd =
-      isFaithfulMODELForget T _ _ _ _ (funExt λ z → z .snd .snd)
 
   ModelCodAddⱽ : AddCBPVCatⱽ (ModelCBPV T .fst) (ℓ-suc L) L
   ModelCodAddⱽ .fst = ModelCodⱽ

@@ -158,9 +158,10 @@ module BoolStateSyntax where
       (∀ b → Σ[ q ∈ Bool ] s b .snd ≡ quoteBool q)
 
   raw-FBool : ∀ M → RawFBool M
-  raw-FBool M .fst .fst = canonical M .fst .snd .fst .fst
-  raw-FBool M .fst .snd = canonical M .fst .snd .fst .snd ∙ canonical M .snd
-  raw-FBool M .snd = canonical M .fst .snd .snd
+  raw-FBool M .fst .fst b .fst = canonical M .fst .snd .fst b .fst
+  raw-FBool M .fst .fst b .snd = canonical M .fst .snd .fst b .snd .fst
+  raw-FBool M .fst .snd = canonical M .fst .snd .snd ∙ canonical M .snd
+  raw-FBool M .snd b = canonical M .fst .snd .fst b .snd .snd
 
   interpretFreeStateBool :
     ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩

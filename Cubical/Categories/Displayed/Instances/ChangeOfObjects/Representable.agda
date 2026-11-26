@@ -79,25 +79,66 @@ module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
     (reindPsh (G /Fⱽ idPshHom {P = C [-, x ]}) (Cᴰ [-][-, G .F-obᴰ a ])))
   where
 
+  restrictRepresentableⱽ : {Pⱽ : Presheafⱽ x Cᴰ ℓP}
+    {Qⱽ : Presheafⱽ x Dᴰ ℓQ} (repr : Representableⱽ Cᴰ x Pⱽ)
+    (a : Categoryᴰ.ob[_] Dᴰ x)
+    → PshIso (reindPsh (G /Fⱽ idPshHom) (Cᴰ [-][-, G .F-obᴰ a ]))
+        (reindPsh (G /Fⱽ idPshHom) (Cᴰ [-][-, repr .fst ]))
+    → PshIso (reindPsh (G /Fⱽ idPshHom) Pⱽ) Qⱽ
+    → Representableⱽ Dᴰ x Qⱽ
+  restrictRepresentableⱽ repr a j α .fst = a
+  restrictRepresentableⱽ repr a j α .snd = improvePshIso
+    ( ff a
+    ⋆PshIso j
+    ⋆PshIso reindPshIso _ (repr .snd)
+    ⋆PshIso α)
+    ( (λ y p → α .PshIso.trans .PshHom.N-ob y
+        (repr .snd .PshIso.trans .PshHom.N-ob _
+          (j .PshIso.trans .PshHom.N-ob y
+            (ff a .PshIso.trans .PshHom.N-ob y p))))
+    , refl)
+    ( (λ y q → ff a .PshIso.nIso y .fst
+        (j .PshIso.nIso y .fst
+          (repr .snd .PshIso.nIso _ .fst (α .PshIso.nIso y .fst q))))
+    , refl)
+
   reflectRepresentableⱽ : {Pⱽ : Presheafⱽ x Cᴰ ℓP}
     {Qⱽ : Presheafⱽ x Dᴰ ℓQ} (repr : Representableⱽ Cᴰ x Pⱽ)
     (a : Categoryᴰ.ob[_] Dᴰ x) → CatIsoⱽ Cᴰ (G .F-obᴰ a) (repr .fst)
     → PshIso (reindPsh (G /Fⱽ idPshHom) Pⱽ) Qⱽ
     → Representableⱽ Dᴰ x Qⱽ
-  reflectRepresentableⱽ repr a i α .fst = a
-  reflectRepresentableⱽ repr a i α .snd = improvePshIso
-    ( ff a
-    ⋆PshIso reindPshIso _ (CatIsoⱽ→PshIsoⱽ i ⋆PshIso repr .snd)
-    ⋆PshIso α)
-    ( (λ y p → α .PshIso.trans .PshHom.N-ob y
-        (repr .snd .PshIso.trans .PshHom.N-ob _
-          (CatIsoⱽ→PshIsoⱽ i .PshIso.trans .PshHom.N-ob _
-            (ff a .PshIso.trans .PshHom.N-ob y p))))
-    , refl)
-    ( (λ y q → ff a .PshIso.nIso y .fst
-        (CatIsoⱽ→PshIsoⱽ i .PshIso.nIso _ .fst
-          (repr .snd .PshIso.nIso _ .fst (α .PshIso.nIso y .fst q))))
-    , refl)
+  reflectRepresentableⱽ repr a i =
+    restrictRepresentableⱽ repr a (reindPshIso _ (CatIsoⱽ→PshIsoⱽ i))
+
+module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
+  ⦃ cr : ChosenReind Cᴰ ⦄ {Dᴰ : Categoryᴰ C ℓDᴰ ℓDᴰ'}
+  (G : Functorⱽ Dᴰ Cᴰ) {x : Category.ob C}
+  {a : Categoryᴰ.ob[_] Dᴰ x} {r : Categoryᴰ.ob[_] Cᴰ x} where
+  private
+    module C = Category C
+    module Cᴰ = Fibers Cᴰ
+    module Dᴰ = Categoryᴰ Dᴰ
+    module CR = ChosenReindNotation Cᴰ
+
+  module _ (ε : Cᴰ.Hom[ C.id ][ G .F-obᴰ a , r ])
+    (lift : ∀ {Γ} {b : Dᴰ.ob[ Γ ]} {g : C [ Γ , x ]}
+      → Cᴰ.Hom[ g ][ G .F-obᴰ b , r ] → Cᴰ.Hom[ g ][ G .F-obᴰ b , G .F-obᴰ a ])
+    (sec : ∀ {Γ} {b : Dᴰ.ob[ Γ ]} {g : C [ Γ , x ]}
+      (h : Cᴰ.Hom[ g ][ G .F-obᴰ b , r ]) → lift h CR.⋆ᴰⱽ ε ≡ h)
+    (ret : ∀ {Γ} {b : Dᴰ.ob[ Γ ]} {g : C [ Γ , x ]}
+      (h : Cᴰ.Hom[ g ][ G .F-obᴰ b , G .F-obᴰ a ]) → lift (h CR.⋆ᴰⱽ ε) ≡ h)
+    where
+    CoreflectionPshIsoⱽ :
+      PshIso (reindPsh (G /Fⱽ idPshHom) (Cᴰ [-][-, G .F-obᴰ a ]))
+        (reindPsh (G /Fⱽ idPshHom) (Cᴰ [-][-, r ]))
+    CoreflectionPshIsoⱽ =
+      Isos→PshIso (λ _ → iso (CR._⋆ᴰⱽ ε) lift sec ret) λ _ _ _ _ →
+        Cᴰ.rectifyOut $
+        CR.reind-∫≡ _ _
+        ∙ Cᴰ.⟨ Cᴰ.reind-filler⁻ _ ⟩⋆⟨ refl ⟩
+        ∙ Cᴰ.⋆Assoc _ _ _
+        ∙ Cᴰ.⟨ refl ⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩
+        ∙ Cᴰ.reind-filler _
 
 module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
   {X : Category.ob C → Type ℓX} (F : ∀ {c} → X c → Categoryᴰ.ob[_] Cᴰ c)
@@ -106,6 +147,7 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
     module C = Category C
     module Cᴰ = Fibers Cᴰ
     module Cᴰ^op = Fibers (Cᴰ ^opᴰ)
+    module CR = ChosenReindNotation Cᴰ
     D = ChangeOfObjectsᴰ Cᴰ F
 
     reind≡ : ∀ {y z} {f g : C [ y , z ]} {e e' : f ≡ g} {a b}
@@ -169,6 +211,23 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
         ol f!p i
         (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
 
+    module _ (ol : CartesianLift (Cᴰ ^opᴰ) f (F p)) (f!p : X y)
+      (η : Cᴰ.Hom[ C.id ][ ol .fst , F f!p ])
+      (lift : ∀ {Γ} {c : X Γ} {g : C [ y , Γ ]}
+        → Cᴰ.Hom[ g ][ ol .fst , F c ] → Cᴰ.Hom[ g ][ F f!p , F c ])
+      (sec : ∀ {Γ} {c : X Γ} {g : C [ y , Γ ]}
+        (h : Cᴰ.Hom[ g ][ ol .fst , F c ]) → η CR.⋆ⱽᴰ lift h ≡ h)
+      (ret : ∀ {Γ} {c : X Γ} {g : C [ y , Γ ]}
+        (h : Cᴰ.Hom[ g ][ F f!p , F c ]) → lift (η CR.⋆ⱽᴰ h) ≡ h)
+      where
+      ReflectedOpcartesianLiftChangeOfObjects : CartesianLift (D ^opᴰ) f p
+      ReflectedOpcartesianLiftChangeOfObjects =
+        restrictRepresentableⱽ (πᴰ^op Cᴰ F)
+          (λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
+          ol f!p
+          (CoreflectionPshIsoⱽ (πᴰ^op Cᴰ F) η lift sec ret)
+          (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
+
   private
     G : ∀ {x} → Functor (D / (C [-, x ])) (Cᴰ / (C [-, x ]))
     G = πᴰ Cᴰ F /Fⱽ idPshHom
@@ -176,8 +235,6 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
     ff : ∀ {x} (a : X x) → PshIsoⱽ (D [-][-, a ])
       (reindPsh (G {x}) (Cᴰ [-][-, F a ]))
     ff _ = Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡
-
-    module CR = ChosenReindNotation Cᴰ
 
     precompIso : ∀ {x y} {f : C [ x , y ]} {a b : Cᴰ.ob[ x ]}
       {c : Cᴰ.ob[ y ]} → CatIsoⱽ Cᴰ a b

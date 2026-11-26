@@ -34,6 +34,7 @@ open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Sets.Base
   hiding (_[-][-,_])
 open import Cubical.Categories.Displayed.Instances.ChangeOfObjects
+open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Limits
 open import Cubical.Categories.Displayed.Instances.Codomain.Fibration
@@ -650,3 +651,111 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       cl : CartesianLift (Codomain D) ϕ' (cmpU {𝒞 , B'} Bᴰ)
       cl = CartesianLiftCodomain (cmpU {𝒞 , B'} Bᴰ) (𝒞 , B) ϕ'
         (ComputationPullback U F (pbC (cmpC Bᴰ .snd) ϕ))
+
+  module _ (F : LeftAdjoint U)
+    (FibC : ∀ {M B} → C [ M , B ] → Cᴰ.ob[ B ])
+    (fibIso : ∀ {M B} (h : C [ M , B ])
+      → Σ[ e ∈ CatIso C (cmpC (FibC h) .fst) M ]
+          e .fst ⋆⟨ C ⟩ h ≡ cmpC (FibC h) .snd)
+    {A : hSet ℓ} {B : C .Category.ob} (f : ⟨ A ⟩ → ⟨ U ⟅ B ⟆ ⟩)
+    (Aᴰ : SETᴰ.ob[ A ]) where
+    private
+      module C = Category C
+      module FA = UniversalElementNotation (F (∫El ℓ Aᴰ))
+
+      hetHom : D [ (𝒱 , A) , (𝒞 , B) ]
+      hetHom = ı tt , f
+
+    FreeFib : Cᴰ.ob[ B ]
+    FreeFib = FibC (FA.intro (λ z → f (z .fst)))
+
+    private
+      ♯f = FA.intro (λ z → f (z .fst))
+      e = fibIso ♯f .fst
+      e⁻ = e .snd .isIso.inv
+      π' = cmpC FreeFib .snd
+
+      U-seq : ∀ {a b c} (k : C [ a , b ]) (l : C [ b , c ]) x
+        → (U ⟪ k C.⋆ l ⟫) x ≡ (U ⟪ l ⟫) ((U ⟪ k ⟫) x)
+      U-seq k l x i = U .Functor.F-seq k l i x
+
+      e⁻⋆e : ∀ {c} (k : C [ FA.vertex , c ]) → e⁻ C.⋆ (e .fst C.⋆ k) ≡ k
+      e⁻⋆e k = sym (C.⋆Assoc _ _ _)
+        ∙ cong (C._⋆ k) (e .snd .isIso.sec) ∙ C.⋆IdL _
+
+      unit : ⟨ ∫El ℓ Aᴰ ⟩ → ⟨ U ⟅ cmpC FreeFib .fst ⟆ ⟩
+      unit z = (U ⟪ e⁻ ⟫) (FA.element z)
+
+      unit-π : ∀ z → (U ⟪ π' ⟫) (unit z) ≡ f (z .fst)
+      unit-π z = sym (U-seq e⁻ π' (FA.element z))
+        ∙ (λ i → (U ⟪ (cong (e⁻ C.⋆_) (sym (fibIso ♯f .snd)) ∙ e⁻⋆e ♯f) i ⟫)
+            (FA.element z))
+        ∙ (λ i → FA.β {p = λ z → f (z .fst)} i z)
+
+      σ : UCod.Hom[ hetHom ][ Aᴰ , FreeFib ]
+      σ .fst = ı tt , unit
+      σ .snd = ΣPathP (refl , funExt unit-π)
+
+      η : Categoryᴰ.Hom[_][_,_] (Codomain D) (D.id {x = 𝒞 , B})
+        (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom .fst)
+        (cmpU {𝒞 , B} FreeFib)
+      η .fst = ı tt , unit
+      η .snd = ΣPathP (refl , funExt λ z →
+        unit-π z ∙ sym (λ i → U .Functor.F-id i (f (z .fst))))
+
+      ext : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {g : D [ (𝒞 , B) , Γ ]}
+        → Categoryᴰ.Hom[_][_,_] (Codomain D) g
+            (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom .fst) (cmpU c)
+        → UCod.Hom[ g ][ FreeFib , c ]
+      ext {𝒞 , C'} {c} {g = _ , ψ} h .fst =
+        ı tt , e .fst C.⋆ FA.intro (h .fst .snd)
+      ext {𝒞 , C'} {c} {g = _ , ψ} h .snd = ΣPathP (refl ,
+        C.⋆Assoc _ _ _
+        ∙ cong (e .fst C.⋆_) (FA.extensionality (funExt λ z →
+            U-seq (FA.intro (h .fst .snd)) (cmpC c .snd) (FA.element z)
+            ∙ cong (U ⟪ cmpC c .snd ⟫) (λ i → FA.β {p = h .fst .snd} i z)
+            ∙ (λ i → h .snd i .snd z)
+            ∙ cong (U ⟪ ψ ⟫) (λ i → FA.β {p = λ z → f (z .fst)} (~ i) z)
+            ∙ sym (U-seq ♯f ψ (FA.element z))))
+        ∙ sym (C.⋆Assoc _ _ _)
+        ∙ cong (C._⋆ ψ) (fibIso ♯f .snd))
+      ext {𝒱 , _} {g = ı () , _}
+
+      ext-sec : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {g : D [ (𝒞 , B) , Γ ]}
+        (h : Categoryᴰ.Hom[_][_,_] (Codomain D) g
+          (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom .fst) (cmpU c))
+        → ChosenReindNotation._⋆ⱽᴰ_ (Codomain D) η (ext h) ≡ h
+      ext-sec {𝒞 , C'} {c} {g = _ , ψ} h = Codomain≡ D refl (ΣPathP (refl ,
+        funExt λ z → sym (U-seq e⁻ _ (FA.element z))
+          ∙ (λ i → (U ⟪ e⁻⋆e (FA.intro (h .fst .snd)) i ⟫) (FA.element z))
+          ∙ (λ i → FA.β {p = h .fst .snd} i z)))
+      ext-sec {𝒱 , _} {g = ı () , _}
+
+      ext-ret : ∀ {Γ} {c : CBᴰ.ob[ Γ ]} {g : D [ (𝒞 , B) , Γ ]}
+        (h : UCod.Hom[ g ][ FreeFib , c ])
+        → ext (ChosenReindNotation._⋆ⱽᴰ_ (Codomain D) η h) ≡ h
+      ext-ret {𝒞 , C'} {c} {g = _ , ψ} h = Codomain≡ D refl (ΣPathP (refl ,
+        cong (e .fst C.⋆_) (FA.intro≡ (funExt λ z →
+          sym (U-seq e⁻ (h .fst .snd) (FA.element z))))
+        ∙ sym (C.⋆Assoc _ _ _)
+        ∙ cong (C._⋆ h .fst .snd) (e .snd .isIso.ret) ∙ C.⋆IdL _))
+      ext-ret {𝒱 , _} {g = ı () , _}
+
+      reflected : CartesianLift (UCod ^opᴰ) hetHom Aᴰ
+      reflected =
+        ReflectedOpcartesianLiftChangeOfObjects (Codomain D) cmpU hetHom
+          (OpcartesianLiftCodomain (cmpV Aᴰ) (𝒞 , B) hetHom) FreeFib
+          η ext ext-sec ext-ret
+
+      improved : CartesianLift (UCod ^opᴰ) hetHom Aᴰ
+      improved .fst = FreeFib
+      improved .snd = improvePshIso (reflected .snd)
+        ( (λ _ hᴰ → σ UCod.⋆ᴰ hᴰ)
+        , funExt λ { ((𝒱 , W) , c , (ı () , _))
+                   ; ((𝒞 , W) , c , k) → funExt λ hᴰ → Codomain≡ D refl refl })
+        ( (λ _ q → ext (q .fst , q .snd ∙ sym (D.⋆Assoc _ _ _)))
+        , funExt λ { ((𝒱 , W) , c , (ı () , _))
+                   ; ((𝒞 , W) , c , k) → funExt λ gᴰ → Codomain≡ D refl refl })
+
+    UCod-Fⱽ : CartesianLift (UCod ^opᴰᴰ) hetHom Aᴰ
+    UCod-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UCod improved

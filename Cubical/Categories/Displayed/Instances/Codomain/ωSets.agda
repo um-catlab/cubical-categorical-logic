@@ -13,7 +13,7 @@ open import Cubical.Categories.Category.Base
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.Fiber
 open import Cubical.Categories.Instances.Sets
-open import Cubical.Categories.Instances.ωSet hiding (next)
+open import Cubical.Categories.Instances.ωSet
 open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
@@ -34,6 +34,8 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
 open import Cubical.Categories.Displayed.Instances.Codomain.Base hiding (Δ)
 open import Cubical.Categories.Displayed.Instances.Codomain.Limits
 open import Cubical.Categories.Displayed.Instances.Codomain.Fibration
+open import Cubical.Categories.Displayed.Instances.Codomain.Guarded
+open import Cubical.Categories.Displayed.Instances.ChangeOfObjects.Guarded
 
 open Functor
 open Functorᴰ
@@ -135,15 +137,6 @@ instance
 module _ {ℓ : Level} where
   private
     module ωSETCod = Categoryᴰ (ωSETCod ℓ)
-    module F = Fibers (ωSETCod ℓ)
-
-  reind-fstω : ∀ {X Y : hSet ℓ} {f g : ⟨ X ⟩ → ⟨ Y ⟩}
-    {P : ωFam ℓ X} {Q : ωFam ℓ Y} (e : f ≡ g)
-    (φ : ωSETCod.Hom[ f ][ P , Q ])
-    → F.reind {aᴰ = P} {bᴰ = Q} e φ .fst .fst ≡ φ .fst .fst
-  reind-fstω {P = P} {Q} e φ =
-    cong (λ z → z .snd .fst .fst) (sym (F.reind-filler {aᴰ = P} {bᴰ = Q} e))
-
   module _ {X : hSet ℓ} where
     𝟙ω : ωFam ℓ X
     𝟙ω x = ωUnit* , λ _ → isSetUnit*
@@ -253,128 +246,111 @@ module _ {ℓ : Level} where
   isFibrationωSETCod : isFibration (ωSETCod ℓ)
   isFibrationωSETCod Q Y f = CartesianLiftωSETCod f Q
 
-module _ {ℓ : Level} where
   private
-    module ωSETCod = Categoryᴰ (ωSETCod ℓ)
-    module F = Fibers (ωSETCod ℓ)
+    module ω = Category (ωSET ℓ)
+    module Cod = Fibers (Codomain (ωSET ℓ))
+
+  module _ {B : ωSet ℓ} {a : Cod.ob[ B ]}
+    (f : Cod.v[ B ] [ ▷Codomain PullbacksωSET ▷F nextNT a , a ]) where
+    private
+      A = a .fst
+      p = a .snd
+
+      Pext = PullbackωEq {L = ▷ωSet A} {M = ▷ωSet B} {R = B}
+        (▷Hom p) next
+
+      f-π : ∀ n w → p .fst n (f .fst .fst n w) ≡ w .fst .snd
+      f-π n w i = f .snd i .fst n w
+
+      gfixCodomain-it : ∀ n (b : B .fst .fst n)
+        → Σ[ x ∈ A .fst .fst n ] p .fst n x ≡ b
+      gfixCodomain-it zero b .fst = f .fst .fst zero ((tt* , b) , refl)
+      gfixCodomain-it zero b .snd = f-π zero _
+      gfixCodomain-it (suc n) b .fst = f .fst .fst (suc n)
+        ( (gfixCodomain-it n (B .fst .snd n b) .fst , b)
+        , gfixCodomain-it n (B .fst .snd n b) .snd)
+      gfixCodomain-it (suc n) b .snd = f-π (suc n) _
+
+      gfixCodomain-nat : ∀ n b
+        → A .fst .snd n (gfixCodomain-it (suc n) b .fst)
+          ≡ gfixCodomain-it n (B .fst .snd n b) .fst
+      gfixCodomain-nat zero b = f .fst .snd zero _ _ (Pext refl)
+      gfixCodomain-nat (suc n) b = f .fst .snd (suc n) _ _
+        (Pext (≡-× (gfixCodomain-nat n (B .fst .snd (suc n) b)) refl))
+
+      gfixCodomain : Cod.v[ B ] [ TerminalsⱽCodomain B .fst , a ]
+      gfixCodomain .fst .fst n b = gfixCodomain-it n b .fst
+      gfixCodomain .fst .snd n b b' e =
+        gfixCodomain-nat n b ∙ cong (λ b → gfixCodomain-it n b .fst) e
+      gfixCodomain .snd = ωHom≡ {Y = B} λ i n b → gfixCodomain-it n b .snd i
+
+      nf = nextCodomainHom PullbacksωSET ▷F nextNT a
+
+      gfixCodomain-fixed-pt : ∀ n b
+        → f .fst .fst n
+            (nextCodomainHom PullbacksωSET ▷F nextNT a .fst .fst n
+              (gfixCodomain-it n b .fst))
+          ≡ gfixCodomain-it n b .fst
+      gfixCodomain-fixed-pt zero b =
+        cong (f .fst .fst zero) (Pext (≡-× refl (gfixCodomain-it zero b .snd)))
+      gfixCodomain-fixed-pt (suc n) b = cong (f .fst .fst (suc n))
+        (Pext (≡-× (gfixCodomain-nat n b) (gfixCodomain-it (suc n) b .snd)))
+
+    guarded-fixed-pointsⱽωSET : fixed-pointⱽ (Codomain (ωSET ℓ)) B
+      (TerminalsⱽCodomain B .fst)
+      (nextCodomainHom PullbacksωSET ▷F nextNT a Cod.⋆ⱽ f)
+    guarded-fixed-pointsⱽωSET .fst = gfixCodomain
+    guarded-fixed-pointsⱽωSET .snd = Codomain≡ (ωSET ℓ) refl
+      ( Codomain-reind-fst (ωSET ℓ) (ω.⋆IdL ω.id)
+          (gfixCodomain Cod.⋆ᴰ (nf Cod.⋆ⱽ f))
+      ∙ cong (ω._⋆_ {x = B} {y = A} {z = A} (gfixCodomain .fst))
+          (Codomain-reind-fst (ωSET ℓ) (ω.⋆IdL ω.id) (nf Cod.⋆ᴰ f))
+      ∙ ωHom≡ {Y = A} (funExt λ n → funExt (gfixCodomain-fixed-pt n)))
 
   module _ {X : hSet ℓ} (P : ωFam ℓ X) where
     ▷ω : ωFam ℓ X
     ▷ω x = ▷ωSet (Fibω ℓ P x)
 
-  module _ {X Y : hSet ℓ} {f : ⟨ X ⟩ → ⟨ Y ⟩} {P : ωFam ℓ X} {Q : ωFam ℓ Y}
-    (φ : ωSETCod.Hom[ f ][ P , Q ]) where
-    ▷ωHom-pt : ∀ n (z : ∫ωT ℓ (▷ω P) .fst n)
-      → FibωT ℓ (▷ω Q) (f (z .fst)) .fst n
-    ▷ωHom-pt zero z = (f (z .fst) , tt*) , refl
-    ▷ωHom-pt (suc n) (x , w , e) =
-      (f x , ptω ℓ φ .fst n w .fst , ptω ℓ φ .fst n w .snd ∙ cong f e) , refl
+    private
+      V = Pullbackω {L = ▷ωSet (∫ω ℓ P)} {M = ▷ωSet (ΔF ℓ ⟅ X ⟆)}
+        {R = ΔF ℓ ⟅ X ⟆} (▷Hom (πω ℓ P)) next
 
-    ▷ωHom-nat : ∀ n z z' → ∫ωT ℓ (▷ω P) .snd n z ≡ z'
-      → ∫ωT ℓ (▷ω Q) .snd n (▷ωHom-pt (suc n) z .fst) ≡ ▷ωHom-pt n z' .fst
-    ▷ωHom-nat zero z z' p i = f (p i .fst) , tt*
-    ▷ωHom-nat (suc n) z z' p = ΣPathP
-      ( (λ i → f (p i .fst))
-      , FibωPathP ℓ (λ i → f (p i .fst))
-          (φ .fst .snd n (z .snd .fst) (z' .snd .fst) λ i → p i .snd .fst))
+      Vext = PullbackωEq {L = ▷ωSet (∫ω ℓ P)} {M = ▷ωSet (ΔF ℓ ⟅ X ⟆)}
+        {R = ΔF ℓ ⟅ X ⟆} (▷Hom (πω ℓ P)) next
 
-    ▷ωHom : ωSETCod.Hom[ f ][ ▷ω P , ▷ω Q ]
-    ▷ωHom = mkω ℓ (▷ωHom-pt , ▷ωHom-nat)
+      to : ωHom (∫ωT ℓ ▷ω) (V .fst)
+      to .fst zero (x , _) = (tt* , x) , refl
+      to .fst (suc n) (x , w , e) = (w , x) , e
+      to .snd zero z z' q = Vext λ i → tt* , q i .fst
+      to .snd (suc n) z z' q = Vext λ i → q i .snd .fst , q i .fst
 
-  module _ {X : hSet ℓ} {P : ωFam ℓ X} where
-    ▷ωHom-id-pt : ∀ n (z : ∫ωT ℓ (▷ω P) .fst n)
-      → ▷ωHom-pt (ωSETCod.idᴰ {p = P}) n z .fst ≡ z
-    ▷ωHom-id-pt zero z = refl
-    ▷ωHom-id-pt (suc n) z = ΣPathP (refl , FibωPathP ℓ refl refl)
+      from : ωHom (V .fst) (∫ωT ℓ ▷ω)
+      from .fst zero ((_ , x) , _) = x , tt*
+      from .fst (suc n) ((w , x) , e) = x , w , e
+      from .snd zero w w' q i = q i .fst .snd , tt*
+      from .snd (suc n) w w' q = ΣPathP
+        ( (λ i → q i .fst .snd)
+        , FibωPathP ℓ {Q = P} (λ i → q i .fst .snd) λ i → q i .fst .fst)
 
-  module _ {X Y Z : hSet ℓ} {f : ⟨ X ⟩ → ⟨ Y ⟩} {g : ⟨ Y ⟩ → ⟨ Z ⟩}
-    {P : ωFam ℓ X} {Q : ωFam ℓ Y} {R : ωFam ℓ Z}
-    (φ : ωSETCod.Hom[ f ][ P , Q ]) (ψ : ωSETCod.Hom[ g ][ Q , R ]) where
-    ▷ωHom-seq-pt : ∀ n (z : ∫ωT ℓ (▷ω P) .fst n)
-      → ▷ωHom-pt (φ ωSETCod.⋆ᴰ ψ) n z .fst
-        ≡ ▷ωHom-pt ψ n (▷ωHom-pt φ n z .fst) .fst
-    ▷ωHom-seq-pt zero z = refl
-    ▷ωHom-seq-pt (suc n) z = ΣPathP (refl , FibωPathP ℓ refl refl)
-
-  ▷ⱽω : Functorⱽ (ωSETCod ℓ) (ωSETCod ℓ)
-  ▷ⱽω .F-obᴰ = ▷ω
-  ▷ⱽω .F-homᴰ = ▷ωHom
-  ▷ⱽω .F-idᴰ = ωSETCodHom≡ ℓ refl (funExt λ n → funExt (▷ωHom-id-pt n))
-  ▷ⱽω .F-seqᴰ φ ψ =
-    ωSETCodHom≡ ℓ refl (funExt λ n → funExt (▷ωHom-seq-pt φ ψ n))
-
-  module _ {X : hSet ℓ} (P : ωFam ℓ X) where
-    nextω-pt : ∀ n (z : ∫ωT ℓ P .fst n) → FibωT ℓ (▷ω P) (z .fst) .fst n
-    nextω-pt zero z = (z .fst , tt*) , refl
-    nextω-pt (suc n) (x , p) = (x , (x , P x .fst .snd n p) , refl) , refl
-
-    nextω-nat : ∀ n z z' → ∫ωT ℓ P .snd n z ≡ z'
-      → ∫ωT ℓ (▷ω P) .snd n (nextω-pt (suc n) z .fst) ≡ nextω-pt n z' .fst
-    nextω-nat zero z z' e i = e i .fst , tt*
-    nextω-nat (suc n) z z' e i =
-      e i .fst , (e i .fst , P (e i .fst) .fst .snd n (e i .snd)) , refl
-
-    nextω : ωSETCod.Hom[ (λ x → x) ][ P , ▷ω P ]
-    nextω = mkω ℓ (nextω-pt , nextω-nat)
-
-  module _ {X Y : hSet ℓ} {f : ⟨ X ⟩ → ⟨ Y ⟩} {P : ωFam ℓ X} {Q : ωFam ℓ Y}
-    (fᴰ : ωSETCod.Hom[ f ][ P , Q ]) where
-    nextω-natural-pt : ∀ n (z : ∫ωT ℓ P .fst n)
-      → nextω-pt Q n (fᴰ .fst .fst n z) .fst
-        ≡ ▷ωHom-pt fᴰ n (nextω-pt P n z .fst) .fst
-    nextω-natural-pt zero z i = ptω ℓ fᴰ .fst 0 z .snd i , tt*
-    nextω-natural-pt (suc n) z = ΣPathP
-      ( ptω ℓ fᴰ .fst (suc n) z .snd
-      , FibωPathP ℓ (ptω ℓ fᴰ .fst (suc n) z .snd)
-          (fᴰ .fst .snd n z (z .fst , P (z .fst) .fst .snd n (z .snd)) refl))
-
-  nextⱽω : NatTransᴰ (idTrans Id) Idᴰ ▷ⱽω
-  nextⱽω .NatTransᴰ.N-obᴰ = nextω
-  nextⱽω .NatTransᴰ.N-homᴰ {f = f} fᴰ =
-    ωSETCodHom≡ ℓ (idTrans (Id {C = SET ℓ}) .NatTrans.N-hom f)
-      (funExt λ n → funExt (nextω-natural-pt fᴰ n))
-
-  module _ {X : hSet ℓ} {A : ωFam ℓ X}
-    (f : ωSETCod.Hom[ (λ x → x) ][ ▷ω A , A ]) where
-    gfixω-it : ∀ n x → FibωT ℓ A x .fst n
-    gfixω-it zero x = ptω ℓ f .fst zero (x , tt*)
-    gfixω-it (suc n) x = ptω ℓ f .fst (suc n) (x , gfixω-it n x)
-
-    gfixω-nat : ∀ n x
-      → ∫ωT ℓ A .snd n (gfixω-it (suc n) x .fst) ≡ gfixω-it n x .fst
-    gfixω-nat zero x = f .fst .snd zero (x , gfixω-it zero x) (x , tt*) refl
-    gfixω-nat (suc n) x = f .fst .snd (suc n) (x , gfixω-it (suc n) x)
-      (x , gfixω-it n x) (cong (x ,_) (FibωPathP ℓ refl (gfixω-nat n x)))
-
-    gfixω : ωSETCod.Hom[ (λ x → x) ][ 𝟙ω , A ]
-    gfixω = mkω ℓ
-      ( (λ n z → gfixω-it n (z .fst))
-      , λ n z z' e → gfixω-nat n (z .fst)
-          ∙ cong (λ x → gfixω-it n x .fst) (cong fst e))
-
-    gfixω-fixed-pt : ∀ n (z : ∫ωT ℓ (𝟙ω {X = X}) .fst n)
-      → f .fst .fst n (nextω-pt A n (gfixω-it n (z .fst) .fst) .fst)
-        ≡ gfixω-it n (z .fst) .fst
-    gfixω-fixed-pt zero (x , _) =
-      cong (λ y → gfixω-it zero y .fst) (gfixω-it zero x .snd)
-    gfixω-fixed-pt (suc n) (x , _) =
-      cong (λ z → f .fst .fst (suc n) z)
-        (ΣPathP (gfixω-it (suc n) x .snd
-          , FibωPathP ℓ (gfixω-it (suc n) x .snd) (gfixω-nat n x)))
-
-    gfixω-fixed : gfixω F.⋆ⱽ (nextω A F.⋆ⱽ f) ≡ gfixω
-    gfixω-fixed = ωSETCodHom≡ ℓ refl
-      (reind-fstω _ _
-      ∙ cong (λ k n z → k n (gfixω-it n (z .fst) .fst)) (reind-fstω _ _)
-      ∙ funExt λ n → funExt (gfixω-fixed-pt n))
-
-  open GuardedLogic
+    ▷ωIso : CatIsoⱽ R (Σω ℓ ▷ω)
+      (▷Codomain PullbacksωSET ▷F nextNT (Σω ℓ P))
+    ▷ωIso = isoR
+      ( to
+      , isiso from
+          (ωHom≡ {Y = V} (funExt λ
+            { zero → funExt λ w → Vext refl
+            ; (suc n) → refl }))
+          (ωHom≡ {Y = ∫ω ℓ ▷ω} (funExt λ
+            { zero → refl
+            ; (suc n) → refl })))
+      (ωHom≡ {Y = ΔF ℓ ⟅ X ⟆} (funExt λ
+        { zero → refl
+        ; (suc n) → refl }))
 
   ωSETCod-Guarded : GuardedLogic (SET ℓ) (ℓ-suc ℓ) ℓ
-  ωSETCod-Guarded .Cᴰ = ωSETCod ℓ
-  ωSETCod-Guarded .▷ⱽ = ▷ⱽω
-  ωSETCod-Guarded .next = nextⱽω
-  ωSETCod-Guarded .isFibCᴰ = isFibrationωSETCod
-  ωSETCod-Guarded .termⱽ = TerminalsⱽωSETCod
-  ωSETCod-Guarded .gfpⱽ f .fst = gfixω f
-  ωSETCod-Guarded .gfpⱽ f .snd = gfixω-fixed f
+  ωSETCod-Guarded = GuardedLogicChangeOfObjects
+    (reindexGuardedLogicChosenReind (ΔF ℓ)
+      (GuardedLogicCodomain PullbacksωSET ▷F nextNT
+        guarded-fixed-pointsⱽωSET)
+      ⦃ CodomainReind (ωSET ℓ) ⦄)
+    ⦃ RReind ⦄ (Σω ℓ) ▷ω ▷ωIso isFibrationωSETCod TerminalsⱽωSETCod

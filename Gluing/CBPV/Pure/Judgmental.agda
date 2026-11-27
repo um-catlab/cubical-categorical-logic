@@ -15,17 +15,16 @@ open import Cubical.Data.Unit
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.TotalCategory hiding (elim)
-open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝓥; r to 𝓒; ≤Vertex to ≤Kind)
 
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
-open import Cubical.Categories.Displayed.Instances.Weaken
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Sets
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.Sets
 
 open Category
 open Section
@@ -47,14 +46,8 @@ module UnaryGluing
 
   open CBPV Ob Fun
 
-  -- The trivial effects: (weaken KIND (SET (ℓ-max ℓ ℓ')))
-  -- Predicates on that: reindex PROPᴰ or SETᴰ to be over that?
-
-  CBPV-SET : Categoryᴰ KIND (ℓ-suc (ℓ-max ℓ ℓ')) (ℓ-max ℓ ℓ')
-  CBPV-SET = weaken KIND (SET (ℓ-max ℓ ℓ'))
-
   -- TODO: make this a general definition?
-  closed : Functorⱽ CBPV CBPV-SET
+  closed : Functorⱽ CBPV (SetCBPV (ℓ-max ℓ ℓ'))
   closed .F-obᴰ Γ = CBPV.Hom[ _ ][ 𝟙 , Γ ] , isSetTm
   closed .F-homᴰ f g = seqS g f
   closed .F-idᴰ i g = IdRS g i
@@ -66,15 +59,9 @@ module UnaryGluing
       → ∀ (M : Tm tt 𝟙 Γ)
       → ⟨ ı-Ob _ M ⟩ → ⟨ ı-Ob _ (seqS M (gen f)) ⟩ )
     where
-    CBPV-SETCod : Categoryᴰ (∫C CBPV-SET) (ℓ-suc (ℓ-max ℓ ℓ')) (ℓ-max ℓ ℓ')
-    CBPV-SETCod =
-      reindexChosenReind (Codomain (SET (ℓ-max ℓ ℓ')))
-        (weakenΠ KIND (SET (ℓ-max ℓ ℓ')))
-
-    fund-lemma : Section _ CBPV-SETCod
-    fund-lemma = LocalElim.localElim closed CBPV-SETCod
-      ⦃ reindexReind (Codomain (SET (ℓ-max ℓ ℓ')))
-          (weakenΠ KIND (SET (ℓ-max ℓ ℓ'))) ⦄
+    fund-lemma : Section _ (SetCBPVCod (ℓ-max ℓ ℓ'))
+    fund-lemma = LocalElim.localElim closed (SetCBPVCod (ℓ-max ℓ ℓ'))
+      ⦃ SetCBPVCodReind (ℓ-max ℓ ℓ') ⦄
       (λ Γ → Σcmp (ℓ-max ℓ ℓ') (ı-Ob Γ)) λ f →
       mk (ℓ-max ℓ ℓ') λ z → (_ , ı-Fun f (z .fst) (z .snd)) , refl
 

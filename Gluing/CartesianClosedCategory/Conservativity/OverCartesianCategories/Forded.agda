@@ -3,9 +3,7 @@ module Gluing.CartesianClosedCategory.Conservativity.OverCartesianCategories.For
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
-open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Foundations.Structure
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Quiver.Base
 open import Cubical.Data.Sigma
@@ -34,8 +32,6 @@ open import
   Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
   hiding (_×_)
 
-open import Cubical.Categories.Displayed.Instances.Terminal.Base
-open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Limits.CartesianV' as V'
@@ -46,8 +42,9 @@ open import Cubical.Categories.Presheaf.CCC
 open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.StrictHom
 open import Cubical.Categories.Presheaf.Nerve
-open import Cubical.Categories.Adjoint.UniversalElements
 open import Cubical.Categories.Limits.BinProduct.More
+
+open import Gluing.Conservativity
 
 private
   variable ℓQ ℓQ' : Level
@@ -133,50 +130,17 @@ module _ (Q : Quiver ℓQ ℓQ') where
   ⊆-Faithful =
     isFaithful-GF→isFaithful-F ⊆ extension (isFaithful≅ (symNatIso YO≅ext⊆) isFaithfulYOStrict)
 
-  nerve : Functor FREE-1,×,⇒.C (PresheafCategory FREE-1,×.C ℓ)
-  nerve = RightAdjointProf ⊆
-
   private
     nerve-pres-bp :
-      preservesProvidedBinProducts nerve (FREE-1,×,⇒.CC .CartesianCategory.bp)
+      preservesProvidedBinProducts (nerve ⊆)
+       (FREE-1,×,⇒.CC .CartesianCategory.bp)
     nerve-pres-bp =
       RightAdjointProf-pres-bp ⊆ (FREE-1,×,⇒.CC .CartesianCategory.bp)
 
-  OBFamily : (o : Q .fst) → Presheafᴰ (nerve ⟅ ⊆ ⟅ ProdExpr.↑ o ⟆ ⟆) (Unitᴰ
-    FREE-1,×.C) ℓ
-  OBFamily o .F-ob (o' , _ , f) =
-    (Σ[ g ∈ FREE-1,×.C [ o' , ProdExpr.↑ o ] ] ⊆ ⟪ g ⟫ ≡ f) ,
-    isSetΣ (FREE-1,×.C .isSetHom)
-      (λ _ → isSet→isGroupoid (FREE-1,×,⇒.C .isSetHom) _ _)
-  OBFamily o .F-hom (h , _ , e) (g , p) =
-    h FREE-1,×.⋆ g ,
-    ⊆ .F-seq h g ∙ cong (λ x → ⊆ ⟪ h ⟫ ⋆⟨ FREE-1,×,⇒.C ⟩ x) p ∙ e
-  OBFamily o .F-id = funExt λ _ → ΣPathPProp
-    (λ _ → FREE-1,×,⇒.C .isSetHom _ _) (FREE-1,×.⋆IdL _)
-  OBFamily o .F-seq _ _ = funExt λ _ → ΣPathPProp
-    (λ _ → FREE-1,×,⇒.C .isSetHom _ _) (FREE-1,×.⋆Assoc _ _ _)
-
-  OB : (o : Q .fst) → Categoryᴰ.ob[ Codomain (PSH ℓ) ] _
-  OB o = ΣPsh ℓ (OBFamily o)
-
-  HOM : (e : Q.mor) →
-    Categoryᴰ.Hom[_][_,_] (Codomain (PSH ℓ)) (nerve ⟪ ⊆ ⟪ FCC.↑ₑ ×Q e ⟫ ⟫)
-      (OB (Q.dom e)) (OB (Q.cod e))
-  HOM e = mkPsh ℓ
-    ( (λ Γ z →
-        ( (z .fst FREE-1,×,⇒.⋆ ⊆ ⟪ FCC.↑ₑ ×Q e ⟫)
-        , (z .snd .fst FREE-1,×.⋆ FCC.↑ₑ ×Q e
-          , ⊆ .F-seq (z .snd .fst) (FCC.↑ₑ ×Q e)
-            ∙ cong (λ x → x FREE-1,×,⇒.⋆ ⊆ ⟪ FCC.↑ₑ ×Q e ⟫) (z .snd .snd)))
-        , refl)
-    , λ ρ → funExt λ z → ΣPathP
-        ( FREE-1,×,⇒.⋆Assoc _ _ _
-        , ΣPathPProp (λ _ → FREE-1,×,⇒.isSetHom _ _)
-            (FREE-1,×.⋆Assoc _ _ _)))
-
-  S : Section nerve (Codomain (PSH ℓ))
-  S = FCCC.elimLocal ×⇒Q (nerve , nerve-pres-bp) (PSHCodCCCⱽ ℓ-zero)
-    (mkElimInterpᴰ OB HOM)
+  S : Section (nerve ⊆) (Codomain (PSH ℓ))
+  S = FCCC.elimLocal ×⇒Q (nerve ⊆ , nerve-pres-bp) (PSHCodCCCⱽ ℓ-zero)
+    (mkElimInterpᴰ (λ o → ImageOb ⊆ (ProdExpr.↑ o))
+      λ e → ImageHom ⊆ (FCC.↑ₑ ×Q e))
 
   mkElem : (o Γ : ×Q.Expr) (g : FREE-1,×.C [ Γ , o ])
     → Σ[ z ∈ fst (S .F-obᴰ (⊆ ⟅ o ⟆) .fst .F-ob Γ) ]

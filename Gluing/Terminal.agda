@@ -31,6 +31,21 @@ open import Gluing.Canonicity
 
 open Category
 open Section
+private
+  variable ℓC ℓC' : Level
+
+module _ {C : Category ℓC ℓC'} (x : C .ob) where
+  open UniversalElementⱽ
+
+  TerminalⱽCodomain : Terminalⱽ (Codomain C) x
+  TerminalⱽCodomain .vertexⱽ = x , C .id
+  TerminalⱽCodomain .elementⱽ = tt
+  TerminalⱽCodomain .universalⱽ {yᴰ = c} {f = f} .fst _ =
+    c .snd ⋆⟨ C ⟩ f , C .⋆IdR _
+  TerminalⱽCodomain .universalⱽ .snd .fst _ = refl
+  TerminalⱽCodomain .universalⱽ .snd .snd hᴰ =
+    Codomain≡ C refl (sym (hᴰ .snd) ∙ C .⋆IdR _)
+
 -- t : ⊤ -> b
 -- f : ⊤ -> b
 -- d : ⊤ → ⊤
@@ -115,16 +130,6 @@ private
   Pts : Functor FQ (SET ℓ-zero)
   Pts = FQ [ 𝟙 ,-]
 
-  open UniversalElementⱽ
-
-  TerminalⱽCod : Terminalⱽ (Codomain (SET ℓ-zero)) (Pts ⟅ 𝟙 ⟆)
-  TerminalⱽCod .vertexⱽ = Pts ⟅ 𝟙 ⟆ , λ x → x
-  TerminalⱽCod .elementⱽ = tt
-  TerminalⱽCod .universalⱽ .fst _ = mk ℓ-zero λ z → (_ , refl)
-  TerminalⱽCod .universalⱽ .snd .fst _ = refl
-  TerminalⱽCod .universalⱽ .snd .snd hᴰ =
-    Codomain≡ (SET ℓ-zero) refl (sym (hᴰ .snd))
-
   CF : FQ [ 𝟙 , [b] ] → hSet ℓ-zero
   CF exp = CanonicalForm exp , isSetCanonicalForm
 
@@ -132,7 +137,7 @@ private
   const g x = sym (FQ .⋆IdL _) ∙ cong₂ (seq' FQ) 𝟙extensionality refl
 
 Canonicalize : Section Pts (Codomain (SET ℓ-zero))
-Canonicalize = elimLocal _ _ _ _ TerminalⱽCod
+Canonicalize = elimLocal _ _ _ _ (TerminalⱽCodomain (Pts ⟅ 𝟙 ⟆))
   (λ { e → Σcmp ℓ-zero {X = Pts ⟅ inl e ⟆} λ _ →
            Empty.⊥* , isProp→isSet isProp⊥*
      ; b → Σcmp ℓ-zero {X = Pts ⟅ [b] ⟆} CF })

@@ -84,7 +84,6 @@ instance
 
 module _ {ℓ : Level} where
   private
-    module ω = Category (ωSET ℓ)
     module Cod = Fibers (Codomain (ωSET ℓ))
 
   module _ {B : ωSet ℓ} {a : Cod.ob[ B ]}
@@ -121,8 +120,6 @@ module _ {ℓ : Level} where
         gfixCodomain-nat n b ∙ cong (λ b → gfixCodomain-it n b .fst) e
       gfixCodomain .snd = ωHom≡ {Y = B} λ i n b → gfixCodomain-it n b .snd i
 
-      nf = nextCodomainHom PullbacksωSET ▷F nextNT a
-
       gfixCodomain-fixed-pt : ∀ n b
         → f .fst .fst n
             (nextCodomainHom PullbacksωSET ▷F nextNT a .fst .fst n
@@ -136,13 +133,9 @@ module _ {ℓ : Level} where
     guarded-fixed-pointsⱽωSET : fixed-pointⱽ (Codomain (ωSET ℓ)) B
       (TerminalsⱽCodomain B .fst)
       (nextCodomainHom PullbacksωSET ▷F nextNT a Cod.⋆ⱽ f)
-    guarded-fixed-pointsⱽωSET .fst = gfixCodomain
-    guarded-fixed-pointsⱽωSET .snd = Codomain≡ (ωSET ℓ) refl
-      ( Codomain-reind-fst (ωSET ℓ) (ω.⋆IdL ω.id)
-          (gfixCodomain Cod.⋆ᴰ (nf Cod.⋆ⱽ f))
-      ∙ cong (ω._⋆_ {x = B} {y = A} {z = A} (gfixCodomain .fst))
-          (Codomain-reind-fst (ωSET ℓ) (ω.⋆IdL ω.id) (nf Cod.⋆ᴰ f))
-      ∙ ωHom≡ {Y = A} (funExt λ n → funExt (gfixCodomain-fixed-pt n)))
+    guarded-fixed-pointsⱽωSET =
+      fixed-pointⱽCodomain PullbacksωSET ▷F nextNT f gfixCodomain
+        (ωHom≡ {Y = A} (funExt λ n → funExt (gfixCodomain-fixed-pt n)))
 
   ωSETCod-Guarded : GuardedLogic (SET ℓ) (ℓ-suc ℓ) ℓ
   ωSETCod-Guarded = reindexGuardedLogicChosenReind (ΔF ℓ)

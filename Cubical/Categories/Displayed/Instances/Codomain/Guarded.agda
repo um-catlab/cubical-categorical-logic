@@ -103,6 +103,19 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) (▷ : Functor C C)
       ∙ cong (nextCodomainHom a .fst C.⋆_) (sym (L.pbβ₂ (a' .snd)))
       ∙ sym (C.⋆Assoc _ _ _)))
 
+  module _ {B} {a : Cod.ob[ B ]} (f : Cod.v[ B ] [ ▷Codomain a , a ])
+    (s : Cod.v[ B ] [ TerminalsⱽCodomain B .fst , a ])
+    (fixed : s .fst C.⋆ (nextCodomainHom a .fst C.⋆ f .fst) ≡ s .fst) where
+    fixed-pointⱽCodomain : fixed-pointⱽ (Codomain C) B
+      (TerminalsⱽCodomain B .fst) (nextCodomainHom a Cod.⋆ⱽ f)
+    fixed-pointⱽCodomain .fst = s
+    fixed-pointⱽCodomain .snd = Codomain≡ C refl
+      ( Codomain-reind-fst C (C.⋆IdL C.id)
+          (s Cod.⋆ᴰ (nextCodomainHom a Cod.⋆ⱽ f))
+      ∙ cong (s .fst C.⋆_)
+          (Codomain-reind-fst C (C.⋆IdL C.id) (nextCodomainHom a Cod.⋆ᴰ f))
+      ∙ fixed)
+
   module _ (gfp : ∀ {B} {a : Cod.ob[ B ]}
     (f : Cod.v[ B ] [ ▷Codomain a , a ])
     → fixed-pointⱽ (Codomain C) B (TerminalsⱽCodomain B .fst)

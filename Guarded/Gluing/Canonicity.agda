@@ -65,7 +65,6 @@ nextAsNT .N-ob A = next
 nextAsNT .N-hom = λ _ → refl
 
 private
-  module SETℓ = Category (SET ℓ-zero)
   module Cod = Fibers (Codomain (SET ℓ-zero))
 
 module _ {B : hSet ℓ-zero} {a : Cod.ob[ B ]}
@@ -98,13 +97,8 @@ module _ {B : hSet ℓ-zero} {a : Cod.ob[ B ]}
   guarded-fixed-pointsⱽ▹SET : fixed-pointⱽ (Codomain (SET ℓ-zero)) B
     (TerminalsⱽCodomain B .fst)
     (nextCodomainHom PullbacksSET ▹SET nextAsNT a Cod.⋆ⱽ f)
-  guarded-fixed-pointsⱽ▹SET .fst = fixHom
-  guarded-fixed-pointsⱽ▹SET .snd = Codomain≡ (SET ℓ-zero) refl
-    ( Codomain-reind-fst (SET ℓ-zero) (SETℓ.⋆IdL SETℓ.id)
-        (fixHom Cod.⋆ᴰ (nf Cod.⋆ⱽ f))
-    ∙ cong (SETℓ._⋆_ {x = B} {y = a .fst} {z = a .fst} (fixHom .fst))
-        (Codomain-reind-fst (SET ℓ-zero) (SETℓ.⋆IdL SETℓ.id) (nf Cod.⋆ᴰ f))
-    ∙ funExt fixed)
+  guarded-fixed-pointsⱽ▹SET =
+    fixed-pointⱽCodomain PullbacksSET ▹SET nextAsNT f fixHom (funExt fixed)
 
 SET▹Cod-Guarded : GuardedLogic (SET ℓ-zero) (ℓ-suc ℓ-zero) ℓ-zero
 SET▹Cod-Guarded =

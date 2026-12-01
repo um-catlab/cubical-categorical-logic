@@ -7,7 +7,7 @@
 -- Free n → Comp (F ⌈ n ⌉) is an isomorphism of algebras
 
 {-# OPTIONS --prop --lossy-unification #-}
-module Gluing.CBPV.Model.Additive where
+module Gluing.CBPV.Model.MultiplicativeAdditive where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
@@ -46,7 +46,8 @@ open import Cubical.Categories.Displayed.CBPV.Unary.Enrichment.Model
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Model.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Model.Multiplicative
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Model.Additive
-open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.ModelEnriched.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Model.MultiplicativeAdditive
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.ModelEnriched.MultiplicativeAdditive
 open import Cubical.Categories.Displayed.Instances.Algebra.Model
 open import Cubical.Categories.Displayed.Instances.Algebra.DisplayedModel
 
@@ -72,14 +73,14 @@ module ModelGluing
   open CBPV T BaseTy
   open Terms Fun
 
-  pts : Functorⱽ (AddCBPV .fst .fst)
-    (ModelAddCBPV T .fst .fst)
-  pts = points T (AddCBPV .fst .fst) CBPVModel I
+  pts : Functorⱽ (MultAddCBPV .fst .fst)
+    (ModelMultAddCBPV T .fst .fst)
+  pts = points T (MultAddCBPV .fst .fst) CBPVModel I
 
   ptsPreservesModel : PreservesModelEnrichment T pts
     CBPVModel (ModelCBPVModel T)
   ptsPreservesModel =
-    pointsPreservesModel T (AddCBPV .fst .fst) CBPVModel I
+    pointsPreservesModel T (MultAddCBPV .fst .fst) CBPVModel I
 
 module BoolModelSyntax
   (T : Theory ℓO ℓA ℓE ℓEA)
@@ -120,19 +121,19 @@ module BoolModelSyntax
 
   module Fundamental = LocalElim
     G.pts
-    (ModelAddCBPVⱽ T)
+    (ModelMultAddCBPVⱽ T)
     (ModelCBPVModel T)
     G.ptsPreservesModel
     (ModelCBPVModelᴰ T)
 
   baseObject : ∀ {k} (X : BaseTy k)
-    → Categoryᴰ.ob[_] (ModelAddCBPVⱽ T .fst .fst)
+    → Categoryᴰ.ob[_] (ModelMultAddCBPVⱽ T .fst .fst)
         (k , G.pts .F-obᴰ (gen X))
   baseObject ()
 
   fundamentalLemma :
     DisplayedSection (∫F G.pts)
-      (ModelAddCBPVⱽ T .fst .fst)
+      (ModelMultAddCBPVⱽ T .fst .fst)
   fundamentalLemma = Fundamental.localElim baseObject λ ()
 
   LogicalRelation : ∀ {k} (Γ : Ob k)
@@ -156,7 +157,7 @@ module BoolModelSyntax
 
   Val1≅Unit : Iso ⟨ Val UnitTy ⟩ (Unit* {L})
   Val1≅Unit =
-    pointsPreserveTerminal T (AddCBPV .fst .fst) CBPVModel UnitTy
+    pointsPreserveTerminal T (MultAddCBPV .fst .fst) CBPVModel UnitTy
       value-terminalⱽ
 
   pointsPreserve0 : Iso (Empty.⊥* {L}) ⟨ Val [0] ⟩

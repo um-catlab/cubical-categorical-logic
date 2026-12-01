@@ -23,7 +23,7 @@ open import Cubical.Categories.Functor.Properties
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Isomorphism
 open import Cubical.Categories.Displayed.Instances.Algebra.Model
-import Gluing.CBPV.Model.Additive as Generic
+import Gluing.CBPV.Model.MultiplicativeAdditive as Generic
 
 private
   variable

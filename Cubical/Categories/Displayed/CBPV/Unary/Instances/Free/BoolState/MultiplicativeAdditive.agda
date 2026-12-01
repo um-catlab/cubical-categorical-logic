@@ -1,7 +1,7 @@
--- Parameterized unary CBPV syntax with finite value (co)products and
--- finite computation products.
+-- Parameterized unary CBPV syntax with U, F, finite additives and
+-- boolean state.
 {-# OPTIONS --lossy-unification --prop #-}
-module Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.Additive where
+module Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.BoolState.MultiplicativeAdditive where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -12,7 +12,10 @@ open import Cubical.Foundations.Function
 open import Cubical.Foundations.More
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
+open import Cubical.Data.Bool as Bool hiding (elim)
 open import Cubical.Prop
+
+open import Cubical.Algebra.State
 
 open import Cubical.Categories.Category hiding (isIso)
 open import Cubical.Categories.Functor
@@ -40,7 +43,8 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
-open import Cubical.Categories.Displayed.CBPV.Unary.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.MultiplicativeAdditive
+open import Cubical.Categories.Displayed.CBPV.Unary.StateAlgEnrichment
 
 private
   variable
@@ -135,6 +139,26 @@ module CBPV (BaseTy : Kind → Type ℓ) where
         seqS ([&I] M₁ M₂) [&π2] ≡ M₂
       [&η] : (M : Tm (≤V-r-⊤ k) Γ (B₁ [&] B₂)) →
         M ≡ [&I] (seqS M [&π1]) (seqS M [&π2])
+
+      -- Effects: boolean state
+      [rd] : Tm _ A B → Tm _ A B → Tm _ A B
+      [wt] : Bool → Tm _ A B → Tm _ A B
+
+      [wt-rd] : ∀ b (Mt Mf : Tm _ A B)
+        → [wt] b ([rd] Mt Mf) ≡ [wt] b (if b then Mt else Mf)
+      [rd-wt] : (M : Tm _ A B)
+        → M ≡ [rd] ([wt] true M) ([wt] false M)
+      [wt-wt] : ∀ b₁ b₂ (M : Tm _ A B)
+        → [wt] b₁ ([wt] b₂ M) ≡ [wt] b₂ M
+
+      [r-homL] : (V : Tm _ A A₁) (Mt Mf : Tm _ A₁ B)
+        → seqS V ([rd] Mt Mf) ≡ [rd] (seqS V Mt) (seqS V Mf)
+      [r-homR] : (Mt Mf : Tm _ A B) (S : Tm _ B B₁)
+        → seqS ([rd] Mt Mf) S ≡ [rd] (seqS Mt S) (seqS Mf S)
+      [w-homL] : ∀ (V : Tm _ A A₁) b (M : Tm _ A₁ B)
+        → seqS V ([wt] b M) ≡ [wt] b (seqS V M)
+      [w-homR] : ∀ b (M : Tm _ A B) (S : Tm _ B B₁)
+        → seqS ([wt] b M) S ≡ [wt] b (seqS M S)
 
     CBPV : CBPVCat ℓ (ℓ-max ℓ ℓ')
     CBPV .ob[_] = Ob
@@ -272,12 +296,48 @@ module CBPV (BaseTy : Kind → Type ℓ) where
     MultCBPV : MultCBPVCat _ _
     MultCBPV = CBPV , [U]-UMPPath , [F]-UMPPath
 
-    AddCBPV : AddCBPVCat _ _
-    AddCBPV = MultCBPV , value-terminalⱽ , value-productⱽ
+    open StateAlg
+
+    StateAlgEff : ∀ (A : Ob 𝒱) (B : Ob 𝒞)
+      → StateAlg (CBPV [ _ ][ A , B ])
+    StateAlgEff A B .rd = [rd]
+    StateAlgEff A B .wt = [wt]
+    StateAlgEff A B .wt-rd = [wt-rd]
+    StateAlgEff A B .rd-wt = [rd-wt]
+    StateAlgEff A B .wt-wt = [wt-wt]
+
+    Subst-Homo : ∀ {A A'} (V : Tm _ A A') B
+      → Homo (seqS {k≤ = tt} V) (StateAlgEff A' B) (StateAlgEff A B)
+    Subst-Homo V B .Homo.rd-hom xt xf rdtf p =
+      J (λ rdtf p → seqS V rdtf ≡ rd (StateAlgEff _ B)
+          (seqS V xt) (seqS V xf))
+        ([r-homL] V xt xf) (sym p)
+    Subst-Homo V B .Homo.wt-hom b x wtbx p =
+      J (λ wtbx p → seqS V wtbx ≡ wt (StateAlgEff _ B) b (seqS V x))
+        ([w-homL] V b x) (sym p)
+
+    Plug-Homo : ∀ {B B'} (S : Tm _ B B') A
+      → Homo (λ M → seqS {k≤' = tt} M S)
+          (StateAlgEff A B) (StateAlgEff A B')
+    Plug-Homo S A .Homo.rd-hom xt xf rdtf p =
+      J (λ rdtf p → seqS rdtf S ≡ rd (StateAlgEff A _)
+          (seqS xt S) (seqS xf S))
+        ([r-homR] xt xf S) (sym p)
+    Plug-Homo S A .Homo.wt-hom b x wtbx p =
+      J (λ wtbx p → seqS wtbx S ≡ wt (StateAlgEff A _) b (seqS x S))
+        ([w-homR] b x S) (sym p)
+
+    CBPVState : StateAlgEnrichment CBPV
+    CBPVState .fst = StateAlgEff
+    CBPVState .snd .fst = Subst-Homo
+    CBPVState .snd .snd = Plug-Homo
+
+    MultAddCBPV : MultAddCBPVCat _ _
+    MultAddCBPV = MultCBPV , value-terminalⱽ , value-productⱽ
       , value-initialⱽ , value-coproductⱽ
       , computation-terminalⱽ , computation-productⱽ
 
-    module Elim (D : AddCBPVCatᴰ AddCBPV ℓᴰ ℓᴰ') where
+    module Elim (D : MultAddCBPVCatᴰ MultAddCBPV ℓᴰ ℓᴰ') where
       private
         Dᴰ = D .fst .fst
         module Dᴰ = Fibers Dᴰ
@@ -299,7 +359,7 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           D .snd .snd .snd .snd .snd .snd B₁ B₂ (elim-F-obᴰ B₁) (elim-F-obᴰ B₂) .fst
 
         private
-          module DA = AddCBPVCatᴰNotation AddCBPV D
+          module DA = MultAddCBPVCatᴰNotation MultAddCBPV D
 
           value-π₁≡[×π1] : ∀ {A₁ A₂} →
             BinProductⱽNotation.π₁ CBPV (value-productⱽ A₁ A₂) ≡ [×π1]
@@ -345,6 +405,22 @@ module CBPV (BaseTy : Kind → Type ℓ) where
         module _
           (ı-Fun : ∀ {k₁ k₂ Γ Δ} {k≤ : ≤Kind k₁ k₂} (M : Fun k≤ Γ Δ)
             → Dᴰ.Hom[ ı k≤ , gen M ][ elim-F-obᴰ Γ , elim-F-obᴰ Δ ])
+          (StateAlgEffᴰ : ∀ {A B}
+            (Aᴰ : Dᴰ.ob[ _ , A ]) (Bᴰ : Dᴰ.ob[ _ , B ])
+            → StateAlgᴰ (StateAlgEff A B)
+                (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ]))
+          (Subst-Homoᴰ : ∀ {A A' B}
+            {Aᴰ : Dᴰ.ob[ _ , A ]} {Aᴰ' : Dᴰ.ob[ _ , A' ]}
+            {Bᴰ : Dᴰ.ob[ _ , B ]} {V : Tm _ A A'}
+            (Vᴰ : Dᴰ.Hom[ _ , V ][ Aᴰ , Aᴰ' ])
+            → Homoᴰ (λ _ → Vᴰ Dᴰ.⋆ᴰ_) (Subst-Homo V B)
+                (StateAlgEffᴰ Aᴰ' Bᴰ) (StateAlgEffᴰ Aᴰ Bᴰ))
+          (Plug-Homoᴰ : ∀ {A B B'}
+            {Aᴰ : Dᴰ.ob[ _ , A ]} {Bᴰ : Dᴰ.ob[ _ , B ]}
+            {Bᴰ' : Dᴰ.ob[ _ , B' ]} {S : Tm _ B B'}
+            (Sᴰ : Dᴰ.Hom[ _ , S ][ Bᴰ , Bᴰ' ])
+            → Homoᴰ (λ _ → Dᴰ._⋆ᴰ Sᴰ) (Plug-Homo S A)
+                (StateAlgEffᴰ Aᴰ Bᴰ) (StateAlgEffᴰ Aᴰ Bᴰ'))
           where
           elim-F-homᴰ : (M : Tm k≤ Γ Δ)
             → Dᴰ.Hom[ ı k≤ , M ][ elim-F-obᴰ Γ , elim-F-obᴰ Δ ]
@@ -464,6 +540,54 @@ module CBPV (BaseTy : Kind → Type ℓ) where
             DA.computation-×ηᴰ-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               computation-π₁≡[&π1] computation-π₂≡[&π2]
               (λ i → ı _ , [&η] M i) (elim-F-homᴰ M) i
+          elim-F-homᴰ ([rd] Mt Mf) =
+            StateAlgᴰ.rdᴰ
+              (StateAlgEffᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
+              (elim-F-homᴰ Mt) (elim-F-homᴰ Mf)
+          elim-F-homᴰ ([wt] b M) =
+            StateAlgᴰ.wtᴰ
+              (StateAlgEffᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
+              b (elim-F-homᴰ M)
+          elim-F-homᴰ ([wt-rd] false Mt Mf i) =
+            StateAlgᴰ.wt-rdᴰ
+              (StateAlgEffᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
+              false Mt Mf (elim-F-homᴰ Mt) (elim-F-homᴰ Mf) i
+          elim-F-homᴰ ([wt-rd] true Mt Mf i) =
+            StateAlgᴰ.wt-rdᴰ
+              (StateAlgEffᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
+              true Mt Mf (elim-F-homᴰ Mt) (elim-F-homᴰ Mf) i
+          elim-F-homᴰ ([rd-wt] M i) =
+            StateAlgᴰ.rd-wtᴰ
+              (StateAlgEffᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
+              M (elim-F-homᴰ M) i
+          elim-F-homᴰ ([wt-wt] b₁ b₂ M i) =
+            StateAlgᴰ.wt-wtᴰ
+              (StateAlgEffᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
+              b₁ b₂ M (elim-F-homᴰ M) i
+          elim-F-homᴰ ([r-homL] V Mt Mf i) =
+            hSetReasoning.Prectify (_ , isSetTm)
+              (λ N → Dᴰ.Hom[ ı _ , N ][ elim-F-obᴰ _ , elim-F-obᴰ _ ])
+              {e' = λ j → [r-homL] V Mt Mf j}
+              (Homoᴰ.rd-homᴰ' (Subst-Homoᴰ (elim-F-homᴰ V))
+                Mt Mf (elim-F-homᴰ Mt) (elim-F-homᴰ Mf)) i
+          elim-F-homᴰ ([r-homR] Mt Mf S i) =
+            hSetReasoning.Prectify (_ , isSetTm)
+              (λ N → Dᴰ.Hom[ ı _ , N ][ elim-F-obᴰ _ , elim-F-obᴰ _ ])
+              {e' = λ j → [r-homR] Mt Mf S j}
+              (Homoᴰ.rd-homᴰ' (Plug-Homoᴰ (elim-F-homᴰ S))
+                Mt Mf (elim-F-homᴰ Mt) (elim-F-homᴰ Mf)) i
+          elim-F-homᴰ ([w-homL] V b M i) =
+            hSetReasoning.Prectify (_ , isSetTm)
+              (λ N → Dᴰ.Hom[ ı _ , N ][ elim-F-obᴰ _ , elim-F-obᴰ _ ])
+              {e' = λ j → [w-homL] V b M j}
+              (Homoᴰ.wt-homᴰ' (Subst-Homoᴰ (elim-F-homᴰ V))
+                b M (elim-F-homᴰ M)) i
+          elim-F-homᴰ ([w-homR] b M S i) =
+            hSetReasoning.Prectify (_ , isSetTm)
+              (λ N → Dᴰ.Hom[ ı _ , N ][ elim-F-obᴰ _ , elim-F-obᴰ _ ])
+              {e' = λ j → [w-homR] b M S j}
+              (Homoᴰ.wt-homᴰ' (Plug-Homoᴰ (elim-F-homᴰ S))
+                b M (elim-F-homᴰ M)) i
 
           elim : GlobalSection Dᴰ
           elim .F-obᴰ d = elim-F-obᴰ (d .snd)
@@ -473,14 +597,22 @@ module CBPV (BaseTy : Kind → Type ℓ) where
 
     module LocalElim
       {C : CBPVCat ℓD ℓD'}
-      (F : Functorⱽ (AddCBPV .fst .fst) C)
-      (Cⱽ : AddCBPVCatⱽ C ℓCᴰ ℓCᴰ')
+      (F : Functorⱽ (MultAddCBPV .fst .fst) C)
+      (Cⱽ : MultAddCBPVCatⱽ C ℓCᴰ ℓCᴰ')
+      (CState : StateAlgEnrichment C)
+      (FState : PreservesStateAlgEnrichment F CBPVState CState)
+      (CᴰState : StateAlgEnrichmentᴰ CState (Cⱽ .fst .fst))
       where
       private
         module Cᴰ = Fibers (Cⱽ .fst .fst)
 
-        reindexed : AddCBPVCatᴰ AddCBPV ℓCᴰ ℓCᴰ'
-        reindexed = AddCBPVCatⱽ→ᴰ (AddCBPVCatⱽReindex Cⱽ F)
+        reindexed : MultAddCBPVCatᴰ MultAddCBPV ℓCᴰ ℓCᴰ'
+        reindexed = MultAddCBPVCatⱽ→ᴰ (MultAddCBPVCatⱽReindex Cⱽ F)
+
+        reindexedState :
+          StateAlgEnrichmentᴰ CBPVState (reindexed .fst .fst)
+        reindexedState = StateAlgEnrichmentᴰReindex
+          F CBPVState CState FState (Cⱽ .fst .fst) CᴰState
 
       module _
         (ı-ob : ∀ {k} (X : BaseTy k)
@@ -496,4 +628,7 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           → Section (∫F F) (Cⱽ .fst .fst)
         localElim ı-hom =
           GlobalSectionReindex→Section (Cⱽ .fst .fst) (∫F F)
-            (Elim.elim reindexed ı-ob ı-hom)
+            (Elim.elim reindexed ı-ob ı-hom
+              (reindexedState .fst)
+              (reindexedState .snd .fst)
+              (reindexedState .snd .snd))

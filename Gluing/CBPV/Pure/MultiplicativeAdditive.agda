@@ -1,6 +1,6 @@
 -- Canonicity for Full Multiplicative Additive Unary Pure CBPV
 {-# OPTIONS --prop --lossy-unification #-}
-module Gluing.CBPV.Pure.Additive where
+module Gluing.CBPV.Pure.MultiplicativeAdditive where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
@@ -26,10 +26,10 @@ open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
-open import Cubical.Categories.Displayed.CBPV.Unary.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.MultiplicativeAdditive
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Sets
-open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.MultiplicativeAdditive
 
 open Category
 open Functor
@@ -40,7 +40,7 @@ private
   variable
     ℓ ℓ' : Level
 
-module AdditiveGluing
+module MultAddGluing
   (BaseTy : Kind → Type ℓ)
   (Fun : ∀ {k1 k2} → ≤Kind k1 k2
     → CBPV.Ob BaseTy k1 → CBPV.Ob BaseTy k2 → Type ℓ')
@@ -52,8 +52,8 @@ module AdditiveGluing
   private
     L = ℓ-max ℓ ℓ'
 
-  pts : Functorⱽ (AddCBPV .fst .fst) (SetCBPV L)
-  pts = points (AddCBPV .fst .fst) I
+  pts : Functorⱽ (MultAddCBPV .fst .fst) (SetCBPV L)
+  pts = points (MultAddCBPV .fst .fst) I
 
   module FundLem
     (ı-Ob : ∀ {k} (X : BaseTy k)
@@ -61,18 +61,18 @@ module AdditiveGluing
       → hSet L)
     (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
       → ∀ (M : Tm tt I Γ)
-      → ⟨ LocalElim.local-obᴰ pts (SetAddCBPVⱽ L) ı-Ob Γ M ⟩
-      → ⟨ LocalElim.local-obᴰ pts (SetAddCBPVⱽ L) ı-Ob Δ
+      → ⟨ LocalElim.local-obᴰ pts (SetMultAddCBPVⱽ L) ı-Ob Γ M ⟩
+      → ⟨ LocalElim.local-obᴰ pts (SetMultAddCBPVⱽ L) ı-Ob Δ
           (seqS M (gen f)) ⟩)
     where
     fund-lemma : Section (∫F pts) (SetCBPVᴰ L)
-    fund-lemma = LocalElim.localElim pts (SetAddCBPVⱽ L) ı-Ob ı-Fun
+    fund-lemma = LocalElim.localElim pts (SetMultAddCBPVⱽ L) ı-Ob ı-Fun
 
     corollary : ∀ {k} {Γ : Ob k} (M : Tm tt I Γ)
       → ⟨ fund-lemma .F-obᴰ (_ , I) idS ⟩
-      → ⟨ LocalElim.local-obᴰ pts (SetAddCBPVⱽ L) ı-Ob Γ M ⟩
+      → ⟨ LocalElim.local-obᴰ pts (SetMultAddCBPVⱽ L) ı-Ob Γ M ⟩
     corollary M lem = subst
-      (λ M → ⟨ LocalElim.local-obᴰ pts (SetAddCBPVⱽ L) ı-Ob _ M ⟩)
+      (λ M → ⟨ LocalElim.local-obᴰ pts (SetMultAddCBPVⱽ L) ı-Ob _ M ⟩)
       (IdLS M) $
       fund-lemma .F-homᴰ (_ , M) idS lem
 
@@ -98,13 +98,13 @@ module EZ-Can where
   tru = inl'
   fls = inr'
 
-  module G = AdditiveGluing BaseTy FUN [1]
+  module G = MultAddGluing BaseTy FUN [1]
 
   open G.FundLem (λ ())
 
   LogicalRelation : ∀ {k} (Γ : Ob k) → Tm tt [1] Γ → hSet ℓ-zero
   LogicalRelation =
-    LocalElim.local-obᴰ G.pts (SetAddCBPVⱽ ℓ-zero) (λ ())
+    LocalElim.local-obᴰ G.pts (SetMultAddCBPVⱽ ℓ-zero) (λ ())
 
   fundamentalAt : ∀ {k} {Γ : Ob k} (M : Tm tt [1] Γ)
     → ⟨ LogicalRelation Γ M ⟩
@@ -172,6 +172,6 @@ module EZ-Can where
     (inspect-Bool V related)
 
   AllCanonical : ∀ ((_ , M) :
-    (∫C (AddCBPV .fst .fst)) [ (𝒱 , [1]) , (𝒞 , [F] BoolTy) ])
+    (∫C (MultAddCBPV .fst .fst)) [ (𝒱 , [1]) , (𝒞 , [F] BoolTy) ])
     → (M ≡ seqS tru [ret]) ⊎ (M ≡ seqS fls [ret])
   AllCanonical (_ , M) = FCanonical→Canonical (raw-FBool M)

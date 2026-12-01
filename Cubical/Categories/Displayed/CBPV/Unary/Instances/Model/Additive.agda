@@ -175,20 +175,16 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
           isSet× (B₁ .fst .snd) (B₂ .fst .snd) _ _)
         refl
 
-  ModelAddCBPVEq : AddCBPVCatEq (ℓ-suc L) L
-  ModelAddCBPVEq .fst = ModelCBPVEq T
-  ModelAddCBPVEq .snd .fst = ModelValueTerminalEqⱽ
-  ModelAddCBPVEq .snd .snd .fst = ModelValueProductEqⱽ
-  ModelAddCBPVEq .snd .snd .snd .fst = ModelValueInitialEqⱽ
-  ModelAddCBPVEq .snd .snd .snd .snd .fst =
-    ModelValueCoProductEqⱽ
-  ModelAddCBPVEq .snd .snd .snd .snd .snd .fst =
-    ModelComputationTerminalEqⱽ
-  ModelAddCBPVEq .snd .snd .snd .snd .snd .snd =
-    ModelComputationProductEqⱽ
+  ModelHasAddEq : hasAddEq C
+  ModelHasAddEq .fst = ModelValueTerminalEqⱽ
+  ModelHasAddEq .snd .fst = ModelValueProductEqⱽ
+  ModelHasAddEq .snd .snd .fst = ModelValueInitialEqⱽ
+  ModelHasAddEq .snd .snd .snd .fst = ModelValueCoProductEqⱽ
+  ModelHasAddEq .snd .snd .snd .snd .fst = ModelComputationTerminalEqⱽ
+  ModelHasAddEq .snd .snd .snd .snd .snd = ModelComputationProductEqⱽ
 
-  ModelAddCBPV : AddCBPVCat (ℓ-suc L) L
-  ModelAddCBPV = forgetAddEq ModelAddCBPVEq
+  ModelHasAdd : hasAdd C
+  ModelHasAdd = hasAddEq→hasAdd C ModelHasAddEq
 
   private
     Cᴰ = ModelCBPVᴰ T
@@ -463,23 +459,17 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
       ((𝒞 , X) , Xᴰ , g) .snd .snd h = MODELᴰHomo≡ T _ h refl
 
-  ModelAddCBPVⱽ : AddCBPVCatⱽ (ModelAddCBPV .fst .fst) (ℓ-suc L) L
-  ModelAddCBPVⱽ .fst = ModelCBPVⱽ T
-  ModelAddCBPVⱽ .snd .fst = ModelCBPVValueTerminalsⱽ
-  ModelAddCBPVⱽ .snd .snd .fst =
-    ModelCBPVValueBinProductsⱽ
-  ModelAddCBPVⱽ .snd .snd .snd .fst =
-    ModelCBPVValueCartesianLifts
-  ModelAddCBPVⱽ .snd .snd .snd .snd .fst =
-    ModelCBPVValueInitialsⱽ
-  ModelAddCBPVⱽ .snd .snd .snd .snd .snd .fst =
-    ModelCBPVValueBinCoProductsⱽ
-  ModelAddCBPVⱽ .snd .snd .snd .snd .snd .snd .fst =
+  ModelHasAddⱽ : hasAddⱽ Cᴰ
+  ModelHasAddⱽ .fst = ModelCBPVValueTerminalsⱽ
+  ModelHasAddⱽ .snd .fst = ModelCBPVValueBinProductsⱽ
+  ModelHasAddⱽ .snd .snd .fst = ModelCBPVValueCartesianLifts
+  ModelHasAddⱽ .snd .snd .snd .fst = ModelCBPVValueInitialsⱽ
+  ModelHasAddⱽ .snd .snd .snd .snd .fst = ModelCBPVValueBinCoProductsⱽ
+  ModelHasAddⱽ .snd .snd .snd .snd .snd .fst =
     ModelCBPVValueOpcartesianLifts
-  ModelAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .fst =
+  ModelHasAddⱽ .snd .snd .snd .snd .snd .snd .fst =
     ModelCBPVComputationTerminalsⱽ
-  ModelAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst =
+  ModelHasAddⱽ .snd .snd .snd .snd .snd .snd .snd .fst =
     ModelCBPVComputationBinProductsⱽ
-  ModelAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd =
+  ModelHasAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd =
     ModelCBPVComputationCartesianLifts
-

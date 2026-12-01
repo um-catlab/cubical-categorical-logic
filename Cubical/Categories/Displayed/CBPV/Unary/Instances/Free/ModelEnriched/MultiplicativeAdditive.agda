@@ -1,6 +1,7 @@
--- Parameterized unary CBPV syntax with finite additives and algebraic effects.
+-- Parameterized unary CBPV syntax with U, F, finite additives and
+-- algebraic effects.
 {-# OPTIONS --lossy-unification --prop #-}
-module Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.ModelEnriched.Additive where
+module Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.ModelEnriched.MultiplicativeAdditive where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -46,7 +47,7 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration.Displayed
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
-open import Cubical.Categories.Displayed.CBPV.Unary.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.MultiplicativeAdditive
 open import Cubical.Categories.Displayed.CBPV.Unary.Enrichment.Model
 
 private
@@ -368,13 +369,13 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
     CBPVModel .snd .fst = Subst-Homo
     CBPVModel .snd .snd = Plug-Homo
 
-    AddCBPV : AddCBPVCat _ _
-    AddCBPV = MultCBPV , value-terminalⱽ , value-productⱽ
+    MultAddCBPV : MultAddCBPVCat _ _
+    MultAddCBPV = MultCBPV , value-terminalⱽ , value-productⱽ
       , value-initialⱽ , value-coproductⱽ
       , computation-terminalⱽ , computation-productⱽ
 
     module Elim
-      (D : AddCBPVCatᴰ AddCBPV ℓᴰ ℓᴰ')
+      (D : MultAddCBPVCatᴰ MultAddCBPV ℓᴰ ℓᴰ')
       (DModel : ModelEnrichmentᴰ T CBPVModel (D .fst .fst))
       where
       private
@@ -398,7 +399,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
           D .snd .snd .snd .snd .snd .snd B₁ B₂ (elim-F-obᴰ B₁) (elim-F-obᴰ B₂) .fst
 
         private
-          module DA = AddCBPVCatᴰNotation AddCBPV D
+          module DA = MultAddCBPVCatᴰNotation MultAddCBPV D
 
           value-π₁≡[×π1] : ∀ {A₁ A₂} →
             BinProductⱽNotation.π₁ CBPV (value-productⱽ A₁ A₂) ≡ [×π1]
@@ -727,8 +728,8 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
 
     module LocalElim
       {C : CBPVCat ℓD ℓD'}
-      (F : Functorⱽ (AddCBPV .fst .fst) C)
-      (Cⱽ : AddCBPVCatⱽ C ℓCᴰ ℓCᴰ')
+      (F : Functorⱽ (MultAddCBPV .fst .fst) C)
+      (Cⱽ : MultAddCBPVCatⱽ C ℓCᴰ ℓCᴰ')
       (CModel : ModelEnrichment C T)
       (FModel : PreservesModelEnrichment T F CBPVModel CModel)
       (CᴰModel : ModelEnrichmentᴰ T CModel (Cⱽ .fst .fst))
@@ -736,8 +737,8 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
       private
         module Cᴰ = Fibers (Cⱽ .fst .fst)
 
-        reindexed : AddCBPVCatᴰ AddCBPV ℓCᴰ ℓCᴰ'
-        reindexed = AddCBPVCatⱽ→ᴰ (AddCBPVCatⱽReindex Cⱽ F)
+        reindexed : MultAddCBPVCatᴰ MultAddCBPV ℓCᴰ ℓCᴰ'
+        reindexed = MultAddCBPVCatⱽ→ᴰ (MultAddCBPVCatⱽReindex Cⱽ F)
 
         reindexedModel :
           ModelEnrichmentᴰ T CBPVModel (reindexed .fst .fst)
@@ -768,7 +769,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
           private
             SynTotal : Type _
             SynTotal =
-              Σ[ f ∈ ∫C (AddCBPV .fst .fst ^opᴰ) [ (𝒞 , [F] A) , (𝒱 , A) ] ]
+              Σ[ f ∈ ∫C (MultAddCBPV .fst .fst ^opᴰ) [ (𝒞 , [F] A) , (𝒱 , A) ] ]
                 Categoryᴰ.Hom[_][_,_] (reindexed .fst .fst ^opᴰᴰ) f
                   (local-obᴰ ([F] A)) (local-obᴰ A)
 
@@ -782,7 +783,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
             pushF : SynTotal → TgtTotal
             pushF q = ∫F (F ^opFⱽ) ⟪ q .fst ⟫ , q .snd
 
-            reindexedFⱽ = AddCBPVCatⱽReindex Cⱽ F .fst .snd .snd
+            reindexedFⱽ = MultAddCBPVCatⱽReindex Cⱽ F .fst .snd .snd
 
             localElim-ret-syn : Path SynTotal
               (_ , localElim ı-hom .F-homᴰ (ı tt , [ret]))
@@ -817,8 +818,8 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
                 local-obᴰ Γ , local-obᴰ Δ ])
           where
           private
-            Rⱽ : AddCBPVCatⱽ CBPV ℓCᴰ ℓCᴰ'
-            Rⱽ = AddCBPVCatⱽReindex Cⱽ F
+            Rⱽ : MultAddCBPVCatⱽ CBPV ℓCᴰ ℓCᴰ'
+            Rⱽ = MultAddCBPVCatⱽReindex Cⱽ F
             Rᴰ : CBPVCatᴰ CBPV ℓCᴰ ℓCᴰ'
             Rᴰ = reindexed .fst .fst
             Dᴰ : CBPVCatᴰ C ℓCᴰ ℓCᴰ'
@@ -892,7 +893,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
             pushSum : ∀ {A} → SynSumTotal A → TgtSumTotal A
             pushSum q = ∫F (F ^opFⱽ) ⟪ q .fst ⟫ , q .snd
 
-            module RA = AddCBPVCatᴰNotation AddCBPV reindexed
+            module RA = MultAddCBPVCatᴰNotation MultAddCBPV reindexed
 
             displayedInj₁ : RO.Hom[ ı tt , σ₁ⱽ {A₁} {A₂} ][
               local-obᴰ (A₁ [+] A₂) , local-obᴰ A₁ ]
@@ -914,7 +915,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
                 CartesianLiftNotation.πⱽ (Rᴰ ^opᴰᴰ) σ₁!R)
               (_ , displayedInj₁)
             assemble-injection₁ = sym
-              (AddCBPVCatⱽ→ᴰ-σ₁ {C = AddCBPV} Rⱽ
+              (MultAddCBPVCatⱽ→ᴰ-σ₁ {C = MultAddCBPV} Rⱽ
                 {A₁ = A₁} {A₂ = A₂} (local-obᴰ A₁) (local-obᴰ A₂))
 
             localElim-σ₁-syn : Path (SynSumTotal A₁)
@@ -956,7 +957,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
                 CartesianLiftNotation.πⱽ (Rᴰ ^opᴰᴰ) σ₂!R)
               (_ , displayedInj₂)
             assemble-injection₂ = sym
-              (AddCBPVCatⱽ→ᴰ-σ₂ {C = AddCBPV} Rⱽ
+              (MultAddCBPVCatⱽ→ᴰ-σ₂ {C = MultAddCBPV} Rⱽ
                 {A₁ = A₁} {A₂ = A₂} (local-obᴰ A₁) (local-obᴰ A₂))
 
             localElim-σ₂-syn : Path (SynSumTotal A₂)

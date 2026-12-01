@@ -1,0 +1,3 @@
+module Cubical.Categories.Displayed.Instances.Codomain.Sets where
+
+open import Cubical.Categories.Displayed.Instances.Codomain.Sets.Base public

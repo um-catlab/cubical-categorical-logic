@@ -29,6 +29,7 @@ open import Cubical.Categories.NaturalTransformation hiding (_⟦_⟧)
 open import Cubical.Categories.Instances.Fiber hiding (fiber)
 open import Cubical.Categories.Limits.Terminal as Term
 open import Cubical.Categories.Limits.Terminal.More as Term
+open import Cubical.Categories.Limits.Pullback.Alt using (Pullback; Pullbacks)
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
@@ -104,6 +105,62 @@ open UniversalElement
 ▷F .F-seq f g = ΣPathP
   ( (funExt λ { zero → refl ; (suc n) → refl })
   , (funExt λ { zero → refl ; (suc n) → refl }))
+
+ωHom≡ : {X : ωType ℓ} {Y : ωSet ℓ'} {f g : ωHom X (Y .fst)}
+  → f .fst ≡ g .fst → f ≡ g
+ωHom≡ {Y = Y} = ΣPathPProp (λ _ → isPropΠ4 λ n _ _ _ → Y .snd n _ _)
+
+module _ {L M R : ωSet ℓ} (f : ωSET ℓ [ L , M ]) (g : ωSET ℓ [ R , M ])
+  where
+  PullbackωT : ωType ℓ
+  PullbackωT .fst n =
+    Σ[ (x , y) ∈ L .fst .fst n × R .fst .fst n ] f .fst n x ≡ g .fst n y
+  PullbackωT .snd n ((x , y) , e) .fst = L .fst .snd n x , R .fst .snd n y
+  PullbackωT .snd n ((x , y) , e) .snd =
+    sym (f .snd n x _ refl) ∙ cong (M .fst .snd n) e ∙ g .snd n y _ refl
+
+  Pullbackω : ωSet ℓ
+  Pullbackω .fst = PullbackωT
+  Pullbackω .snd n =
+    isSetΣ (isSet× (L .snd n) (R .snd n)) λ _ → isProp→isSet (M .snd n _ _)
+
+  PullbackωEq : ∀ {n} {w w' : PullbackωT .fst n} → w .fst ≡ w' .fst → w ≡ w'
+  PullbackωEq = ΣPathPProp (λ _ → M .snd _ _ _)
+
+  pbωπ₁ : ωHom PullbackωT (L .fst)
+  pbωπ₁ .fst n w = w .fst .fst
+  pbωπ₁ .snd n w w' p = cong (λ w → w .fst .fst) p
+
+  pbωπ₂ : ωHom PullbackωT (R .fst)
+  pbωπ₂ .fst n w = w .fst .snd
+  pbωπ₂ .snd n w w' p = cong (λ w → w .fst .snd) p
+
+  PullbackωSET : Pullback (ωSET ℓ) {m = M} {l = L} {r = R} f g
+  PullbackωSET .vertex .fst = Pullbackω
+  PullbackωSET .vertex .snd = ω⋆ {Z = M .fst} pbωπ₁ f
+  PullbackωSET .element .fst = pbωπ₁ , refl
+  PullbackωSET .element .snd .fst = pbωπ₂
+  PullbackωSET .element .snd .snd =
+    ωHom≡ {Y = M} (funExt λ n → funExt λ w → sym (w .snd))
+  PullbackωSET .universal (U , u) = isIsoToIsEquiv
+    ( (λ (p₁ , p₂) →
+        ( ( (λ n z → (p₁ .fst .fst n z , p₂ .fst .fst n z)
+              , λ i → (p₁ .snd ∙ sym (p₂ .snd)) i .fst n z)
+          , λ n z z' q → PullbackωEq
+              (≡-× (p₁ .fst .snd n z z' q) (p₂ .fst .snd n z z' q)))
+        , ωHom≡ {Y = M} (cong fst (p₁ .snd))))
+    , (λ _ → ΣPathP
+        ( Σ≡Prop (λ _ → isSetU→M _ _) (ωHom≡ {Y = L} refl)
+        , Σ≡Prop (λ _ → isSetU→M _ _) (ωHom≡ {Y = R} refl)))
+    , λ _ → Σ≡Prop (λ _ → isSetU→M _ _)
+        (ωHom≡ {Y = Pullbackω} (funExt λ n → funExt λ z →
+          PullbackωEq refl)))
+    where
+    isSetU→M = ωSET ℓ .isSetHom {x = U} {y = M}
+
+PullbacksωSET : Pullbacks (ωSET ℓ)
+PullbacksωSET {l = l} {m = m} {r = r} =
+  PullbackωSET {L = l} {M = m} {R = r}
 
 Δ : (X : Type ℓ) → ωType ℓ
 Δ X .fst _ = X

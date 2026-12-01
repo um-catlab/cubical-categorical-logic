@@ -40,6 +40,7 @@ open import Cubical.Categories.Presheaf.More
 open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Representable.More
+open import Cubical.Categories.Limits.Pullback.Alt using (Pullback; Pullbacks)
 
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
@@ -191,6 +192,89 @@ StateAlgFree X .UniversalElement.universal B = isIsoToIsEquiv
   , ( λ ϕ → Σ≡Prop (λ f → isPropHomo (B .fst .snd))
         (funExt (recFSA-η ⟨ X ⟩ (B .snd) (ϕ .snd))))
   )
+
+module _ {L M R : StateAlgebra ℓ} (f : StateAlgHom L M) (g : StateAlgHom R M)
+  where
+  open UniversalElement
+  private
+    module L = StateAlg (L .snd)
+    module M = StateAlg (M .snd)
+    module R = StateAlg (R .snd)
+    module f = Homo (f .snd)
+    module g = Homo (g .snd)
+    isSetM = M .fst .snd
+
+  PullbackStateAlg : StateAlgebra ℓ
+  PullbackStateAlg .fst .fst =
+    Σ[ (x , y) ∈ ⟨ L .fst ⟩ × ⟨ R .fst ⟩ ] f .fst x ≡ g .fst y
+  PullbackStateAlg .fst .snd = isSetΣ (isSet× (L .fst .snd) (R .fst .snd))
+    λ _ → isProp→isSet (isSetM _ _)
+  PullbackStateAlg .snd .StateAlg.rd ((x , y) , e) ((x' , y') , e') =
+    (L.rd x x' , R.rd y y')
+    , f.rd-hom' x x' ∙ cong₂ M.rd e e' ∙ sym (g.rd-hom' y y')
+  PullbackStateAlg .snd .StateAlg.wt b ((x , y) , e) =
+    (L.wt b x , R.wt b y)
+    , f.wt-hom' b x ∙ cong (M.wt b) e ∙ sym (g.wt-hom' b y)
+  PullbackStateAlg .snd .StateAlg.wt-rd false _ _ =
+    ΣPathPProp (λ _ → isSetM _ _) (≡-× (L.wt-rd false _ _) (R.wt-rd false _ _))
+  PullbackStateAlg .snd .StateAlg.wt-rd true _ _ =
+    ΣPathPProp (λ _ → isSetM _ _) (≡-× (L.wt-rd true _ _) (R.wt-rd true _ _))
+  PullbackStateAlg .snd .StateAlg.rd-wt _ =
+    ΣPathPProp (λ _ → isSetM _ _) (≡-× (L.rd-wt _) (R.rd-wt _))
+  PullbackStateAlg .snd .StateAlg.wt-wt _ _ _ =
+    ΣPathPProp (λ _ → isSetM _ _) (≡-× (L.wt-wt _ _ _) (R.wt-wt _ _ _))
+
+  private
+    P = PullbackStateAlg
+
+    π₁ : StateAlgHom P L
+    π₁ .fst w = w .fst .fst
+    π₁ .snd .Homo.rd-hom _ _ _ p = cong (λ w → w .fst .fst) p
+    π₁ .snd .Homo.wt-hom _ _ _ p = cong (λ w → w .fst .fst) p
+
+    π₂ : StateAlgHom P R
+    π₂ .fst w = w .fst .snd
+    π₂ .snd .Homo.rd-hom _ _ _ p = cong (λ w → w .fst .snd) p
+    π₂ .snd .Homo.wt-hom _ _ _ p = cong (λ w → w .fst .snd) p
+
+    module _ {W : StateAlgebra ℓ} (x : StateAlgHom W L) (y : StateAlgHom W R)
+      (e : ∀ w → f .fst (x .fst w) ≡ g .fst (y .fst w)) where
+      private
+        module x = Homo (x .snd)
+        module y = Homo (y .snd)
+
+      pair : StateAlgHom W P
+      pair .fst w = (x .fst w , y .fst w) , e w
+      pair .snd .Homo.rd-hom _ _ _ p = ΣPathPProp (λ _ → isSetM _ _)
+        (≡-× (x.rd-hom _ _ _ p) (y.rd-hom _ _ _ p))
+      pair .snd .Homo.wt-hom _ _ _ p = ΣPathPProp (λ _ → isSetM _ _)
+        (≡-× (x.wt-hom _ _ _ p) (y.wt-hom _ _ _ p))
+
+    isSetHomTo : ∀ {W} → isSet (StateAlgHom W M)
+    isSetHomTo {W} = STATEALG ℓ .isSetHom {x = W} {y = M}
+
+  PullbackSTATEALG : Pullback (STATEALG ℓ) {m = M} {l = L} {r = R} f g
+  PullbackSTATEALG .vertex .fst = P
+  PullbackSTATEALG .vertex .snd =
+    Category._⋆_ (STATEALG ℓ) {x = P} {y = L} {z = M} π₁ f
+  PullbackSTATEALG .element .fst = π₁ , refl
+  PullbackSTATEALG .element .snd .fst = π₂
+  PullbackSTATEALG .element .snd .snd =
+    ∫Homo≡ _ _ (M .fst .snd) (funExt λ w → sym (w .snd))
+  PullbackSTATEALG .universal (W , u) = isIsoToIsEquiv
+    ( (λ (p₁ , p₂) →
+        pair {W = W} (p₁ .fst) (p₂ .fst)
+          (λ w i → (p₁ .snd ∙ sym (p₂ .snd)) i .fst w)
+        , ∫Homo≡ _ _ (M .fst .snd) (cong fst (p₁ .snd)))
+    , (λ _ → ΣPathP
+        ( Σ≡Prop (λ _ → isSetHomTo {W} _ _) (∫Homo≡ _ _ (L .fst .snd) refl)
+        , Σ≡Prop (λ _ → isSetHomTo {W} _ _) (∫Homo≡ _ _ (R .fst .snd) refl)))
+    , λ _ → Σ≡Prop (λ _ → isSetHomTo {W} _ _) (∫Homo≡ _ _ (P .fst .snd)
+        (funExt λ w → ΣPathPProp (λ _ → isSetM _ _) refl)))
+
+PullbacksSTATEALG : Pullbacks (STATEALG ℓ)
+PullbacksSTATEALG {l = L} {m = M} {r = R} =
+  PullbackSTATEALG {L = L} {M = M} {R = R}
 
 StateAlgCBPVEq : MultCBPVCatEq (ℓ-suc ℓ) ℓ
 StateAlgCBPVEq = U→MultCBPVEq StateAlgForget StateAlgFree

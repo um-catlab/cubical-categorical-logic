@@ -25,7 +25,8 @@ open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Limits.BinProduct.More
 
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Displayed.Instances.Sets.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Displayed.Instances.Sets.Properties
 
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver as FreeCCC
@@ -93,19 +94,31 @@ module _ where
     isSetΣ isSetℕ (λ _ → isProp→isSet (FREECCC.isSetHom _ _))
 
   private
-    S : Section (FREECCC.C [ ⊤ ,-]) (SETᴰ ℓ-zero ℓ-zero)
-    S = FreeCCC.elimLocal ×⇒QUIVER
-      (CorepCartesian FREECCC.CC ⊤)
-      EqSETᴰCCCⱽ (mkElimInterpᴰ
-      (λ { bool e → CanonicalFormBool e ; nat e → CanonicalFormNat e })
-      λ { tr e _ → inl (cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl
-                        ∙ FREECCC.⋆IdL _)
-        ; fl e _ → inr (cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl
-                        ∙ FREECCC.⋆IdL _)
-        ; ze e _ → 0 , (sym (cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl
-                             ∙ FREECCC.⋆IdL _))
-        ; su e (n , fib) → (suc n) , cong₂ _⋆ₑ_ fib refl
-        })
+    constOnTop : ∀ {o} (e : FREECCC.Hom[ ⊤ , ⊤ ]) (g : FREECCC.Hom[ ⊤ , o ])
+      → e ⋆ₑ g ≡ g
+    constOnTop e g =
+      cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl ∙ FREECCC.⋆IdL _
+
+  S : Section (FREECCC.C [ ⊤ ,-]) (Codomain (SET ℓ-zero))
+  S = FreeCCC.elimLocal ×⇒QUIVER
+    (CorepCartesian FREECCC.CC ⊤)
+    SETCodCCCⱽ (mkElimInterpᴰ
+    (λ { bool → Σcmp ℓ-zero CanonicalFormBool
+       ; nat → Σcmp ℓ-zero CanonicalFormNat })
+    λ { tr → mk ℓ-zero λ z → (_ , inl (constOnTop z [t])) , refl
+      ; fl → mk ℓ-zero λ z → (_ , inr (constOnTop z [f])) , refl
+      ; ze → mk ℓ-zero λ z →
+          (_ , 0 , sym (constOnTop z [ze])) , refl
+      ; su → mk ℓ-zero λ z →
+          (_ , suc (z .snd .fst) , cong₂ _⋆ₑ_ (z .snd .snd) refl) , refl
+      })
+
+  can : ∀ {o} (e : FREECCC.Hom[ ⊤ , o ])
+    → Fib ℓ-zero {Y = (FREECCC.C [ ⊤ ,-]) ⟅ o ⟆} (S .F-obᴰ o) e
+  can = canonicalize ⊤ S (_ , refl)
+
+  canonNat : [nat] → ℕ
+  canonNat e = can e .fst .snd .fst
 
   ⟦-⟧SET : Functor FREECCC.C (SET ℓ-zero)
   ⟦-⟧SET = FreeCCC.rec ×⇒QUIVER SETCCC (mkElimInterpᴰ
@@ -125,8 +138,29 @@ module _ where
 
   canonicity-bool : Iso [bool] Bool
   canonicity-bool = BoolIso.canonicity-bool [t] [f] evalBool refl refl
-    (λ e → canonicalize ⊤ S _ e)
+    (λ e → Fib→⊎ (can e))
 
   canonicity-nat : Iso [nat] ℕ
   canonicity-nat = NatIso.canonicity-nat ＂_＂ evalNat evalNat-＂_＂
-    (λ e → canonicalize ⊤ S _ e)
+    (λ e → Fib→fiber ＂_＂ (can e))
+
+  private
+    module Examples where
+      app : ∀ {Γ A B} → Expr ×⇒QUIVER Γ (A ⇒ B) → Expr ×⇒QUIVER Γ A
+        → Expr ×⇒QUIVER Γ B
+      app f a = ⟨ f , a ⟩ Eq.refl ⋆ₑ eval Eq.refl Eq.refl
+
+      sucF : Expr ×⇒QUIVER ⊤ ((↑ nat) ⇒ (↑ nat))
+      sucF = lam (π₂ Eq.refl Eq.refl ⋆ₑ [su]) Eq.refl
+
+      twice : ∀ {Γ}
+        → Expr ×⇒QUIVER Γ (((↑ nat) ⇒ (↑ nat)) ⇒ ((↑ nat) ⇒ (↑ nat)))
+      twice = lam (lam (app (π₁ Eq.refl Eq.refl ⋆ₑ π₂ Eq.refl Eq.refl)
+        (app (π₁ Eq.refl Eq.refl ⋆ₑ π₂ Eq.refl Eq.refl) (π₂ Eq.refl Eq.refl)))
+        Eq.refl) Eq.refl
+
+      _ : canonNat (app sucF (＂ 2 ＂)) ≡ 3
+      _ = refl
+
+      _ : canonNat (app (app twice sucF) (＂ 0 ＂)) ≡ 2
+      _ = refl

@@ -1,8 +1,7 @@
-{-# OPTIONS --prop #-}
+{-# OPTIONS --prop --lossy-unification #-}
 module Gluing.CBPV.Pure.Judgmental where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Function
 open import Cubical.Foundations.Structure
 open import Cubical.Foundations.HLevels
 
@@ -12,23 +11,20 @@ open import Cubical.Data.Bool
 open import Cubical.Data.Sum as Sum
 open import Cubical.Data.Empty as Empty
 open import Cubical.Data.Unit
-import Cubical.Data.Equality as Eq
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.TotalCategory hiding (elim)
-open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝓥; r to 𝓒; ≤Vertex to ≤Kind)
 
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Displayed.Instances.Reindex
-open import Cubical.Categories.Displayed.Instances.Reindex.Eq
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.Base
-open import Cubical.Categories.Displayed.Instances.Sets.Base
-open import Cubical.Categories.Displayed.Instances.Weaken
+open import Cubical.Categories.Displayed.Instances.Codomain.Sets
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Sets
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.Sets
 
 open Category
 open Section
@@ -50,33 +46,35 @@ module UnaryGluing
 
   open CBPV Ob Fun
 
-  -- The trivial effects: (weaken KIND (SET (ℓ-max ℓ ℓ')))
-  -- Predicates on that: reindex PROPᴰ or SETᴰ to be over that?
-
-  CBPV-SET : Categoryᴰ KIND (ℓ-suc (ℓ-max ℓ ℓ')) (ℓ-max ℓ ℓ')
-  CBPV-SET = weaken KIND (SET (ℓ-max ℓ ℓ'))
-
   -- TODO: make this a general definition?
-  closed : Functorⱽ CBPV CBPV-SET
+  closed : Functorⱽ CBPV (SetCBPV (ℓ-max ℓ ℓ'))
   closed .F-obᴰ Γ = CBPV.Hom[ _ ][ 𝟙 , Γ ] , isSetTm
   closed .F-homᴰ f g = seqS g f
   closed .F-idᴰ i g = IdRS g i
   closed .F-seqᴰ f g i h = AssocS h f g (~ i)
 
   module FundLem
-    (ı-Ob : ∀ {k} → (Γ : Ob k) → Tm tt 𝟙 Γ → hSet ℓᴰ)
+    (ı-Ob : ∀ {k} → (Γ : Ob k) → Tm tt 𝟙 Γ → hSet (ℓ-max ℓ ℓ'))
     (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
       → ∀ (M : Tm tt 𝟙 Γ)
       → ⟨ ı-Ob _ M ⟩ → ⟨ ı-Ob _ (seqS M (gen f)) ⟩ )
     where
-    CBPV-SETᴰ : Categoryᴰ (∫C CBPV-SET) (ℓ-max (ℓ-max ℓ ℓ') (ℓ-suc ℓᴰ)) (ℓ-max (ℓ-max ℓ ℓ') ℓᴰ)
-    CBPV-SETᴰ = EqReindex.reindex (SETᴰ _ ℓᴰ) (weakenΠ KIND (SET (ℓ-max ℓ ℓ'))) Eq.refl (λ _ _ → Eq.refl)
+    fund-lemma : Section _ (SetCBPVCod (ℓ-max ℓ ℓ'))
+    fund-lemma = LocalElim.localElim closed (SetCBPVCod (ℓ-max ℓ ℓ'))
+      ⦃ SetCBPVCodReind (ℓ-max ℓ ℓ') ⦄
+      (λ Γ → Σcmp (ℓ-max ℓ ℓ') (ı-Ob Γ)) λ f →
+      mk (ℓ-max ℓ ℓ') λ z → (_ , ı-Fun f (z .fst) (z .snd)) , refl
 
-    fund-lemma : Section _ CBPV-SETᴰ
-    fund-lemma = LocalElim.localElim closed CBPV-SETᴰ ı-Ob ı-Fun
+    canonical : ∀ (M : Tm tt 𝟙 Γ) → ⟨ ı-Ob 𝟙 idS ⟩
+      → Fib (ℓ-max ℓ ℓ') (Σcmp (ℓ-max ℓ ℓ') (ı-Ob Γ)) M
+    canonical M lem .fst =
+      pt (ℓ-max ℓ ℓ') (fund-lemma .F-homᴰ (_ , M)) (idS , lem) .fst
+    canonical M lem .snd =
+      pt (ℓ-max ℓ ℓ') (fund-lemma .F-homᴰ (_ , M)) (idS , lem) .snd ∙ IdLS M
 
-    corollary : ∀ (M : Tm tt 𝟙 Γ) → ⟨ fund-lemma .F-obᴰ (_ , 𝟙) idS ⟩ → ⟨ ı-Ob _ M ⟩
-    corollary M lem = subst (λ M → ⟨ ı-Ob _ M ⟩) (IdLS M) $ fund-lemma .F-homᴰ (_ , M) idS lem
+    corollary : ∀ (M : Tm tt 𝟙 Γ) → ⟨ ı-Ob 𝟙 idS ⟩ → ⟨ ı-Ob _ M ⟩
+    corollary M lem = subst (λ M → ⟨ ı-Ob _ M ⟩) (c .snd) (c .fst .snd)
+      where c = canonical M lem
 
 module EZ-Can where
   OB : Kind → Type ℓ-zero
@@ -110,12 +108,32 @@ module EZ-Can where
 
   open UnaryGluing.FundLem OB FUN 𝟙 (λ _ → hCanonical)
 
-  -- TODO: cleanup
+  Fib→Canonical : ∀ {M}
+    → Fib ℓ-zero {Y = _ , isSetTm}
+        (Σcmp ℓ-zero (hCanonical {k = 𝓒} {Γ = Ans})) M
+    → Canonical M
+  Fib→Canonical ((_ , can) , p) = Sum.map (sym p ∙_) (sym p ∙_) can
+
   AllCanonical : ∀ ((_ , M) : (∫C CBPV) [ (𝓥 , 𝟙) , (𝓒 , Ans) ])
     → Canonical M
-  AllCanonical (_ , M) = corollary
+  AllCanonical (_ , M) = Fib→Canonical (canonical
     (λ { {𝓥} {𝓒} true M M≡id → inl (cong₂ seqS M≡id refl ∙ IdLS tru)
        ; {𝓥} {𝓒} false M M≡id → inr (cong₂ seqS M≡id refl ∙ IdLS fls)
        })
     M
-    refl
+    refl)
+
+private
+  module Examples where
+    open EZ-Can
+    open CBPV OB FUN
+
+    isInl : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} → A ⊎ B → Bool
+    isInl (inl _) = true
+    isInl (inr _) = false
+
+    _ : isInl (AllCanonical (_ , seqS idS (seqS tru idS))) ≡ true
+    _ = refl
+
+    _ : isInl (AllCanonical (_ , seqS (seqS idS idS) fls)) ≡ false
+    _ = refl

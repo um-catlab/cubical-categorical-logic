@@ -33,7 +33,7 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Conversion.Cartes
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.StateAlgEnrichment
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Base
-open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.StateAlg
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.BoolState.Additive
 
 open Category
@@ -57,7 +57,7 @@ module StateAlgGluing
   private
     L = ℓ-max ℓ ℓ'
 
-  pts : Functorⱽ (AddCBPV .fst .fst) (StateAlgAddCBPV L .fst .fst)
+  pts : Functorⱽ (AddCBPV .fst .fst) (StateAlgCBPV {ℓ = L} .fst)
   pts = points (AddCBPV .fst .fst) CBPVState I
 
   ptsPreservesState :
@@ -95,37 +95,40 @@ module BoolStateSyntax where
 
   module Fundamental = LocalElim
     G.pts
-    (StateAlgAddCBPVⱽ ℓ-zero)
+    (StateAlgCodAddⱽ ℓ-zero)
     StateAlgCBPVState
     G.ptsPreservesState
-    (StateAlgCBPVStateᴰ ℓ-zero ℓ-zero)
+    (StateAlgCodState ℓ-zero)
+    ⦃ StateAlgCodReind ℓ-zero ⦄
 
   baseObject : ∀ {k} (X : BaseTy k)
-    → Categoryᴰ.ob[_] (StateAlgAddCBPVⱽ ℓ-zero .fst .fst)
+    → Categoryᴰ.ob[_] (StateAlgCod ℓ-zero)
         (k , G.pts .F-obᴰ (gen X))
   baseObject ()
 
   fundamentalLemma :
-    Section (∫F G.pts) (StateAlgAddCBPVⱽ ℓ-zero .fst .fst)
+    Section (∫F G.pts) (StateAlgCod ℓ-zero)
   fundamentalLemma =
     Fundamental.localElim baseObject λ ()
 
-  LogicalRelation : ∀ {k} (Γ : Ob k)
-    → Tm tt UnitTy Γ → hSet ℓ-zero
-  LogicalRelation {k = 𝒱} Γ = Fundamental.local-obᴰ baseObject Γ
-  LogicalRelation {k = 𝒞} Γ = Fundamental.local-obᴰ baseObject Γ .fst
+  LRCarrier : ∀ {k} (Γ : Ob k) → Type ℓ-zero
+  LRCarrier {k = 𝒱} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst ⟩
+  LRCarrier {k = 𝒞} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst .fst ⟩
 
-  -- instantiate the open logical relation at the identity substitution.
-  fundamentalAt : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ)
-    → ⟨ LogicalRelation Γ M ⟩
-  fundamentalAt {k = 𝒱} {Γ = Γ} M = subst
-    (λ N → ⟨ LogicalRelation Γ N ⟩)
-    (IdLS M) $
-    fundamentalLemma .F-homᴰ (_ , M) idS tt*
-  fundamentalAt {k = 𝒞} {Γ = Γ} M = subst
-    (λ N → ⟨ LogicalRelation Γ N ⟩)
-    (IdLS M) $
-    fundamentalLemma .F-homᴰ (_ , M) idS tt*
+  LRTerm : ∀ {k} {Γ : Ob k} → LRCarrier Γ → Tm tt UnitTy Γ
+  LRTerm {k = 𝒱} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd
+  LRTerm {k = 𝒞} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd .fst
+
+  LogicalRelation : ∀ {k} (Γ : Ob k) → Tm tt UnitTy Γ → Type ℓ-zero
+  LogicalRelation Γ = fiber (LRTerm {Γ = Γ})
+
+  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ) → LogicalRelation Γ M
+  canonical {k = 𝒱} M =
+    run .fst .snd idS , (λ i → run .snd i .snd idS) ∙ IdLS M
+    where run = fundamentalLemma .F-homᴰ (_ , M)
+  canonical {k = 𝒞} M =
+    run .fst .snd idS , (λ i → run .snd i .snd idS) ∙ IdLS M
+    where run = fundamentalLemma .F-homᴰ (_ , M)
 
   private
     [ret]' : Tm tt BoolTy ([F] BoolTy)
@@ -156,13 +159,13 @@ module BoolStateSyntax where
       fiber (λ (V₁ : Tm tt UnitTy UnitTy) → seqS V₁ inl') V
       ⊎ fiber (λ (V₂ : Tm tt UnitTy UnitTy) → seqS V₂ inr') V
 
-    inspect-Bool : ∀ V → ⟨ LogicalRelation BoolTy V ⟩ → CanonicalBool V
-    inspect-Bool V (inl (V₁ , p , _)) =
+    inspect-Bool : ∀ V → LogicalRelation BoolTy V → CanonicalBool V
+    inspect-Bool V (inl V₁ , p) =
       inl (V₁ , sym (cong (seqS V₁) value-σ₁≡[+I1]) ∙ p)
-    inspect-Bool V (inr (V₂ , p , _)) =
+    inspect-Bool V (inr V₂ , p) =
       inr (V₂ , sym (cong (seqS V₂) value-σ₂≡[+I2]) ∙ p)
 
-    canonicalBool : ∀ V → ⟨ LogicalRelation BoolTy V ⟩
+    canonicalBool : ∀ V → LogicalRelation BoolTy V
       → Σ[ b ∈ Bool ] V ≡ quoteBool b
     canonicalBool V related = Sum.rec
       (λ (V₁ , V₁-inl≡V) → true ,
@@ -186,12 +189,10 @@ module BoolStateSyntax where
       (∀ b → Σ[ q ∈ Bool ] s b .snd ≡ quoteBool q)
 
   raw-FBool : ∀ M → RawFBool M
-  raw-FBool M = canonicalize (fundamentalAt M)
-    where
-    canonicalize : ⟨ LogicalRelation ([F] BoolTy) M ⟩ → RawFBool M
-    canonicalize raw .fst = raw .fst
-    canonicalize raw .snd b =
-      canonicalBool (raw .fst .fst b .snd) (raw .snd b)
+  raw-FBool M .fst .fst b .fst = canonical M .fst b .fst
+  raw-FBool M .fst .fst b .snd = LRTerm {Γ = BoolTy} (canonical M .fst b .snd)
+  raw-FBool M .fst .snd = canonical M .snd
+  raw-FBool M .snd b = canonicalBool _ (canonical M .fst b .snd , refl)
 
   interpretFreeStateBool :
     ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩
@@ -228,10 +229,21 @@ module BoolStateSyntax where
     fiber interpretFreeStateBool M
   closed-FBool-surjective M = realizeRaw (raw-FBool M)
 
-  -- This should be an inverse to interpretFreeStateBool but a proof
-  -- by computation doesn't terminate.
   unquote-FBool : Tm _ UnitTy ([F] BoolTy)
     → ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩
   unquote-FBool M = closed-FBool-surjective M .fst
 
 open BoolStateSyntax public
+
+private
+  module Examples where
+    _ : unquote-FBool (seqS tru [ret]) true ≡ (true , true)
+    _ = refl
+
+    _ : unquote-FBool
+      ([rd] ([wt] false (seqS tru [ret])) ([wt] true (seqS fls [ret]))) true
+      ≡ (false , true)
+    _ = refl
+
+    _ : unquote-FBool ([wt] true (seqS fls [ret])) false ≡ (true , false)
+    _ = refl

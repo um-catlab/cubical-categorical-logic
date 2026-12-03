@@ -37,7 +37,6 @@ import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Base as EqPsh
 import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Sets as EqSET
 open import Cubical.Categories.Displayed.CBPV.Unary.Additive
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Base
-open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Vertical
 
 private
   variable
@@ -642,36 +641,29 @@ module _ (ℓ : Level) where
       ∫Homo≡ _ h
         (isSet× (B₁ .fst .snd) (B₂ .fst .snd)) refl
 
-  StateAlgAddCBPVEq : AddCBPVCatEq (ℓ-suc ℓ) ℓ
-  StateAlgAddCBPVEq .fst = StateAlgCBPVEq
-  StateAlgAddCBPVEq .snd .fst = StateAlgValueTerminalEqⱽ
-  StateAlgAddCBPVEq .snd .snd .fst = StateAlgValueProductEqⱽ
-  StateAlgAddCBPVEq .snd .snd .snd .fst = StateAlgValueInitialEqⱽ
-  StateAlgAddCBPVEq .snd .snd .snd .snd .fst = StateAlgValueCoProductEqⱽ
-  StateAlgAddCBPVEq .snd .snd .snd .snd .snd .fst =
-    StateAlgComputationTerminalEqⱽ
-  StateAlgAddCBPVEq .snd .snd .snd .snd .snd .snd =
-    StateAlgComputationProductEqⱽ
+  StateAlgHasAddEq : hasAddEq C
+  StateAlgHasAddEq .fst = StateAlgValueTerminalEqⱽ
+  StateAlgHasAddEq .snd .fst = StateAlgValueProductEqⱽ
+  StateAlgHasAddEq .snd .snd .fst = StateAlgValueInitialEqⱽ
+  StateAlgHasAddEq .snd .snd .snd .fst = StateAlgValueCoProductEqⱽ
+  StateAlgHasAddEq .snd .snd .snd .snd .fst = StateAlgComputationTerminalEqⱽ
+  StateAlgHasAddEq .snd .snd .snd .snd .snd = StateAlgComputationProductEqⱽ
 
-  StateAlgAddCBPV : AddCBPVCat (ℓ-suc ℓ) ℓ
-  StateAlgAddCBPV = forgetAddEq StateAlgAddCBPVEq
+  StateAlgHasAdd : hasAdd C
+  StateAlgHasAdd = hasAddEq→hasAdd C StateAlgHasAddEq
 
-  StateAlgAddCBPVⱽ :
-    AddCBPVCatⱽ (StateAlgAddCBPV .fst .fst) (ℓ-suc ℓ) ℓ
-  StateAlgAddCBPVⱽ .fst = StateAlgCBPVⱽ
-  StateAlgAddCBPVⱽ .snd .fst = StateAlgCBPVValueTerminalsⱽ ℓ
-  StateAlgAddCBPVⱽ .snd .snd .fst = StateAlgCBPVValueBinProductsⱽ ℓ
-  StateAlgAddCBPVⱽ .snd .snd .snd .fst =
-    StateAlgCBPVVerticalCartesianLifts ℓ 𝓥
-  StateAlgAddCBPVⱽ .snd .snd .snd .snd .fst =
-    StateAlgCBPVValueInitialsEqⱽ ℓ
-  StateAlgAddCBPVⱽ .snd .snd .snd .snd .snd .fst =
+  StateAlgHasAddⱽ : hasAddⱽ (StateAlgCBPVᴰ ℓ ℓ)
+  StateAlgHasAddⱽ .fst = StateAlgCBPVValueTerminalsⱽ ℓ
+  StateAlgHasAddⱽ .snd .fst = StateAlgCBPVValueBinProductsⱽ ℓ
+  StateAlgHasAddⱽ .snd .snd .fst = StateAlgCBPVVerticalCartesianLifts ℓ 𝓥
+  StateAlgHasAddⱽ .snd .snd .snd .fst = StateAlgCBPVValueInitialsEqⱽ ℓ
+  StateAlgHasAddⱽ .snd .snd .snd .snd .fst =
     StateAlgCBPVValueBinCoProductsEqⱽ ℓ
-  StateAlgAddCBPVⱽ .snd .snd .snd .snd .snd .snd .fst =
+  StateAlgHasAddⱽ .snd .snd .snd .snd .snd .fst =
     StateAlgCBPVValueOpcartesianLifts ℓ
-  StateAlgAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .fst =
+  StateAlgHasAddⱽ .snd .snd .snd .snd .snd .snd .fst =
     StateAlgCBPVComputationTerminalsⱽ ℓ
-  StateAlgAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst =
+  StateAlgHasAddⱽ .snd .snd .snd .snd .snd .snd .snd .fst =
     StateAlgCBPVComputationBinProductsⱽ ℓ
-  StateAlgAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd =
+  StateAlgHasAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd =
     StateAlgCBPVVerticalCartesianLifts ℓ 𝓒

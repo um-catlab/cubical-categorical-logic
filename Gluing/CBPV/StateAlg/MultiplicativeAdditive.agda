@@ -1,5 +1,6 @@
+-- Canonicity for Full Multiplicative Additive Unary CBPV with a state effect
 {-# OPTIONS --prop --lossy-unification #-}
-module Gluing.CBPV.StateAlg.Additive where
+module Gluing.CBPV.StateAlg.MultiplicativeAdditive where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
@@ -32,8 +33,8 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Conversion.Cartes
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.StateAlgEnrichment
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Base
-open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Additive
-open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.BoolState.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.MultiplicativeAdditive
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.BoolState.MultiplicativeAdditive
 
 open Category
 open Functor
@@ -56,8 +57,8 @@ module StateAlgGluing
   private
     L = ℓ-max ℓ ℓ'
 
-  pts : Functorⱽ (AddCBPV .fst .fst) (StateAlgAddCBPV L .fst .fst)
-  pts = points (AddCBPV .fst .fst) CBPVState I
+  pts : Functorⱽ (MultAddCBPV .fst .fst) (StateAlgMultAddCBPV L .fst .fst)
+  pts = points (MultAddCBPV .fst .fst) CBPVState I
 
   ptsPreservesState :
     PreservesStateAlgEnrichment pts CBPVState StateAlgCBPVState
@@ -94,18 +95,18 @@ module BoolStateSyntax where
 
   module Fundamental = LocalElim
     G.pts
-    (StateAlgAddCBPVⱽ ℓ-zero)
+    (StateAlgMultAddCBPVⱽ ℓ-zero)
     StateAlgCBPVState
     G.ptsPreservesState
     (StateAlgCBPVStateᴰ ℓ-zero ℓ-zero)
 
   baseObject : ∀ {k} (X : BaseTy k)
-    → Categoryᴰ.ob[_] (StateAlgAddCBPVⱽ ℓ-zero .fst .fst)
+    → Categoryᴰ.ob[_] (StateAlgMultAddCBPVⱽ ℓ-zero .fst .fst)
         (k , G.pts .F-obᴰ (gen X))
   baseObject ()
 
   fundamentalLemma :
-    Section (∫F G.pts) (StateAlgAddCBPVⱽ ℓ-zero .fst .fst)
+    Section (∫F G.pts) (StateAlgMultAddCBPVⱽ ℓ-zero .fst .fst)
   fundamentalLemma =
     Fundamental.localElim baseObject λ ()
 

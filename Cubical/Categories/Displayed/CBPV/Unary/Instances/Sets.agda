@@ -36,6 +36,7 @@ import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Base as EqPsh
 import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Sets as EqSET
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.CBPV.Unary.Additive
+open import Cubical.Categories.Displayed.CBPV.Unary.MultiplicativeAdditive
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.FromU
 
@@ -169,19 +170,19 @@ module _ (ℓ : Level) where
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝓥 , A , f) .snd .snd _ = refl
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝓒 , B , f) .snd .snd _ = refl
 
-  SetAddCBPVEq : AddCBPVCatEq (ℓ-suc ℓ) ℓ
-  SetAddCBPVEq .fst = SetCBPVEq ℓ
-  SetAddCBPVEq .snd .fst = SetCBPVValueTerminalEqⱽ
-  SetAddCBPVEq .snd .snd .fst = SetCBPVValueProductEqⱽ
-  SetAddCBPVEq .snd .snd .snd .fst = SetCBPVValueInitialEqⱽ
-  SetAddCBPVEq .snd .snd .snd .snd .fst = SetCBPVValueCoProductEqⱽ
-  SetAddCBPVEq .snd .snd .snd .snd .snd .fst =
+  SetMultAddCBPVEq : MultAddCBPVCatEq (ℓ-suc ℓ) ℓ
+  SetMultAddCBPVEq .fst = SetCBPVEq ℓ
+  SetMultAddCBPVEq .snd .fst = SetCBPVValueTerminalEqⱽ
+  SetMultAddCBPVEq .snd .snd .fst = SetCBPVValueProductEqⱽ
+  SetMultAddCBPVEq .snd .snd .snd .fst = SetCBPVValueInitialEqⱽ
+  SetMultAddCBPVEq .snd .snd .snd .snd .fst = SetCBPVValueCoProductEqⱽ
+  SetMultAddCBPVEq .snd .snd .snd .snd .snd .fst =
     SetCBPVComputationTerminalEqⱽ
-  SetAddCBPVEq .snd .snd .snd .snd .snd .snd =
+  SetMultAddCBPVEq .snd .snd .snd .snd .snd .snd =
     SetCBPVComputationProductEqⱽ
 
-  SetAddCBPV : AddCBPVCat (ℓ-suc ℓ) ℓ
-  SetAddCBPV = forgetAddEq SetAddCBPVEq
+  SetMultAddCBPV : MultAddCBPVCat (ℓ-suc ℓ) ℓ
+  SetMultAddCBPV = forgetMultAddEq SetMultAddCBPVEq
 
 SetCBPVᴰ : ∀ ℓ → CBPVCatᴰ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
 SetCBPVᴰ ℓ = reindex (SETᴰ ℓ ℓ) (weakenΠ KIND (SET ℓ))
@@ -284,17 +285,17 @@ module _ (ℓ : Level) where
     where
     lift' = OpCart.cartesianLifts Aᴰ _ (_ , f)
 
-  SetAddCBPVⱽ : AddCBPVCatⱽ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
-  SetAddCBPVⱽ .fst = SetCBPVⱽ ℓ
-  SetAddCBPVⱽ .snd .fst A = Cart.termⱽ (𝓥 , A)
-  SetAddCBPVⱽ .snd .snd .fst = Cart.bpⱽ
-  SetAddCBPVⱽ .snd .snd .snd .fst f Bᴰ =
+  SetMultAddCBPVⱽ : MultAddCBPVCatⱽ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
+  SetMultAddCBPVⱽ .fst = SetCBPVⱽ ℓ
+  SetMultAddCBPVⱽ .snd .fst A = Cart.termⱽ (𝓥 , A)
+  SetMultAddCBPVⱽ .snd .snd .fst = Cart.bpⱽ
+  SetMultAddCBPVⱽ .snd .snd .snd .fst f Bᴰ =
     Cart.cartesianLifts Bᴰ _ (_ , f)
-  SetAddCBPVⱽ .snd .snd .snd .snd .fst = SetCBPV-Initialsⱽ
-  SetAddCBPVⱽ .snd .snd .snd .snd .snd .fst = SetCBPV-BinCoProductsⱽ
-  SetAddCBPVⱽ .snd .snd .snd .snd .snd .snd .fst = SetCBPV-OpcartesianLifts
-  SetAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .fst B =
+  SetMultAddCBPVⱽ .snd .snd .snd .snd .fst = SetCBPV-Initialsⱽ
+  SetMultAddCBPVⱽ .snd .snd .snd .snd .snd .fst = SetCBPV-BinCoProductsⱽ
+  SetMultAddCBPVⱽ .snd .snd .snd .snd .snd .snd .fst = SetCBPV-OpcartesianLifts
+  SetMultAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .fst B =
     Cart.termⱽ (𝓒 , B)
-  SetAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst = Cart.bpⱽ
-  SetAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd f Bᴰ =
+  SetMultAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst = Cart.bpⱽ
+  SetMultAddCBPVⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd f Bᴰ =
     Cart.cartesianLifts Bᴰ _ (_ , f)

@@ -2,6 +2,7 @@
 module Gluing.Category.BoolNatCanonicity where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Function hiding (_∘_)
 open import Cubical.Foundations.Structure
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
@@ -18,6 +19,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.UnderlyingGraph hiding (Interp)
 open import Cubical.Categories.Instances.Sets
+open import Cubical.Categories.Instances.TotalCategory
 open import Cubical.Categories.Instances.Sets.More
 open import Cubical.Categories.Instances.Free.Category.Forded as Free
 
@@ -85,76 +87,65 @@ module _ where
     fiber ＂_＂ e ,
     isSetΣ isSetℕ (λ _ → isProp→isSet (FQ.isSetHom _ _))
 
-  private
-    Pts : Functor FQ (SET ℓ-zero)
-    Pts = FQ [ ⊤ ,-]
+  CanonicalForm : OB → hSet ℓ-zero
+  CanonicalForm ⊤ = Unit , isSetUnit
+  CanonicalForm bool = Bool , isSetBool
+  CanonicalForm nat = ℕ , isSetℕ
 
-    ıo : ∀ o → FQ [ ⊤ , o ] → hSet ℓ-zero
-    ıo ⊤ e = (e ≡ FQ.id) , (isProp→isSet (FQ.isSetHom _ _))
-    ıo bool e = CanonicalFormBool e
-    ıo nat e = CanonicalFormNat e
+  quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FQ [ ⊤ , o ]
+  quoteCanonicalForm {⊤} e = FQ.id
+  quoteCanonicalForm {bool} false = [f]
+  quoteCanonicalForm {bool} true = [t]
+  quoteCanonicalForm {nat} n = ＂ n ＂
 
-    ıe : ∀ (m : MOR) (e : Exp QUIVER ⊤ (QUIVER .snd .dom m)) →
-      ⟨ ıo (QUIVER .snd .dom m) e ⟩ →
-      ⟨ ıo (QUIVER .snd .cod m) (e ⋆⟨ FQ ⟩ ⇑ QUIVER m) ⟩
-    ıe tr e e≡id = inl (cong (FQ ∘ [t]) e≡id ∙ FQ.⋆IdL _)
-    ıe fl e e≡id = inr (cong (FQ ∘ [f]) e≡id ∙ FQ.⋆IdL _)
-    ıe ze e e≡id = 0 , sym (cong (FQ ∘ [ze]) e≡id ∙ FQ.⋆IdL _)
-    ıe su e (n , fib) = suc n , cong (FQ ∘ [su]) fib
+  S : Section (FQ [ ⊤ ,-]) (Codomain (SET ℓ-zero))
+  S = elimLocal QUIVER _ _ (record
+    { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
+    ; _<$g>ᴰ_ = λ
+      { tr → (λ _ → true) , funExt λ _ → sym $ FQ.⋆IdL _
+      ; fl → (λ _ → false) , funExt λ _ → sym $ FQ.⋆IdL _
+      ; ze → (λ _ → 0), funExt λ _ → sym $ FQ.⋆IdL _
+      ; su → suc , funExt λ f → refl
+      } })
 
-    ıh : ∀ (m : MOR) → Pointwise ℓ-zero {X = Pts ⟅ QUIVER .snd .dom m ⟆}
-      {Y = Pts ⟅ QUIVER .snd .cod m ⟆} (Pts ⟪ ⇑ QUIVER m ⟫)
-      (Σcmp ℓ-zero (ıo (QUIVER .snd .dom m)))
-      (Σcmp ℓ-zero (ıo (QUIVER .snd .cod m)))
-    ıh m z = (z .fst ⋆⟨ FQ ⟩ ⇑ QUIVER m , ıe m (z .fst) (z .snd)) , refl
+  can : ∀ {o} (e : FQ [ ⊤ , o ]) → fiber (quoteCanonicalForm {o}) e
+  can e = canonicalize ⊤ S (_ , refl) e
 
-  S : Section Pts (Codomain (SET ℓ-zero))
-  S = Free.elimLocal QUIVER _ _ (record
-    { _$gᴰ_ = λ o → Σcmp ℓ-zero (ıo o)
-    ; _<$g>ᴰ_ = λ m → mk ℓ-zero {X = Pts ⟅ QUIVER .snd .dom m ⟆}
-        {Y = Pts ⟅ QUIVER .snd .cod m ⟆} {h = Pts ⟪ ⇑ QUIVER m ⟫}
-        {P = Σcmp ℓ-zero (ıo (QUIVER .snd .dom m))}
-        {Q = Σcmp ℓ-zero (ıo (QUIVER .snd .cod m))}
-        (ıh m) })
+  eval : ∀ {o} → FQ [ ⊤ , o ] → ⟨ CanonicalForm o ⟩
+  eval e = can e .fst
 
-  can : ∀ {o} (e : FQ [ ⊤ , o ]) → Fib ℓ-zero {Y = Pts ⟅ o ⟆}
-    (Σcmp ℓ-zero (ıo o)) e
-  can = canonicalize ⊤ S ((_ , refl) , refl)
-
-  canonNat : [nat] → ℕ
-  canonNat e = can e .fst .snd .fst
-
-  ⟦-⟧SET : Functor FQ (SET ℓ-zero)
-  ⟦-⟧SET = Free.rec QUIVER (record
-    { _$g_ = λ { ⊤ → Unit , isSetUnit
-                ; bool → Bool , isSetBool
-                ; nat → ℕ , isSetℕ }
-    ; _<$g>_ = λ { tr → λ _ → true ; fl → λ _ → false
-                  ; ze → λ _ → 0 ; su → suc } })
-
-  evalBool : [bool] → Bool
-  evalBool e = ⟦-⟧SET .Functor.F-hom e tt
-
-  evalNat : [nat] → ℕ
-  evalNat e = ⟦-⟧SET .Functor.F-hom e tt
-
-  evalNat-＂_＂ : ∀ n → evalNat ＂ n ＂ ≡ n
+  evalNat-＂_＂ : ∀ n → eval ＂ n ＂ ≡ n
   evalNat-＂_＂ zero = refl
   evalNat-＂_＂ (suc n) = cong suc (evalNat-＂_＂ n)
 
   canonicity-bool : Iso [bool] Bool
-  canonicity-bool = BoolIso.canonicity-bool [t] [f] evalBool refl refl
-    (λ e → Fib→⊎ (can e))
-
+  canonicity-bool .Iso.fun = eval
+  canonicity-bool .Iso.inv = quoteCanonicalForm
+  canonicity-bool .Iso.sec false = refl
+  canonicity-bool .Iso.sec true = refl
+  canonicity-bool .Iso.ret e = can e .snd
+  
   canonicity-nat : Iso [nat] ℕ
-  canonicity-nat = NatIso.canonicity-nat ＂_＂ evalNat evalNat-＂_＂
-    (λ e → Fib→fiber ＂_＂ (can e))
+  canonicity-nat .Iso.fun = eval
+  canonicity-nat .Iso.inv = quoteCanonicalForm
+  canonicity-nat .Iso.sec = evalNat-＂_＂
+  canonicity-nat .Iso.ret e = can e .snd
 
   private
     module Examples where
-      _ : canonNat ((FQ.id ⋆⟨ FQ ⟩ ＂ 2 ＂) ⋆⟨ FQ ⟩ (FQ.id ⋆⟨ FQ ⟩ [su])) ≡ 3
+      _ : can ((FQ.id ⋆⟨ FQ ⟩ ＂ 2 ＂) ⋆⟨ FQ ⟩ (FQ.id ⋆⟨ FQ ⟩ [su])) .fst ≡ 3
       _ = refl
 
-      _ : Sum.rec (λ _ → true) (λ _ → false) (Fib→⊎ (can (FQ.id ⋆⟨ FQ ⟩ [f])))
-        ≡ false
+      _ : can (FQ.id ⋆⟨ FQ ⟩ [f]) .fst ≡ false
       _ = refl
+
+  -- Equivalence with the old definition of canonicity
+  can-bool-equiv : ∀ e → Iso (fiber (quoteCanonicalForm {bool}) e) (([t] ≡ e) ⊎ ([f] ≡ e))
+  can-bool-equiv e .Iso.fun (true , pf) = inl pf
+  can-bool-equiv e .Iso.fun (false , pf) = inr pf
+  can-bool-equiv e .Iso.inv (inl pf) = true , pf
+  can-bool-equiv e .Iso.inv (inr pf) = false , pf
+  can-bool-equiv e .Iso.sec (inl _) = refl
+  can-bool-equiv e .Iso.sec (inr _) = refl
+  can-bool-equiv e .Iso.ret (false , _) = refl
+  can-bool-equiv e .Iso.ret (true , _) = refl

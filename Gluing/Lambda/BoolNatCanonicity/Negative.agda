@@ -103,17 +103,13 @@ module _ where
     F-× : ∀ A → preservesProvidedBinProductsWith Pts (EXTENSION A)
     F-× A Γ = CorepCartesian-at LAMBDA (EXTENSION A Γ)
 
-  CF : ∀ A → Tm [] (x: (↑ A)) → hSet ℓ-zero
-  CF A M = fiber quoteCan M
-    , isSetΣ (isSetCanonicalForm A) (λ _ → isProp→isSet (isSetTm _ _))
-
   GLUE = F*Cᴰ SETCC Pts F-× SETCodCCCⱽ
 
   ⟦_⟧ : ∀ Γ → Categoryᴰ.ob[ GLUE ] Γ
   ⟦_⟧ = elimCtx GLUE (F*Termᴰ SETCC Pts F-× SETCodCCCⱽ)
     (F*BPᴰ SETCC Pts F-× SETCodCCCⱽ) (F*Expᴰ SETCC Pts F-× SETCodCCCⱽ)
     (F*1ᴰ SETCC Pts F-× SETCodCCCⱽ) (F*×ᴰ SETCC Pts F-× SETCodCCCⱽ)
-    (λ A → Σcmp ℓ-zero (CF A))
+    (λ A → (CanonicalForm A , isSetCanonicalForm A) , quoteCan)
 
   module ⇒ᴰ {A B} (Aᴰ : Categoryᴰ.ob[ GLUE ] (x: A))
     (Bᴰ : Categoryᴰ.ob[ GLUE ] (x: B)) =
@@ -122,40 +118,36 @@ module _ where
 
   sucBody : GLUE [ seqS (seqS wk [su] ,x= var) [app] ][
     ⟦ [] ,x: (↑ nat) ⟧ , ⟦ x: (↑ nat) ⟧ ]
-  sucBody = mk ℓ-zero λ z →
+  sucBody = (λ z → suc (z .fst .snd .fst .fst)) , funExt λ z →
     let γ = z .fst .fst .fst .snd
-        n = z .fst .snd .fst .fst .snd .fst
-        q = z .fst .snd .fst .fst .snd .snd
-          ∙ z .fst .snd .snd
-          ∙ cong (λ p → seqS p var) (sym (z .snd))
-    in (_ , suc n ,
-      cong₂ (λ a b → seqS (a ,x= b) [app])
+        q = z .fst .snd .snd ∙ cong (λ p → seqS p var) (sym (z .snd))
+    in cong₂ (λ a b → seqS (a ,x= b) [app])
         (canLem {γ⊤ = seqS γ wk} ∙ seqAssoc _ _ _) q
       ∙ cong (λ a → seqS a [app]) (sym (seq,x= γ _ var))
-      ∙ seqAssoc _ _ _) , refl
+      ∙ seqAssoc _ _ _
 
   ıc : ∀ {A} (f : FunSym A) → GLUE [ gen f ][ ⟦ [] ⟧ , ⟦ x: A ⟧ ]
-  ıc (tr Eq.refl) = mk ℓ-zero λ z → (_ , true , canLem) , refl
-  ıc (fl Eq.refl) = mk ℓ-zero λ z → (_ , false , canLem) , refl
-  ıc (ze Eq.refl) = mk ℓ-zero λ z → (_ , zero , canLem) , refl
+  ıc (tr Eq.refl) = (λ _ → true) , funExt λ _ → canLem
+  ıc (fl Eq.refl) = (λ _ → false) , funExt λ _ → canLem
+  ıc (ze Eq.refl) = (λ _ → zero) , funExt λ _ → canLem
   ıc (su Eq.refl) =
     ChosenReind.reind⟨_⟩ (F*cr SETCC Pts F-× SETCodCCCⱽ) (sym (⇒η [su]))
       (⇒ᴰ.λᴰ ⟦ x: (↑ nat) ⟧ ⟦ x: (↑ nat) ⟧ sucBody)
 
   CAN : Section Pts (Codomain (SET ℓ-zero))
-  CAN = elimLocal SETCC Pts F-× SETCodCCCⱽ (λ A → Σcmp ℓ-zero (CF A)) ıc
+  CAN = elimLocal SETCC Pts F-× SETCodCCCⱽ
+    (λ A → (CanonicalForm A , isSetCanonicalForm A) , quoteCan) ıc
 
-  can : ∀ {A} (M : Tm [] (x: (↑ A)))
-    → Fib ℓ-zero {Y = Pts ⟅ x: (↑ A) ⟆} (CAN .F-obᴰ (x: (↑ A))) M
-  can = canonicalize [] CAN (_ , refl)
+  can : ∀ {A} (M : Tm [] (x: (↑ A))) → fiber quoteCan M
+  can {A} M = canonicalize [] CAN (_ , refl) {x: (↑ A)} M
 
   eval : ∀ {A} → Tm [] (x: (↑ A)) → CanonicalForm A
-  eval M = can M .fst .snd .fst
+  eval M = can M .fst
 
   can-bool : Iso Bool [bool]
   can-bool .Iso.fun = quoteCan
   can-bool .Iso.inv = eval
-  can-bool .Iso.sec M = can M .fst .snd .snd ∙ can M .snd
+  can-bool .Iso.sec M = can M .snd
   can-bool .Iso.ret = Bool.elim refl refl
 
   can-nat-suc : ∀ n → eval ＂ suc n ＂ℕ ≡ suc (eval ＂ n ＂ℕ)
@@ -168,7 +160,7 @@ module _ where
   can-nat : Iso ℕ [nat]
   can-nat .Iso.fun = quoteCan
   can-nat .Iso.inv = eval
-  can-nat .Iso.sec M = can M .fst .snd .snd ∙ can M .snd
+  can-nat .Iso.sec M = can M .snd
   can-nat .Iso.ret = can-nat-ret
 
   private

@@ -12,6 +12,7 @@ module Guarded.Gluing.Canonicity (k : Clock) where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Structure
+open import Cubical.Foundations.Equiv using (fiber)
 
 open import Cubical.Data.Bool as Bool hiding (elim)
 open import Cubical.Data.Sigma
@@ -162,20 +163,22 @@ can-lem γ M = sym (EXP.⋆IdL _) ∙ EXP.⟨ 1ηₑ ∙ sym 1ηₑ ⟩⋆⟨ re
 open Delayᴰ {V = Bool} quoteBool (_⋆ₑ [δ]) (λ M → Unit* {ℓ = ℓ-zero})
 
 [RetBoolᴰ] : 𝓖.ob[ [RetBool] ]
-[RetBoolᴰ] = Σcmp ℓ-zero {X = Γ ⟅ [RetBool] ⟆} λ x → Delayᴰ x
-  , isSetDelayᴰ isSetBool (λ _ → isSetUnit*) isSetExp x
+[RetBoolᴰ] =
+  (Σ _ Delayᴰ , isSetΣ isSetExp (isSetDelayᴰ isSetBool (λ _ → isSetUnit*) isSetExp))
+  , fst
 
 ⟦_⟧ : ∀ B → 𝓖.ob[ B ]
 ⟦_⟧ = elimOb 𝓖 1ᴰ𝓖 [RetBoolᴰ]
 
 bool-gen : ∀ b → 𝓖.Hom[ quoteBool b ][ 1ᴰ𝓖 .fst , [RetBoolᴰ] ]
-bool-gen b = mk ℓ-zero λ z →
-  (quoteBool b , terminates tt*) , can-lem z (quoteBool b)
+bool-gen b =
+  (λ _ → quoteBool b , terminates tt*) , funExt λ z → can-lem z (quoteBool b)
 
 [θᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ 𝓖.▷ⱽ .F-obᴰ ⟦ B ⟧ , ⟦ B ⟧ ]
-[θᴰ] [1] = mk ℓ-zero λ z → (_ , refl)
-[θᴰ] [RetBool] = mk ℓ-zero λ ((u , M) , e) →
-  (M ⋆ₑ [δ] , θᴰ λ t → subst Delayᴰ (λ i → e i t) (u t .snd)) , refl
+[θᴰ] [1] = _ , refl
+[θᴰ] [RetBool] =
+  (λ ((u , M) , e) → M ⋆ₑ [δ] , θᴰ λ t → subst Delayᴰ (λ i → e i t) (u t .snd))
+  , refl
 
 [δᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ ⟦ B ⟧ , ⟦ B ⟧ ]
 [δᴰ] B = 𝓖.next .N-obᴰ ⟦ B ⟧ 𝓖.⋆ⱽᴰ [θᴰ] B
@@ -190,9 +193,8 @@ GuardedCanonicitySection = elim 𝓖 1ᴰ𝓖
     (Syn.guarded-fixed-points M) ⦃ 𝓖Reind ⦄
 
 GuardedCanonicityFib : ∀ (M : Exp [1] [RetBool])
-  → Fib ℓ-zero [RetBoolᴰ] (idₑ ⋆ₑ M)
-GuardedCanonicityFib M =
-  pt ℓ-zero (GuardedCanonicitySection .F-homᴰ M) idₑ
+  → fiber (fst {B = Delayᴰ}) (idₑ ⋆ₑ M)
+GuardedCanonicityFib M = mapFiber (GuardedCanonicitySection .F-homᴰ M) (idₑ , refl)
 
 GuardedCanonicity : ∀ (M : Exp [1] [RetBool]) → Delayᴰ M
 GuardedCanonicity M = subst Delayᴰ

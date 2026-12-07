@@ -119,10 +119,7 @@ module BoolStateSyntax where
   LRTerm {k = 𝒱} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd
   LRTerm {k = 𝒞} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd .fst
 
-  LogicalRelation : ∀ {k} (Γ : Ob k) → Tm tt UnitTy Γ → Type ℓ-zero
-  LogicalRelation Γ = fiber (LRTerm {Γ = Γ})
-
-  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ) → LogicalRelation Γ M
+  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt UnitTy Γ) → fiber (LRTerm {Γ = Γ}) M
   canonical {k = 𝒱} M =
     run .fst .snd idS , (λ i → run .snd i .snd idS) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
@@ -154,45 +151,17 @@ module BoolStateSyntax where
       (Cop.reind-filler⁻ (Category.⋆IdR (KIND ^op) _)
       ∙ Cop.≡in {pth = refl} (IdRS [+I2]))
 
-    CanonicalBool : Tm tt UnitTy BoolTy → Type ℓ-zero
-    CanonicalBool V =
-      fiber (λ (V₁ : Tm tt UnitTy UnitTy) → seqS V₁ inl') V
-      ⊎ fiber (λ (V₂ : Tm tt UnitTy UnitTy) → seqS V₂ inr') V
-
-    inspect-Bool : ∀ V → LogicalRelation BoolTy V → CanonicalBool V
-    inspect-Bool V (inl V₁ , p) =
-      inl (V₁ , sym (cong (seqS V₁) value-σ₁≡[+I1]) ∙ p)
-    inspect-Bool V (inr V₂ , p) =
-      inr (V₂ , sym (cong (seqS V₂) value-σ₂≡[+I2]) ∙ p)
-
-    canonicalBool : ∀ V → LogicalRelation BoolTy V
-      → Σ[ b ∈ Bool ] V ≡ quoteBool b
-    canonicalBool V related = Sum.rec
-      (λ (V₁ , V₁-inl≡V) → true ,
-        sym V₁-inl≡V
-        ∙ cong (λ W → seqS W inl') ([1η] V₁ ∙ sym ([1η] idS))
-        ∙ IdLS inl')
-      (λ (V₂ , V₂-inr≡V) → false ,
-        sym V₂-inr≡V
-        ∙ cong (λ W → seqS W inr') ([1η] V₂ ∙ sym ([1η] idS))
-        ∙ IdLS inr')
-      (inspect-Bool V related)
-
-  RawFBool : Tm tt UnitTy ([F] BoolTy) → Type ℓ-zero
-  RawFBool M =
-    Σ[ (s , [ret]⟨s⟩≡M) ∈ fiber
-      (recFSA-f
-        (Tm tt UnitTy BoolTy)
-        (StateAlgEff UnitTy ([F] BoolTy))
-        (λ V → seqS V [ret]'))
-      M ]
-      (∀ b → Σ[ q ∈ Bool ] s b .snd ≡ quoteBool q)
-
-  raw-FBool : ∀ M → RawFBool M
-  raw-FBool M .fst .fst b .fst = canonical M .fst b .fst
-  raw-FBool M .fst .fst b .snd = LRTerm {Γ = BoolTy} (canonical M .fst b .snd)
-  raw-FBool M .fst .snd = canonical M .snd
-  raw-FBool M .snd b = canonicalBool _ (canonical M .fst b .snd , refl)
+    canonicalBool : ∀ V → fiber (LRTerm {Γ = BoolTy}) V → fiber quoteBool V
+    canonicalBool V (inl V₁ , p) = true ,
+      sym (IdLS inl')
+      ∙ cong (λ W → seqS W inl') ([1η] idS ∙ sym ([1η] V₁))
+      ∙ cong (seqS V₁) (sym value-σ₁≡[+I1])
+      ∙ p
+    canonicalBool V (inr V₂ , p) = false ,
+      sym (IdLS inr')
+      ∙ cong (λ W → seqS W inr') ([1η] idS ∙ sym ([1η] V₂))
+      ∙ cong (seqS V₂) (sym value-σ₂≡[+I2])
+      ∙ p
 
   interpretFreeStateBool :
     ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩
@@ -201,33 +170,20 @@ module BoolStateSyntax where
     (StateAlgEff UnitTy ([F] BoolTy))
     (λ b → seqS (quoteBool b) [ret])
 
-  private
-    rawState : ∀ {M} → RawFBool M
-      → Bool → Bool × Tm tt UnitTy BoolTy
-    rawState raw = raw .fst .fst
-
-    rawRelated : ∀ {M} (raw : RawFBool M) b
-      → Σ[ q ∈ Bool ] rawState raw b .snd ≡ quoteBool q
-    rawRelated raw = raw .snd
-
-    realizeRaw : ∀ {M} (raw : RawFBool M)
-      → fiber interpretFreeStateBool M
-    realizeRaw raw .fst b .fst = rawState raw b .fst
-    realizeRaw raw .fst b .snd = rawRelated raw b .fst
-    realizeRaw raw .snd =
-      -- this would be a one-liner if not for the reind in [ret]'.
-      cong₂ [rd]
-        (cong ([wt] (rawState raw true .fst))
-          (cong₂ seqS
-            (sym (rawRelated raw true .snd)) (sym [ret]'≡ret)))
-        (cong ([wt] (rawState raw false .fst))
-          (cong₂ seqS
-            (sym (rawRelated raw false .snd)) (sym [ret]'≡ret)))
-      ∙ raw .fst .snd
-
-  closed-FBool-surjective : ∀ M →
-    fiber interpretFreeStateBool M
-  closed-FBool-surjective M = realizeRaw (raw-FBool M)
+  closed-FBool-surjective : ∀ M → fiber interpretFreeStateBool M
+  closed-FBool-surjective M .fst b =
+    can .fst b .fst , canonicalBool _ (can .fst b .snd , refl) .fst
+    where can = canonical M
+  closed-FBool-surjective M .snd =
+    cong₂ [rd]
+      (cong ([wt] (can .fst true .fst))
+        (cong₂ seqS (canonicalBool _ (can .fst true .snd , refl) .snd)
+          (sym [ret]'≡ret)))
+      (cong ([wt] (can .fst false .fst))
+        (cong₂ seqS (canonicalBool _ (can .fst false .snd , refl) .snd)
+          (sym [ret]'≡ret)))
+    ∙ can .snd
+    where can = canonical M
 
   unquote-FBool : Tm _ UnitTy ([F] BoolTy)
     → ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩

@@ -109,7 +109,7 @@ canonicalBit : E ⊤ Bit → Bool
 canonicalBit t = isInl (can t .fst)
 
 canonicalNat : E ⊤ (↑ nat) → ℕ
-canonicalNat t = can t .fst .snd .fst
+canonicalNat t = can t .fst
 
 bitℕ : Bool → ℕ
 bitℕ true = 1

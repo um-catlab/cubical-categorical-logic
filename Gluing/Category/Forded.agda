@@ -3,6 +3,7 @@ module Gluing.Category.Forded where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Structure
+open import Cubical.Foundations.Equiv using (fiber)
 
 open import Cubical.Data.Quiver.Base as Quiver
 open import Cubical.Data.List as List hiding ([_])
@@ -120,31 +121,21 @@ module Normalization (Q : Quiver ℓC ℓC') where
 
     module _ {o1} where
       private
-        o1-pts : Functor FQ (SET _)
-        o1-pts = FQ [ o1 ,-]
-
-        NF : ∀ {o2} → FQ [ o1 , o2 ] → hSet _
-        NF e = NormalForm e , isSetNormalForm
-
-        S : Section o1-pts (Codomain (SET (ℓ-max ℓC ℓC')))
+        S : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
         S = Free.elimLocal Q (Codomain (SET (ℓ-max ℓC ℓC')))
-          ⦃ CodomainReind (SET (ℓ-max ℓC ℓC')) ⦄ o1-pts (record
-          { _$gᴰ_ = λ o → Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ o ⟆} NF
-          ; _<$g>ᴰ_ = λ m → mk _ {X = o1-pts ⟅ Q .snd .dom m ⟆}
-              {Y = o1-pts ⟅ Q .snd .cod m ⟆} {h = o1-pts ⟪ ⇑ Q m ⟫}
-              {P = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .dom m ⟆} NF}
-              {Q = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .cod m ⟆} NF} λ z →
-              (_ , cons m (z .fst) Eq.refl Eq.refl (z .snd)) , refl })
+          ⦃ CodomainReind (SET (ℓ-max ℓC ℓC')) ⦄ (FQ [ o1 ,-]) (record
+          { _$gᴰ_ = λ o →
+            (Σ _ NormalForm , isSetΣ FQ.isSetHom (λ _ → isSetNormalForm)) , fst
+          ; _<$g>ᴰ_ = λ m →
+            (λ (e , nf) → e ⋆ₑ ⇑ Q m , cons m e Eq.refl Eq.refl nf) , refl })
 
-      normalizeCod : ∀ {o2} (e : FQ [ o1 , o2 ])
-        → Fib _ {Y = o1-pts ⟅ o2 ⟆} (S .F-obᴰ o2) e
+      normalizeCod : ∀ {o2} (e : FQ [ o1 , o2 ]) → fiber {A = Σ _ NormalForm} fst e
       normalizeCod = canonicalize {ℓC = ℓC} {ℓC' = ℓ-max ℓC ℓC'} {C = FQ} o1 S
         ((FQ.id , nil Eq.refl Eq.refl) , refl)
 
       normalForm : ∀ {o2} (e : FQ [ o1 , o2 ]) → List (Q .snd .mor)
       normalForm e = forget (normalizeCod e .fst .snd)
 
-      -- The main theorem/construction
       normalize : ∀ {o2} → (e : FQ [ o1 , o2 ]) → NormalForm e
       normalize e =
         subst NormalForm (normalizeCod e .snd) (normalizeCod e .fst .snd)
@@ -292,39 +283,29 @@ module Example2 where
     non-triviality : ¬ ([t] ≡ [f])
     non-triviality p = true≢false (cong normalize p)
 
-    motive = λ (e : FQ [ ⊤ , b ]) →  (e ≡ [t]) ⊎ (e ≡ [f])
+    CanonicalForm : OB → hSet ℓ-zero
+    CanonicalForm ⊤ = Unit , isSetUnit
+    CanonicalForm b = Bool , isSetBool
 
-    canonicalize-b : ∀ (e : FQ [ ⊤ , b ]) → (e ≡ [t]) ⊎ (e ≡ [f])
-    canonicalize-b e = Fib→⊎ (canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero}
-      {C = FQ} ⊤ Canonicalize
-      ((FQ .id , refl) , refl) e)
+    quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FQ [ ⊤ , o ]
+    quoteCanonicalForm {⊤} _ = FQ .id
+    quoteCanonicalForm {b} = if_then [t] else [f]
+
+    canonicalize-b : ∀ (e : FQ [ ⊤ , b ]) → fiber quoteCanonicalForm e
+    canonicalize-b = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FQ} ⊤
+      Canonicalize (tt , refl)
       where
-      ⊤-pts : Functor FQ (SET ℓ-zero)
-      ⊤-pts = FQ [ ⊤ ,-]
-
-      ıo : ∀ o → FQ [ ⊤ , o ] → hSet ℓ-zero
-      ıo ⊤ e = (e ≡ FQ .id) , (isProp→isSet (FQ .isSetHom _ _))
-      ıo b e = motive e
-        , isSet⊎ (isProp→isSet (FQ .isSetHom _ _))
-                 ((isProp→isSet (FQ .isSetHom _ _)))
-
-      ıe : ∀ (m : MOR) (e : Exp QUIVER ⊤ (DOM m)) →
-        ⟨ ıo (DOM m) e ⟩ → ⟨ ıo (COD m) (e ⋆⟨ FQ ⟩ (⇑ QUIVER m)) ⟩
-      ıe t e e≡id = inl (cong (comp' FQ [t]) e≡id ∙ FQ .⋆IdL _)
-      ıe f e e≡id = inr (cong (comp' FQ [f]) e≡id ∙ FQ .⋆IdL _)
-
-      Canonicalize : Section ⊤-pts (Codomain (SET ℓ-zero))
+      Canonicalize : Section (FQ [ ⊤ ,-]) (Codomain (SET ℓ-zero))
       Canonicalize = Free.elimLocal QUIVER (Codomain (SET ℓ-zero))
-        ⦃ CodomainReind (SET ℓ-zero) ⦄ ⊤-pts (record
-        { _$gᴰ_ = λ o → Σcmp ℓ-zero {X = ⊤-pts ⟅ o ⟆} (ıo o)
-        ; _<$g>ᴰ_ = λ m → mk ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆} {Y = ⊤-pts ⟅ COD m ⟆}
-            {h = ⊤-pts ⟪ ⇑ QUIVER m ⟫}
-            {P = Σcmp ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆} (ıo (DOM m))}
-            {Q = Σcmp ℓ-zero {X = ⊤-pts ⟅ COD m ⟆} (ıo (COD m))}
-            λ z → (_ , ıe m (z .fst) (z .snd)) , refl })
+        ⦃ CodomainReind (SET ℓ-zero) ⦄ (FQ [ ⊤ ,-]) (record
+        { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
+        ; _<$g>ᴰ_ = λ
+          { t → (λ _ → true) , funExt λ _ → sym (FQ .⋆IdL _)
+          ; f → (λ _ → false) , funExt λ _ → sym (FQ .⋆IdL _)
+          } })
 
     decide : FQ [ ⊤ , b ] → Bool
-    decide e = Sum.rec (λ _ → true) (λ _ → false) (canonicalize-b e)
+    decide e = canonicalize-b e .fst
 
     module Examples where
       _ : decide ((FQ .id ⋆⟨ FQ ⟩ [t]) ⋆⟨ FQ ⟩ FQ .id) ≡ true

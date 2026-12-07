@@ -4,6 +4,9 @@ module Gluing.Terminal where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Structure
+open import Cubical.Foundations.Equiv
+open import Cubical.Functions.Embedding
 
 open import Cubical.Data.Quiver.Base as Quiver
 open import Cubical.Data.Nat as Nat
@@ -119,47 +122,41 @@ boolToExp = if_then [t] else [f]
   n : FQ [ 𝟙 , [b] ] → Bool
   n exp = (sem ⟪ exp ⟫) _
 
-CanonicalForm : FQ [ 𝟙 , [b] ] → Type _
-CanonicalForm = λ e → ([t] ≡ e) ⊎ ([f] ≡ e)
+CanonicalForm : OB → hSet ℓ-zero
+CanonicalForm b = Bool , isSetBool
+CanonicalForm e = ⊥* , isProp→isSet isProp⊥*
 
-isSetCanonicalForm : ∀ {e} → isSet (CanonicalForm e)
-isSetCanonicalForm =
-  isSet⊎ (isProp→isSet (isSetHom FQ _ _)) (isProp→isSet (isSetHom FQ _ _))
+quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FQ [ 𝟙 , inl o ]
+quoteCanonicalForm {b} = boolToExp
+quoteCanonicalForm {e} ()
 
 private
-  Pts : Functor FQ (SET ℓ-zero)
-  Pts = FQ [ 𝟙 ,-]
-
-  CF : FQ [ 𝟙 , [b] ] → hSet ℓ-zero
-  CF exp = CanonicalForm exp , isSetCanonicalForm
-
   const : (g : FQ [ 𝟙 , [b] ]) (x : FQ [ 𝟙 , 𝟙 ]) → g ≡ x ⋆⟨ FQ ⟩ g
   const g x = sym (FQ .⋆IdL _) ∙ cong₂ (seq' FQ) 𝟙extensionality refl
 
-Canonicalize : Section Pts (Codomain (SET ℓ-zero))
-Canonicalize = elimLocal _ _ _ _ (TerminalⱽCodomain (Pts ⟅ 𝟙 ⟆))
-  (λ { e → Σcmp ℓ-zero {X = Pts ⟅ inl e ⟆} λ _ →
-           Empty.⊥* , isProp→isSet isProp⊥*
-     ; b → Σcmp ℓ-zero {X = Pts ⟅ [b] ⟆} CF })
-  λ { t → mk ℓ-zero λ z → (_ , inl (const [t] z)) , refl
-    ; f → mk ℓ-zero λ z → (_ , inr (const [f] z)) , refl
-    ; d → mk ℓ-zero λ z → (_ , refl) }
+Canonicalize : Section (FQ [ 𝟙 ,-]) (Codomain (SET ℓ-zero))
+Canonicalize = elimLocal _ _ _ _ (TerminalⱽCodomain (FQ [ 𝟙 , 𝟙 ] , FQ .isSetHom))
+  (λ o → CanonicalForm o , quoteCanonicalForm)
+  λ { t → (λ _ → true) , funExt (const [t])
+    ; f → (λ _ → false) , funExt (const [f])
+    ; d → _ , refl }
 
-canonicityCod : ∀ exp
-  → Fib ℓ-zero {Y = Pts ⟅ [b] ⟆} (Canonicalize .F-obᴰ [b]) exp
-canonicityCod = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FQ} 𝟙
+canonicity : ∀ exp → fiber boolToExp exp
+canonicity = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FQ} 𝟙
   Canonicalize (FQ .id , refl)
 
-canonicity : ∀ exp → CanonicalForm exp
-canonicity exp = Sum.map (λ p → p ∙ canonicityCod exp .snd)
-  (λ p → p ∙ canonicityCod exp .snd) (canonicityCod exp .fst .snd)
-
 decide : FQ [ 𝟙 , [b] ] → Bool
-decide exp = Sum.rec (λ _ → true) (λ _ → false) (canonicityCod exp .fst .snd)
+decide exp = canonicity exp .fst
 
-canonicalFormUniq : ∀ exp → isContr (CanonicalForm exp)
-canonicalFormUniq exp = canonicity exp , isProp⊎
-  (FQ .isSetHom _ _) (FQ .isSetHom _ _) (λ p q → [t]≠[f] (p ∙ sym q)) _
+canonicalFormUniq : ∀ exp → isContr (fiber boolToExp exp)
+canonicalFormUniq exp = canonicity exp ,
+  isEmbedding→hasPropFibers (injEmbedding (FQ .isSetHom) injective) exp _
+  where
+  injective : ∀ {x y} → boolToExp x ≡ boolToExp y → x ≡ y
+  injective {false} {false} _ = refl
+  injective {false} {true} p = Empty.rec ([t]≠[f] (sym p))
+  injective {true} {false} p = Empty.rec ([t]≠[f] p)
+  injective {true} {true} _ = refl
 
 private
   module Examples where
@@ -167,7 +164,4 @@ private
     _ = refl
 
     _ : decide (!ₑ ⋆ₑ (↑ f)) ≡ false
-    _ = refl
-
-    _ : canonicityCod (!ₑ ⋆ₑ (↑ f)) .fst .fst ≡ (idₑ ⋆ₑ !ₑ) ⋆ₑ (↑ f)
     _ = refl

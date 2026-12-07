@@ -3,6 +3,7 @@ module Gluing.CartesianCategory where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Relation.Nullary hiding (⟪_⟫)
 open import Cubical.Data.Nat
 open import Cubical.Data.Nat.Properties
@@ -100,51 +101,30 @@ module _ where
     n : FREECC.C [ 𝟙 , [ans] ] → Bool
     n e = (sem ⟪ e ⟫) tt*
 
-  CanonicalForm : FREECC.C [ 𝟙 , [ans] ] → Type ℓ-zero
-  CanonicalForm e = ([t] ≡ e) ⊎ ([f] ≡ e)
-
-  isSetCanonicalForm : ∀ {e} → isSet (CanonicalForm e)
-  isSetCanonicalForm {e = e} = isSet⊎
-    (isProp→isSet (FREECC.C .isSetHom [t] e))
-    (isProp→isSet (FREECC.C .isSetHom [f] e))
-
-  pts : Functor FREECC.C (SET ℓ-zero)
-  pts = FREECC.C [ 𝟙 ,-]
+  quoteBool : Bool → FREECC.C [ 𝟙 , [ans] ]
+  quoteBool = if_then [t] else [f]
 
   private
-    CF : FREECC.C [ 𝟙 , [ans] ] → hSet ℓ-zero
-    CF e = CanonicalForm e , isSetCanonicalForm {e = e}
-
     const : ∀ {o} (g : FREECC.C [ 𝟙 , o ]) (e : FREECC.C [ 𝟙 , 𝟙 ])
       → g ≡ e ⋆⟨ FREECC.C ⟩ g
     const g e =
       sym (FREECC.C .⋆IdL _) ∙ cong₂ (seq' FREECC.C) 𝟙extensionality refl
 
-  Canonicalize : Section pts (Codomain (SET ℓ-zero))
-  Canonicalize = elimLocal QUIVER pts (SETCodCCⱽ {ℓ-zero}) (mkInterpᴰ
-    (λ { ans → Σcmp ℓ-zero {X = pts ⟅ [ans] ⟆} CF })
-    (λ { t,f → mk ℓ-zero λ z →
-      let p = z ⋆⟨ FREECC.C ⟩ ↑ₑ t,f in
-      (((((p ⋆⟨ FREECC.C ⟩ Exp.π₁
-            , inl (const [t] z ∙ sym (FREECC.C .⋆Assoc _ _ _)))
-          , p) , refl)
-        , (((p ⋆⟨ FREECC.C ⟩ Exp.π₂
-            , inr (const [f] z ∙ sym (FREECC.C .⋆Assoc _ _ _)))
-          , p) , refl))
-        , refl)
+  Canonicalize : Section (FREECC.C [ 𝟙 ,-]) (Codomain (SET ℓ-zero))
+  Canonicalize = elimLocal QUIVER (FREECC.C [ 𝟙 ,-]) (SETCodCCⱽ {ℓ-zero})
+    (mkInterpᴰ (λ { ans → (Bool , isSetBool) , quoteBool })
+    (λ { t,f → (λ z → let p = z ⋆⟨ FREECC.C ⟩ ↑ₑ t,f in
+      ((((true , p) , const [t] z ∙ sym (FREECC.C .⋆Assoc _ _ _))
+      , ((false , p) , const [f] z ∙ sym (FREECC.C .⋆Assoc _ _ _)))
+      , refl))
       , refl }))
 
-  canonicityCod : ∀ e
-    → Fib ℓ-zero {Y = pts ⟅ [ans] ⟆} (Canonicalize .F-obᴰ [ans]) e
-  canonicityCod = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FREECC.C} 𝟙
+  canonicity : ∀ e → fiber quoteBool e
+  canonicity = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FREECC.C} 𝟙
     Canonicalize (FREECC.C .id , refl)
 
-  canonicity : ∀ e → CanonicalForm e
-  canonicity e = Sum.map (λ p → p ∙ canonicityCod e .snd)
-    (λ p → p ∙ canonicityCod e .snd) (canonicityCod e .fst .snd)
-
   decide : FREECC.C [ 𝟙 , [ans] ] → Bool
-  decide e = Sum.rec (λ _ → true) (λ _ → false) (canonicityCod e .fst .snd)
+  decide e = canonicity e .fst
 
   private
     module Examples where

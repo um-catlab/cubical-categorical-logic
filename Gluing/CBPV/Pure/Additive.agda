@@ -10,7 +10,7 @@ open import Cubical.Foundations.Structure
 
 open import Cubical.Prop
 
-open import Cubical.Data.Bool using (Bool ; true ; false)
+open import Cubical.Data.Bool using (Bool ; true ; false ; if_then_else_)
 open import Cubical.Data.Sum as Sum
 open import Cubical.Data.Unit
 
@@ -60,30 +60,24 @@ module AdditiveGluing
 
   module FundLem
     (ı-Ob : ∀ {k} (X : BaseTy k)
-      → Tm {k₁ = 𝒱} {k₂ = k} tt I (gen {k = k} X)
-      → hSet L)
+      → Categoryᴰ.ob[ Codomain (SET L) ] (Tm {k₁ = 𝒱} {k₂ = k} tt I (gen X) , isSetTm))
     where
     LR : ∀ {k} (Γ : Ob k) → Categoryᴰ.ob[ Codomain (SET L) ] (_ , isSetTm)
-    LR = LocalElim.local-obᴰ pts (SetAddCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄
-      λ X → Σcmp L (ı-Ob X)
+    LR = LocalElim.local-obᴰ pts (SetAddCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄ ı-Ob
 
     module _
       (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
-        → ∀ (M : Tm tt I Γ)
-        → Fib L (LR Γ) M → Fib L (LR Δ) (seqS M (gen f)))
+        → SetCBPVCod L [ ı k≤ , pts .F-homᴰ (gen f) ][ LR Γ , LR Δ ])
       where
       fund-lemma : Section (∫F pts) (SetCBPVCod L)
       fund-lemma =
-        LocalElim.localElim pts (SetAddCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄
-          (λ X → Σcmp L (ı-Ob X))
-          λ f → mk L λ z → ı-Fun f _ (z , refl)
+        LocalElim.localElim pts (SetAddCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄ ı-Ob ı-Fun
 
       canonical : ∀ {k} {Γ : Ob k} (M : Tm tt I Γ)
-        → Fib L (LR I) idS → Fib L {Y = _ , isSetTm} (LR Γ) M
-      canonical M lem .fst =
-        pt L (fund-lemma .F-homᴰ (_ , M)) (lem .fst) .fst
+        → fiber (LR I .snd) idS → fiber (LR Γ .snd) M
+      canonical M lem .fst = fund-lemma .F-homᴰ (_ , M) .fst (lem .fst)
       canonical M lem .snd =
-        pt L (fund-lemma .F-homᴰ (_ , M)) (lem .fst) .snd
+        funExt⁻ (fund-lemma .F-homᴰ (_ , M) .snd) (lem .fst)
         ∙ cong (λ N → seqS N M) (lem .snd)
         ∙ IdLS M
 
@@ -109,6 +103,9 @@ module EZ-Can where
   tru = inl'
   fls = inr'
 
+  quoteBool : Bool → Tm tt [1] BoolTy
+  quoteBool b = if b then tru else fls
+
   module G = AdditiveGluing BaseTy FUN [1]
 
   open G.FundLem (λ ())
@@ -118,7 +115,7 @@ module EZ-Can where
   LogicalRelation = LR
 
   fundamentalAt : ∀ {k} {Γ : Ob k} (M : Tm tt [1] Γ)
-    → Fib ℓ-zero (LogicalRelation Γ) M
+    → fiber (LogicalRelation Γ .snd) M
   fundamentalAt M = canonical (λ ()) M (idS , refl)
 
   private
@@ -130,12 +127,6 @@ module EZ-Can where
     [ret]'≡ret = cong snd
       (Cop.reind-filler⁻ _
       ∙ Cop.≡in {pth = refl} (IdRS [ret]))
-
-  RawFBool : Tm tt [1] ([F] BoolTy) → Type ℓ-zero
-  RawFBool M = Fib ℓ-zero {Y = _ , isSetTm} (LogicalRelation ([F] BoolTy)) M
-
-  raw-FBool : ∀ M → RawFBool M
-  raw-FBool M = canonical (λ ()) M (idS , refl)
 
   private
     value-σ₁≡[+I1] :
@@ -152,41 +143,27 @@ module EZ-Can where
       (Cop.reind-filler⁻ (Category.⋆IdR (KIND ^op) _)
       ∙ Cop.≡in {pth = refl} (IdRS [+I2]))
 
-    CanonicalBool : Tm tt [1] BoolTy → Type ℓ-zero
-    CanonicalBool V =
-      fiber (λ (V₁ : Tm tt [1] [1]) → seqS V₁ inl') V
-      ⊎ fiber (λ (V₂ : Tm tt [1] [1]) → seqS V₂ inr') V
-
-    inspect-Bool : ∀ V → Fib ℓ-zero (LogicalRelation BoolTy) V
-      → CanonicalBool V
-    inspect-Bool V (inl V₁ , p) =
-      inl (V₁ , sym (cong (seqS V₁) value-σ₁≡[+I1]) ∙ p)
-    inspect-Bool V (inr V₂ , p) =
-      inr (V₂ , sym (cong (seqS V₂) value-σ₂≡[+I2]) ∙ p)
-
-  FCanonical→Canonical : ∀ {M} → RawFBool M
-    → (M ≡ seqS tru [ret]) ⊎ (M ≡ seqS fls [ret])
-  FCanonical→Canonical (related , e≡M) = Sum.rec
-    (λ (V₁ , V₁-inl≡V) → inl
-      ( sym e≡M
-      ∙ cong₂ seqS
-          ( sym V₁-inl≡V
-          ∙ cong (λ W → seqS W inl') ([1η] V₁ ∙ sym ([1η] idS))
-          ∙ IdLS inl')
-          [ret]'≡ret))
-    (λ (V₂ , V₂-inr≡V) → inr
-      ( sym e≡M
-      ∙ cong₂ seqS
-          ( sym V₂-inr≡V
-          ∙ cong (λ W → seqS W inr') ([1η] V₂ ∙ sym ([1η] idS))
-          ∙ IdLS inr')
-          [ret]'≡ret))
-    (inspect-Bool _ (related , refl))
+    canonicalBool : ∀ V → fiber (LogicalRelation BoolTy .snd) V
+      → fiber quoteBool V
+    canonicalBool V (inl V₁ , p) = true ,
+      sym (IdLS inl')
+      ∙ cong (λ W → seqS W inl') ([1η] idS ∙ sym ([1η] V₁))
+      ∙ cong (seqS V₁) (sym value-σ₁≡[+I1])
+      ∙ p
+    canonicalBool V (inr V₂ , p) = false ,
+      sym (IdLS inr')
+      ∙ cong (λ W → seqS W inr') ([1η] idS ∙ sym ([1η] V₂))
+      ∙ cong (seqS V₂) (sym value-σ₂≡[+I2])
+      ∙ p
 
   AllCanonical : ∀ ((_ , M) :
     (∫C (AddCBPV .fst .fst)) [ (𝒱 , [1]) , (𝒞 , [F] BoolTy) ])
-    → (M ≡ seqS tru [ret]) ⊎ (M ≡ seqS fls [ret])
-  AllCanonical (_ , M) = FCanonical→Canonical (raw-FBool M)
+    → fiber (λ b → seqS (quoteBool b) [ret]) M
+  AllCanonical (_ , M) =
+    b .fst , cong₂ seqS (b .snd) (sym [ret]'≡ret) ∙ can .snd
+    where
+    can = fundamentalAt M
+    b = canonicalBool _ (can .fst , refl)
 
 private
   module Examples where
@@ -194,18 +171,14 @@ private
     open CBPV BaseTy
     open Terms FUN
 
-    isInl : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} → A ⊎ B → Bool
-    isInl (inl _) = true
-    isInl (inr _) = false
-
-    _ : isInl (AllCanonical
-      (_ , seqS fls ([+E] (seqS fls [ret]) (seqS tru [ret])))) ≡ true
+    _ : AllCanonical
+      (_ , seqS fls ([+E] (seqS fls [ret]) (seqS tru [ret]))) .fst ≡ true
     _ = refl
 
-    _ : isInl (AllCanonical (_ , seqS ([×I] fls tru) (seqS [×π2] [ret])))
+    _ : AllCanonical (_ , seqS ([×I] fls tru) (seqS [×π2] [ret])) .fst
       ≡ true
     _ = refl
 
-    _ : isInl (AllCanonical
-      (_ , seqS ([&I] (seqS tru [ret]) (seqS fls [ret])) [&π2])) ≡ false
+    _ : AllCanonical
+      (_ , seqS ([&I] (seqS tru [ret]) (seqS fls [ret])) [&π2]) .fst ≡ false
     _ = refl

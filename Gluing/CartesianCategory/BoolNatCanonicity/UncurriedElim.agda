@@ -78,76 +78,55 @@ module _ where
   ＂ zero ＂ = [ze]
   ＂ suc n ＂ = ＂ n ＂ ⋆ₑ [su]
 
-  CanonicalFormBool : [bool] → hSet ℓ-zero
-  CanonicalFormBool e =
-    ((e ≡ [t]) ⊎ (e ≡ [f])) ,
-    isSet⊎ (isProp→isSet (FREECC.isSetHom _ _))
-           (isProp→isSet (FREECC.isSetHom _ _))
+  CanonicalForm : OB → hSet ℓ-zero
+  CanonicalForm bool = Bool , isSetBool
+  CanonicalForm nat = ℕ , isSetℕ
 
-  CanonicalFormNat : [nat] → hSet ℓ-zero
-  CanonicalFormNat e =
-    fiber ＂_＂ e ,
-    isSetΣ isSetℕ (λ _ → isProp→isSet (FREECC.isSetHom _ _))
-
-  Pts : Functor FREECC.C (SET ℓ-zero)
-  Pts = FREECC.C [ ⊤ ,-]
+  quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FREECC.Hom[ ⊤ , ↑ o ]
+  quoteCanonicalForm {bool} true = [t]
+  quoteCanonicalForm {bool} false = [f]
+  quoteCanonicalForm {nat} n = ＂ n ＂
 
   private
-
     constOnTop : ∀ {o} (e : FREECC.Hom[ ⊤ , ⊤ ]) (g : FREECC.Hom[ ⊤ , o ])
       → e ⋆ₑ g ≡ g
     constOnTop e g =
       cong₂ _⋆ₑ_ (⊤→⊤IsId FREECC.term e) refl ∙ FREECC.⋆IdL _
 
-  S : Section Pts (Codomain (SET ℓ-zero))
-  S = FreeCC.elimLocal ×QUIVER Pts SETCodCCⱽ (mkInterpᴰ
-    (λ { bool → Σcmp ℓ-zero CanonicalFormBool
-       ; nat → Σcmp ℓ-zero CanonicalFormNat })
-    λ { tr → mk ℓ-zero λ z → (_ , inl (constOnTop z [t])) , refl
-      ; fl → mk ℓ-zero λ z → (_ , inr (constOnTop z [f])) , refl
-      ; ze → mk ℓ-zero λ z →
-          (_ , 0 , sym (constOnTop z [ze])) , refl
-      ; su → mk ℓ-zero λ z →
-          (_ , suc (z .snd .fst) , cong₂ _⋆ₑ_ (z .snd .snd) refl) , refl
+  S : Section (FREECC.C [ ⊤ ,-]) (Codomain (SET ℓ-zero))
+  S = FreeCC.elimLocal ×QUIVER (FREECC.C [ ⊤ ,-])
+    SETCodCCⱽ (mkInterpᴰ
+    (λ o → CanonicalForm o , quoteCanonicalForm)
+    λ { tr → (λ _ → true) , funExt λ z → sym (constOnTop z [t])
+      ; fl → (λ _ → false) , funExt λ z → sym (constOnTop z [f])
+      ; ze → (λ _ → 0) , funExt λ z → sym (constOnTop z [ze])
+      ; su → suc , refl
       })
 
-  can : ∀ {o} (e : FREECC.Hom[ ⊤ , o ])
-    → Fib ℓ-zero {Y = Pts ⟅ o ⟆} (S .F-obᴰ o) e
+  can : ∀ {o} (e : FREECC.Hom[ ⊤ , ↑ o ]) → fiber quoteCanonicalForm e
   can = canonicalize ⊤ S (_ , refl)
 
-  canonNat : [nat] → ℕ
-  canonNat e = can e .fst .snd .fst
-
-  ⟦-⟧SET : Functor FREECC.C (SET ℓ-zero)
-  ⟦-⟧SET = FreeCC.rec ×QUIVER SETCC (mkInterpᴰ
-    (λ { bool → Bool , isSetBool ; nat → ℕ , isSetℕ })
-    λ { tr → λ _ → true ; fl → λ _ → false
-      ; ze → λ _ → 0 ; su → suc })
-
-  evalBool : [bool] → Bool
-  evalBool e = ⟦-⟧SET .F-hom e tt*
-
-  evalNat : [nat] → ℕ
-  evalNat e = ⟦-⟧SET .F-hom e tt*
-
-  evalNat-＂_＂ : ∀ n → evalNat ＂ n ＂ ≡ n
+  evalNat-＂_＂ : ∀ n → can ＂ n ＂ .fst ≡ n
   evalNat-＂_＂ zero = refl
   evalNat-＂_＂ (suc n) = cong suc (evalNat-＂_＂ n)
 
   canonicity-bool : Iso [bool] Bool
-  canonicity-bool = BoolIso.canonicity-bool [t] [f] evalBool refl refl
-    (λ e → Fib→⊎ (can e))
+  canonicity-bool .Iso.fun e = can e .fst
+  canonicity-bool .Iso.inv = quoteCanonicalForm
+  canonicity-bool .Iso.sec false = refl
+  canonicity-bool .Iso.sec true = refl
+  canonicity-bool .Iso.ret e = can e .snd
 
   canonicity-nat : Iso [nat] ℕ
-  canonicity-nat = NatIso.canonicity-nat ＂_＂ evalNat evalNat-＂_＂
-    (λ e → Fib→fiber ＂_＂ (can e))
+  canonicity-nat .Iso.fun e = can e .fst
+  canonicity-nat .Iso.inv = quoteCanonicalForm
+  canonicity-nat .Iso.sec = evalNat-＂_＂
+  canonicity-nat .Iso.ret e = can e .snd
 
   private
     module Examples where
-      _ : canonNat (((＂ 1 ＂ FREECC.,p [t]) ⋆ₑ FREECC.π₁) ⋆ₑ [su]) ≡ 2
+      _ : can (((＂ 1 ＂ FREECC.,p [t]) ⋆ₑ FREECC.π₁) ⋆ₑ [su]) .fst ≡ 2
       _ = refl
 
-      _ : Sum.rec (λ _ → true) (λ _ → false)
-            (Fib→⊎ (can (([f] FREECC.,p ＂ 0 ＂) ⋆ₑ FREECC.π₁)))
-        ≡ false
+      _ : can (([f] FREECC.,p ＂ 0 ＂) ⋆ₑ FREECC.π₁) .fst ≡ false
       _ = refl

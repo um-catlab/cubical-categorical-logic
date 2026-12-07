@@ -8,7 +8,6 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (Bool ; true ; false)
 open import Cubical.Data.Nat
 open import Cubical.Data.List
-open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (Vertex to Kind; l to 𝒱; r to 𝒞)
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.Additive
@@ -18,13 +17,9 @@ open EZ-Can
 open CBPV BaseTy
 open Terms FUN
 
-isInl : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} → A ⊎ B → Bool
-isInl (inl _) = true
-isInl (inr _) = false
-
 -- run a closed computation by canonicity
 runBool : Tm _ [1] ([F] BoolTy) → Bool
-runBool M = isInl (AllCanonical (_ , M))
+runBool M = AllCanonical (_ , M) .fst
 
 -- a string of n bits as n nested binary sums
 BitString : ℕ → Ob 𝒱

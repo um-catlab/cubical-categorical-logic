@@ -3,6 +3,7 @@ module Gluing.BiCartesianClosedCategory.FlipperParametricity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Equiv using (fiber)
 
 open import Cubical.Data.Bool
 import Cubical.Data.Empty as Empty
@@ -19,6 +20,7 @@ open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.Sets.Properties
 open import Cubical.Categories.Limits.BiCartesianClosed.Base
+open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Forded as FreeBiCCC
@@ -98,43 +100,35 @@ module _ where
     interpretation FlipperQuiver SETBiCCC SETCodBCCCⱽ
       InterpNatData
 
-  BoolNatRelationOb : ∀ o →
-    (pointwise FlipperQuiver SETBiCCC SETCodBCCCⱽ
-      InterpBoolData InterpNatData) .fst .F-ob (↑ o) .fst →
-    hSet ℓ-zero
-  BoolNatRelationOb X (b , n) =
-    (evenb n ≡ b) , isProp→isSet (isSetBool _ _)
+  BoolNatRelationOb : ∀ o → Categoryᴰ.ob[ Codomain (SET ℓ-zero) ]
+    ((pointwise FlipperQuiver SETBiCCC SETCodBCCCⱽ
+      InterpBoolData InterpNatData) .fst .F-ob (↑ o))
+  BoolNatRelationOb X = (ℕ , isSetℕ) , λ n → evenb n , n
 
-  readRelation : ∀ b n → evenb n ≡ b →
-    Fib ℓ-zero
+  readRelation : ∀ n →
+    fiber
       (FreeBiCCC.elimOb FlipperQuiver
         (FreeBiCCC.elimLocalMotive FlipperQuiver
           (pointwise FlipperQuiver SETBiCCC SETCodBCCCⱽ
             InterpBoolData InterpNatData)
           SETCodBCCCⱽ)
-        (λ o → Σcmp ℓ-zero (BoolNatRelationOb o))
-        (+×⇒Quiver.cod FlipperQuiver read))
+        BoolNatRelationOb
+        (+×⇒Quiver.cod FlipperQuiver read) .snd)
       ((pointwise FlipperQuiver SETBiCCC SETCodBCCCⱽ
         InterpBoolData InterpNatData) .fst .F-hom
-        (↑ₑ FlipperQuiver read) (b , n))
-  readRelation b zero p =
-    inl (tt* , lift tt)
-    , cong (λ b' → (if b' then inl tt* else inr tt*) , inl (lift tt)) p
-  readRelation b (suc zero) p =
-    inr (tt* , lift tt)
-    , cong (λ b' → (if b' then inl tt* else inr tt*) , inr (lift tt)) p
-  readRelation b (suc (suc n)) p = readRelation b n p
+        (↑ₑ FlipperQuiver read) (evenb n , n))
+  readRelation zero = inl (tt* , lift tt) , refl
+  readRelation (suc zero) = inr (tt* , lift tt) , refl
+  readRelation (suc (suc n)) = readRelation n
 
   BoolNatRelationGenerators :
     LogicalRelationGenerators FlipperQuiver SETBiCCC SETCodBCCCⱽ
       InterpBoolData InterpNatData
   BoolNatRelationGenerators =
-    FreeBiCCC.mkElimInterpᴰ (λ o → Σcmp ℓ-zero (BoolNatRelationOb o))
-      λ { init → mk ℓ-zero λ z → (_ , refl) , refl
-        ; flip → mk ℓ-zero λ z →
-            (_ , evenb-suc (z .fst .snd) ∙ cong not (z .snd)) , refl
-        ; read → mk ℓ-zero λ z →
-            readRelation (z .fst .fst) (z .fst .snd) (z .snd) }
+    FreeBiCCC.mkElimInterpᴰ BoolNatRelationOb
+      λ { init → (λ _ → zero) , refl
+        ; flip → suc , funExt λ n → ΣPathP (evenb-suc n , refl)
+        ; read → (λ n → readRelation n .fst) , funExt λ n → readRelation n .snd }
 
   FlipperLogicalRelation =
     logicalRelation FlipperQuiver SETBiCCC SETCodBCCCⱽ
@@ -175,7 +169,7 @@ module _ where
         ⋆ₑ ↑ₑ FlipperQuiver read
 
       _ : isInl
-        (pt ℓ-zero (FlipperLogicalRelation .F-homᴰ client) (tt* , tt*) .fst)
+        (FlipperLogicalRelation .F-homᴰ client .fst (tt* , tt*))
         ≡ false
       _ = refl
 

@@ -50,10 +50,6 @@ module _
       logicalRelation Q (SETBiCCC {ℓ}) (SETCodBCCCⱽ {ℓ})
         I J generators
 
-    adjust : ∀ {Y : hSet ℓ} {R} {y y' : ⟨ Y ⟩}
-      → Fib ℓ {Y = Y} R y → y ≡ y' → Fib ℓ R y'
-    adjust (u , p) q = u , p ∙ q
-
     inlPath : ∀ {ℓa ℓb} {X X' : Type ℓa} {Y Y' : Type ℓb} {a x b y}
       → Path ((X ⊎ Y) Σ× (X' ⊎ Y')) (inl a , inl b) (inl x , inl y)
       → (a , b) ≡ (x , y)
@@ -116,7 +112,7 @@ module _
     (A : BiCCCExpr Empty.⊥) →
     {x : ⟨ Left .fst .F-ob (embedClosed A) ⟩}
     {y : ⟨ Right .fst .F-ob (embedClosed A) ⟩} →
-    Fib ℓ (LR .F-obᴰ (embedClosed A)) (x , y) →
+    fiber (LR .F-obᴰ (embedClosed A) .snd) (x , y) →
     PathP (λ i → closedInterpretation≡ A i) x y
 
   identityExtension⁻ :
@@ -124,7 +120,7 @@ module _
     (x : ⟨ Left .fst .F-ob (embedClosed A) ⟩)
     (y : ⟨ Right .fst .F-ob (embedClosed A) ⟩) →
     PathP (λ i → closedInterpretation≡ A i) x y →
-    Fib ℓ (LR .F-obᴰ (embedClosed A)) (x , y)
+    fiber (LR .F-obᴰ (embedClosed A) .snd) (x , y)
 
   identityExtensionFib (↑ ())
   identityExtensionFib ⊤ {tt*} {tt*} _ = refl
@@ -154,17 +150,17 @@ module _
   identityExtensionFib (A ⇒ B) {f} {g} (w , p) =
     funExtDep λ {x}{y} q →
       identityExtensionFib B
-        (pt ℓ (LR .F-homᴰ (FreeBiCCC.eval' {Q = Q}))
-          ((((w , (f , x) , (g , y)) , p)
+        (mapFiber (LR .F-homᴰ (FreeBiCCC.eval' {Q = Q}))
+          (((((w , (f , x) , (g , y)) , p)
             , (identityExtension⁻ A x y q .fst , (f , x) , (g , y))
             , identityExtension⁻ A x y q .snd)
-          , refl))
+          , refl) , refl))
 
   identityExtension :
     (A : BiCCCExpr Empty.⊥) →
     (x : ⟨ Left .fst .F-ob (embedClosed A) ⟩)
     (y : ⟨ Right .fst .F-ob (embedClosed A) ⟩) →
-    Fib ℓ (LR .F-obᴰ (embedClosed A)) (x , y) →
+    fiber (LR .F-obᴰ (embedClosed A) .snd) (x , y) →
     PathP (λ i → closedInterpretation≡ A i) x y
   identityExtension A x y r = identityExtensionFib A r
 
@@ -179,55 +175,36 @@ module _
      , refl)
     , refl
   identityExtension⁻ (A + B) (inl x) (inl y) r =
-    adjust {Y = Pw .F-ob (embedClosed (A + B))}
-      {R = LR .F-obᴰ (embedClosed (A + B))}
-      (pt ℓ {X = Pw .F-ob (embedClosed A)}
-        {Y = Pw .F-ob (embedClosed (A + B))}
-        {h = Pw .F-hom (FreeBiCCC.σ₁' {Q = Q})}
-        {P = LR .F-obᴰ (embedClosed A)}
-        {Q = LR .F-obᴰ (embedClosed (A + B))}
-        (LR .F-homᴰ (FreeBiCCC.σ₁' {Q = Q}))
-        (identityExtension⁻ A x y (PathP-inl-inj r) .fst))
-      (cong (Pw .F-hom (FreeBiCCC.σ₁' {Q = Q} {Γ = embedClosed A}
-          {Δ = embedClosed B}))
-        (identityExtension⁻ A x y (PathP-inl-inj r) .snd))
+    mapFiber (LR .F-homᴰ (FreeBiCCC.σ₁' {Q = Q}))
+      (identityExtension⁻ A x y (PathP-inl-inj r))
   identityExtension⁻ (A + B) (inr x) (inr y) r =
-    adjust {Y = Pw .F-ob (embedClosed (A + B))}
-      {R = LR .F-obᴰ (embedClosed (A + B))}
-      (pt ℓ {X = Pw .F-ob (embedClosed B)}
-        {Y = Pw .F-ob (embedClosed (A + B))}
-        {h = Pw .F-hom (FreeBiCCC.σ₂' {Q = Q})}
-        {P = LR .F-obᴰ (embedClosed B)}
-        {Q = LR .F-obᴰ (embedClosed (A + B))}
-        (LR .F-homᴰ (FreeBiCCC.σ₂' {Q = Q}))
-        (identityExtension⁻ B x y (PathP-inr-inj r) .fst))
-      (cong (Pw .F-hom (FreeBiCCC.σ₂' {Q = Q} {Γ = embedClosed A}
-          {Δ = embedClosed B}))
-        (identityExtension⁻ B x y (PathP-inr-inj r) .snd))
+    mapFiber (LR .F-homᴰ (FreeBiCCC.σ₂' {Q = Q}))
+      (identityExtension⁻ B x y (PathP-inr-inj r))
   identityExtension⁻ (A + B) (inl x) (inr y) r =
     Empty.rec (PathP-inl≢inr r)
   identityExtension⁻ (A + B) (inr x) (inl y) r =
     Empty.rec (PathP-inr≢inl r)
-  identityExtension⁻ (A ⇒ B) f g r = lamPt
+  identityExtension⁻ (A ⇒ B) f g r =
+    mapFiber (LRMotive.λᴰ {f = FreeBiCCC.eval' {Q = Q}} body) (tt* , refl)
     where
     Point : LRMotive.Cᴰ.ob[ embedClosed (A ⇒ B) ]
-    Point = Σcmp ℓ λ hk → (hk ≡ (f , g)) ,
-      isProp→isSet (pointwise Q (SETBiCCC {ℓ}) (SETCodBCCCⱽ {ℓ}) I J
-        .fst .F-ob (embedClosed (A ⇒ B)) .snd hk (f , g))
+    Point = (Unit* , isSetUnit*) , λ _ → (f , g)
 
     body : Categoryᴰ.Hom[_][_,_] LRMotive.Cᴰ (FreeBiCCC.eval' {Q = Q})
       (LRMotive.bpᴰ Point (LR .F-obᴰ (embedClosed A)) .fst)
       (LR .F-obᴰ (embedClosed B))
-    body = mk ℓ λ ((((pe , ((h , x) , (k , y))) , e₁) , ((rA , _) , e₂)) , e) →
-      adjust
-        (identityExtension⁻ B (f x) (g y)
+    body = (λ z → bodyFiber z .fst) , funExt λ z → bodyFiber z .snd
+      where
+      bodyFiber : ∀ z → fiber (LR .F-obᴰ (embedClosed B) .snd)
+        (Pw .F-hom (FreeBiCCC.eval' {Q = Q})
+          (LRMotive.bpᴰ Point (LR .F-obᴰ (embedClosed A)) .fst .snd z))
+      bodyFiber ((((_ , ((h , x) , (k , y))) , e₁) , ((rA , _) , e₂)) , e) =
+        ie .fst , ie .snd ∙ cong (λ hk → hk .fst x , hk .snd y) e₁
+        where
+        ie = identityExtension⁻ B (f x) (g y)
           (invEq funExtDepEquiv r
             (identityExtensionFib A
-              (rA , e₂ ∙ cong (λ q → q .fst .snd , q .snd .snd) (sym e)))))
-        (cong (λ hk → hk .fst x , hk .snd y) (sym (pe .snd) ∙ e₁))
-
-    lamPt = pt ℓ (LRMotive.λᴰ {f = FreeBiCCC.eval' {Q = Q}} body)
-      ((f , g) , refl)
+              (rA , e₂ ∙ cong (λ q → q .fst .snd , q .snd .snd) (sym e))))
 
   identityExtensionHom :
     (A B : BiCCCExpr Empty.⊥)
@@ -239,8 +216,4 @@ module _
       (Left .fst .F-hom e x) (Right .fst .F-hom e y)
   identityExtensionHom A B e x y p =
     identityExtensionFib B
-      (pt ℓ (LR .F-homᴰ e) (identityExtension⁻ A x y p .fst)
-        .fst
-      , pt ℓ (LR .F-homᴰ e) (identityExtension⁻ A x y p .fst) .snd
-        ∙ cong (pointwise Q (SETBiCCC {ℓ}) (SETCodBCCCⱽ {ℓ}) I J .fst .F-hom e)
-            (identityExtension⁻ A x y p .snd))
+      (mapFiber (LR .F-homᴰ e) (identityExtension⁻ A x y p))

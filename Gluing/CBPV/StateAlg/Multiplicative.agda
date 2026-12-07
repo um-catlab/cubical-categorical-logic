@@ -10,6 +10,7 @@ open import Cubical.Foundations.More
 
 open import Cubical.Prop
 
+open import Cubical.Data.Unit
 open import Cubical.Data.Bool as Bool hiding (elim)
 open import Cubical.Data.Sigma
 
@@ -81,17 +82,14 @@ module BoolStateSyntax where
   quoteBool false = fls
   quoteBool true = tru
 
-  BaseRelation : ∀ {k} (X : BaseTy k)
-    → Tm {k1 = 𝒱} tt (gen 𝟙) (gen X) → Type ℓ-zero
-  BaseRelation 𝟙 V = V ≡ idS
-  BaseRelation BoolTy V = Σ[ b ∈ Bool ] V ≡ quoteBool b
+  CanonicalForm : ∀ {k} → BaseTy k → hSet ℓ-zero
+  CanonicalForm 𝟙 = Unit , isSetUnit
+  CanonicalForm BoolTy = Bool , isSetBool
 
-  hBaseRelation : ∀ {k} (X : BaseTy k)
-    → Tm {k1 = 𝒱} tt (gen 𝟙) (gen X) → hSet ℓ-zero
-  hBaseRelation X V .fst = BaseRelation X V
-  hBaseRelation 𝟙 V .snd = isProp→isSet (isSetTm _ _)
-  hBaseRelation BoolTy V .snd =
-    isSetΣ isSetBool (λ _ → isProp→isSet (isSetTm _ _))
+  quoteCanonicalForm : ∀ {k} {X : BaseTy k} → CanonicalForm X .fst
+    → Tm {k1 = 𝒱} tt (gen 𝟙) (gen X)
+  quoteCanonicalForm {X = 𝟙} _ = idS
+  quoteCanonicalForm {X = BoolTy} = quoteBool
 
   module G = StateAlgGluing BaseTy FUN 𝟙
 
@@ -106,17 +104,15 @@ module BoolStateSyntax where
   baseObject : ∀ {k} (X : BaseTy k)
     → Categoryᴰ.ob[_] (StateAlgCod ℓ-zero)
         (k , G.pts .F-obᴰ (gen X))
-  baseObject 𝟙 = Σcmp ℓ-zero (hBaseRelation 𝟙)
-  baseObject BoolTy = Σcmp ℓ-zero (hBaseRelation BoolTy)
+  baseObject 𝟙 = CanonicalForm 𝟙 , quoteCanonicalForm
+  baseObject BoolTy = CanonicalForm BoolTy , quoteCanonicalForm
 
   fundamentalLemma :
     Section (∫F G.pts) (StateAlgCod ℓ-zero)
   fundamentalLemma =
     Fundamental.localElim baseObject λ where
-      true → (ı tt , λ z → seqS (z .fst) tru , true
-        , cong₂ seqS (z .snd) refl ∙ IdLS tru) , refl
-      false → (ı tt , λ z → seqS (z .fst) fls , false
-        , cong₂ seqS (z .snd) refl ∙ IdLS fls) , refl
+      true → (ı tt , λ _ → true) , ΣPathP (refl , funExt λ _ → sym (IdLS tru))
+      false → (ı tt , λ _ → false) , ΣPathP (refl , funExt λ _ → sym (IdLS fls))
 
   LRCarrier : ∀ {k} (Γ : Ob k) → Type ℓ-zero
   LRCarrier {k = 𝒱} Γ = ⟨ Fundamental.local-obᴰ baseObject Γ .fst ⟩
@@ -126,15 +122,12 @@ module BoolStateSyntax where
   LRTerm {k = 𝒱} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd
   LRTerm {k = 𝒞} {Γ} = Fundamental.local-obᴰ baseObject Γ .snd .fst
 
-  LogicalRelation : ∀ {k} (Γ : Ob k) → Tm tt (gen 𝟙) Γ → Type ℓ-zero
-  LogicalRelation Γ = fiber (LRTerm {Γ = Γ})
-
-  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt (gen 𝟙) Γ) → LogicalRelation Γ M
+  canonical : ∀ {k} {Γ : Ob k} (M : Tm tt (gen 𝟙) Γ) → fiber (LRTerm {Γ = Γ}) M
   canonical {k = 𝒱} M =
-    run .fst .snd (idS , refl) , (λ i → run .snd i .snd (idS , refl)) ∙ IdLS M
+    run .fst .snd tt , (λ i → run .snd i .snd tt) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
   canonical {k = 𝒞} M =
-    run .fst .snd (idS , refl) , (λ i → run .snd i .snd (idS , refl)) ∙ IdLS M
+    run .fst .snd tt , (λ i → run .snd i .snd tt) ∙ IdLS M
     where run = fundamentalLemma .F-homᴰ (_ , M)
 
   private
@@ -147,22 +140,6 @@ module BoolStateSyntax where
       (CBPV^op.reind-filler⁻ _
       ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
 
-  RawFBool : Tm tt (gen 𝟙) ([F] (gen BoolTy)) → Type ℓ-zero
-  RawFBool M =
-    Σ[ (s , [ret]⟨s⟩≡M) ∈ fiber
-      (recFSA-f
-        (Tm tt (gen 𝟙) (gen BoolTy))
-        (StateAlgEff (gen 𝟙) ([F] (gen BoolTy)))
-        (λ V → seqS V [ret]'))
-      M ]
-      (∀ b → Σ[ q ∈ Bool ] s b .snd ≡ quoteBool q)
-
-  raw-FBool : ∀ M → RawFBool M
-  raw-FBool M .fst .fst b .fst = canonical M .fst b .fst
-  raw-FBool M .fst .fst b .snd = canonical M .fst b .snd .fst
-  raw-FBool M .fst .snd = canonical M .snd
-  raw-FBool M .snd b = canonical M .fst b .snd .snd
-
   interpretFreeStateBool :
     ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩
     → Tm tt (gen 𝟙) ([F] (gen BoolTy))
@@ -170,33 +147,14 @@ module BoolStateSyntax where
     (StateAlgEff (gen 𝟙) ([F] (gen BoolTy)))
     (λ b → seqS (quoteBool b) [ret])
 
-  private
-    rawState : ∀ {M} → RawFBool M
-      → Bool → Bool × Tm tt (gen 𝟙) (gen BoolTy)
-    rawState raw = raw .fst .fst
-
-    rawRelated : ∀ {M} (raw : RawFBool M) b
-      → Σ[ q ∈ Bool ] rawState raw b .snd ≡ quoteBool q
-    rawRelated raw = raw .snd
-
-    realizeRaw : ∀ {M} (raw : RawFBool M)
-      → fiber interpretFreeStateBool M
-    realizeRaw raw .fst b .fst = rawState raw b .fst
-    realizeRaw raw .fst b .snd = rawRelated raw b .fst
-    realizeRaw raw .snd =
-      -- this would be a one-liner if not for the reind in [ret]'.
-      cong₂ [rd]
-        (cong ([wt] (rawState raw true .fst))
-          (cong₂ seqS
-            (sym (rawRelated raw true .snd)) (sym [ret]'≡ret)))
-        (cong ([wt] (rawState raw false .fst))
-          (cong₂ seqS
-            (sym (rawRelated raw false .snd)) (sym [ret]'≡ret)))
-      ∙ raw .fst .snd
-
   closed-FBool-surjective : ∀ M →
     fiber interpretFreeStateBool M
-  closed-FBool-surjective M = realizeRaw (raw-FBool M)
+  closed-FBool-surjective M =
+    canonical M .fst ,
+    cong (λ r → recFSA-f Bool (StateAlgEff (gen 𝟙) ([F] (gen BoolTy)))
+      (λ b → seqS (quoteBool b) r) (canonical M .fst)) (sym [ret]'≡ret)
+    ∙ canonical M .snd
+
 
   unquote-FBool : Tm _ (gen 𝟙) ([F] (gen BoolTy)) → ⟨ FreeStateAlgebra (Bool , isSetBool) .fst ⟩
   unquote-FBool M = closed-FBool-surjective M .fst

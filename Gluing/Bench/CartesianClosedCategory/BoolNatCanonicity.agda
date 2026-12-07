@@ -18,7 +18,7 @@ open import Gluing.Bench.CartesianClosedCategory.Church
 
 -- run a closed program by canonicity and read off the result
 toℕ : E ⊤ (Nat N) → ℕ
-toℕ t = canonNat (app decodeNat t)
+toℕ t = can (app decodeNat t) .fst
 
 toBool : E ⊤ (Bool' 𝔹) → Bool
 toBool t = Iso.fun canonicity-bool (app decodeBool t)

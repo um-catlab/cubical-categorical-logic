@@ -66,30 +66,17 @@ module Normalization (Q : Quiver ℓC ℓC') where
     FQ .isSetHom (readBack x) (readBack y) (cong readBack p) (cong readBack q)
       i j
 
-  hasNormalForm' : ∀ {o1 o2} → (e : FQ [ o1 , o2 ])
-    → Σ[ nf ∈ _ ] readBack nf ≡ e
-  hasNormalForm' {o1} e =
-    Fib→fiber readBack (canonicalize {ℓC = ℓC} {ℓC' = ℓ-max ℓC ℓC'} {C = FQ}
-      o1 normalize
-      ((FQ.id , nil , refl) , refl) e)
+  hasNormalForm' : ∀ {o1 o2} → (e : FQ [ o1 , o2 ]) → fiber readBack e
+  hasNormalForm' {o1} = canonicalize o1 normalize (nil , refl)
     where
-    Pts : Functor FQ (SET (ℓ-max ℓC ℓC'))
-    Pts = FQ [ o1 ,-]
-    hasNF : ∀ {o2} → FQ [ o1 , o2 ] → hSet _
-    hasNF e = fiber readBack e
-      , isSetΣ isSetNF' (λ _ → isProp→isSet (FQ .isSetHom _ _))
-    normalize : Section Pts (Codomain (SET (ℓ-max ℓC ℓC')))
+    normalize : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
     normalize = GlobalSectionReindex→SectionChosenReind
-      (Codomain (SET (ℓ-max ℓC ℓC'))) Pts
-      (Free.elim Q (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) Pts)
+      (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
+      (Free.elim Q
+        (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-]))
       (record
-        { _$gᴰ_ = λ o2 → Σcmp (ℓ-max ℓC ℓC') {X = Pts ⟅ o2 ⟆} hasNF
-        ; _<$g>ᴰ_ = λ g → mk (ℓ-max ℓC ℓC') {X = Pts ⟅ Q .snd .dom g ⟆}
-            {Y = Pts ⟅ Q .snd .cod g ⟆} {h = Pts ⟪ ↑ g ⟫}
-            {P = Σcmp (ℓ-max ℓC ℓC') {X = Pts ⟅ Q .snd .dom g ⟆} hasNF}
-            {Q = Σcmp (ℓ-max ℓC ℓC') {X = Pts ⟅ Q .snd .cod g ⟆} hasNF}
-            λ z → (_ , cons g (z .snd .fst) , cong (comp' FQ _) (z .snd .snd))
-              , refl
+        { _$gᴰ_ = λ o2 → (NormalForm' o1 o2 , isSetNF') , readBack
+        ; _<$g>ᴰ_ = λ g → cons g , refl
         }))
 
   -- hasUniqNormalForm' : ∀ {o1 o2} → isEquiv (readBack {o1}{o2})
@@ -170,31 +157,21 @@ module Normalization (Q : Quiver ℓC ℓC') where
 
     -- The main theorem/construction
     normalize : ∀ {o1}{o2} → (e : FQ [ o1 , o2 ]) → NormalForm e
-    normalize {o1} = λ e → subst NormalForm (can e .snd) (can e .fst .snd)
+    normalize {o1} e = subst NormalForm (can e .snd) (can e .fst .snd)
       where
-      o1-pts : Functor FQ (SET (ℓ-max ℓC ℓC'))
-      o1-pts = FQ [ o1 ,-]
-
-      NF : ∀ {o2} → FQ [ o1 , o2 ] → hSet _
-      NF e = NormalForm e , isSetNormalForm
-
-      S : Section o1-pts (Codomain (SET (ℓ-max ℓC ℓC')))
+      S : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
       S = GlobalSectionReindex→SectionChosenReind
-        (Codomain (SET (ℓ-max ℓC ℓC'))) o1-pts
+        (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
         (Free.elim Q
-          (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) o1-pts)
+          (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-]))
         (record
-          { _$gᴰ_ = λ o → Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ o ⟆} NF
-          ; _<$g>ᴰ_ = λ m → mk (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .dom m ⟆}
-              {Y = o1-pts ⟅ Q .snd .cod m ⟆} {h = o1-pts ⟪ ↑ m ⟫}
-              {P = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .dom m ⟆} NF}
-              {Q = Σcmp (ℓ-max ℓC ℓC') {X = o1-pts ⟅ Q .snd .cod m ⟆} NF}
-              λ z → (_ , cons m (z .snd)) , refl }))
+          { _$gᴰ_ = λ o →
+            (Σ _ NormalForm , isSetΣ FQ.isSetHom (λ _ → isSetNormalForm)) , fst
+          ; _<$g>ᴰ_ = λ m → (λ (_ , nf) → _ , cons m nf) , refl
+          }))
 
-      can : ∀ {o2} (e : FQ [ o1 , o2 ]) → Fib _ {Y = o1-pts ⟅ o2 ⟆}
-        (S .F-obᴰ o2) e
-      can = canonicalize {ℓC = ℓC} {ℓC' = ℓ-max ℓC ℓC'} {C = FQ} o1 S
-        ((FQ.id , nil) , refl)
+      can : ∀ {o2} (e : FQ [ o1 , o2 ]) → fiber {A = Σ _ NormalForm} fst e
+      can = canonicalize o1 S ((_ , nil) , refl)
 
     -- uniqNF : ∀ {o1 o2} → (e : FQ [ o1 , o2 ]) → isContr (NormalForm e)
     -- uniqNF = λ e → (normalize e) , lem where
@@ -338,41 +315,32 @@ module Example2 where
     non-triviality : ¬ ([t] ≡ [f])
     non-triviality p = true≢false (cong normalize p)
 
-    motive = λ (e : FQ [ ⊤ , b ]) →  (e ≡ [t]) ⊎ (e ≡ [f])
+    CanonicalForm : OB → hSet ℓ-zero
+    CanonicalForm ⊤ = Unit , isSetUnit
+    CanonicalForm b = Bool , isSetBool
 
-    canonicalize-b : ∀ (e : FQ [ ⊤ , b ]) → (e ≡ [t]) ⊎ (e ≡ [f])
-    canonicalize-b e = Fib→⊎ (canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FQ}
-      ⊤ Canonicalize ((FQ .id , refl) , refl) e)
+    quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FQ [ ⊤ , o ]
+    quoteCanonicalForm {⊤} _ = FQ .id
+    quoteCanonicalForm {b} = if_then [t] else [f]
+
+    canonicalize-b : ∀ (e : FQ [ ⊤ , b ]) → fiber quoteCanonicalForm e
+    canonicalize-b = canonicalize ⊤ Canonicalize (_ , refl)
       where
-      ⊤-pts : Functor FQ (SET ℓ-zero)
-      ⊤-pts = FQ [ ⊤ ,-]
-
-      ıo : ∀ o → FQ [ ⊤ , o ] → hSet ℓ-zero
-      ıo ⊤ e = (e ≡ FQ .id) , (isProp→isSet (FQ .isSetHom _ _))
-      ıo b e = motive e
-        , isSet⊎ (isProp→isSet (FQ .isSetHom _ _))
-                 ((isProp→isSet (FQ .isSetHom _ _)))
-
-      ıe : ∀ (m : MOR) (e : Exp QUIVER ⊤ (DOM m)) →
-        ⟨ ıo (DOM m) e ⟩ → ⟨ ıo (COD m) (e ⋆⟨ FQ ⟩ (↑ m)) ⟩
-      ıe t e e≡id = inl (cong (comp' FQ [t]) e≡id ∙ FQ .⋆IdL _)
-      ıe f e e≡id = inr (cong (comp' FQ [f]) e≡id ∙ FQ .⋆IdL _)
-
-      Canonicalize : Section ⊤-pts (Codomain (SET ℓ-zero))
+      Canonicalize : Section (FQ [ ⊤ ,-]) (Codomain (SET ℓ-zero))
       Canonicalize =
-        GlobalSectionReindex→SectionChosenReind (Codomain (SET ℓ-zero)) ⊤-pts
-        (Free.elim QUIVER (reindexChosenReind (Codomain (SET ℓ-zero)) ⊤-pts)
+        GlobalSectionReindex→SectionChosenReind (Codomain (SET ℓ-zero))
+          (FQ [ ⊤ ,-])
+        (Free.elim QUIVER
+          (reindexChosenReind (Codomain (SET ℓ-zero)) (FQ [ ⊤ ,-]))
         (record
-          { _$gᴰ_ = λ o → Σcmp ℓ-zero {X = ⊤-pts ⟅ o ⟆} (ıo o)
-          ; _<$g>ᴰ_ = λ m → mk ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆}
-              {Y = ⊤-pts ⟅ COD m ⟆}
-              {h = ⊤-pts ⟪ ↑ m ⟫}
-              {P = Σcmp ℓ-zero {X = ⊤-pts ⟅ DOM m ⟆} (ıo (DOM m))}
-              {Q = Σcmp ℓ-zero {X = ⊤-pts ⟅ COD m ⟆} (ıo (COD m))}
-              λ z → (_ , ıe m (z .fst) (z .snd)) , refl }))
+          { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
+          ; _<$g>ᴰ_ = λ
+            { t → (λ _ → true) , funExt λ _ → sym (FQ .⋆IdL _)
+            ; f → (λ _ → false) , funExt λ _ → sym (FQ .⋆IdL _)
+            } }))
 
     decide : FQ [ ⊤ , b ] → Bool
-    decide e = Sum.rec (λ _ → true) (λ _ → false) (canonicalize-b e)
+    decide e = canonicalize-b e .fst
 
     module Examples where
       _ : decide ((FQ .id ⋆⟨ FQ ⟩ [t]) ⋆⟨ FQ ⟩ FQ .id) ≡ true

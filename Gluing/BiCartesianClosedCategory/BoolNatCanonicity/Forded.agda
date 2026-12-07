@@ -82,17 +82,6 @@ module _ where
   ＂ zero ＂ = [ze]
   ＂ suc n ＂ = ＂ n ＂ ⋆ₑ [su]
 
-  CanonicalFormBool : [bool] → hSet ℓ-zero
-  CanonicalFormBool e =
-    ((e ≡ [t]) ⊎ (e ≡ [f])) ,
-    isSet⊎ (isProp→isSet (FREEBICCC.isSetHom _ _))
-           (isProp→isSet (FREEBICCC.isSetHom _ _))
-
-  CanonicalFormNat : [nat] → hSet ℓ-zero
-  CanonicalFormNat e =
-    fiber ＂_＂ e ,
-    isSetΣ isSetℕ (λ _ → isProp→isSet (FREEBICCC.isSetHom _ _))
-
   CanonicalForm : OB → hSet ℓ-zero
   CanonicalForm bool = Bool , isSetBool
   CanonicalForm nat = ℕ , isSetℕ

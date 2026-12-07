@@ -31,7 +31,7 @@ open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Limits.IndexedProduct.Base
 open import Cubical.Categories.Limits.Pullback.Alt
-open import Cubical.Categories.Limits.LocallyCartesianClosed.Base
+open import Cubical.Categories.Limits.LocallyCartesianClosed
 
 private
   variable ℓ ℓC ℓC' : Level

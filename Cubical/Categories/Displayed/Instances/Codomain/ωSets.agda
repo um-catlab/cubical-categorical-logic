@@ -30,7 +30,7 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
   using (TerminalsⱽReindex)
 open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
   using (isFibrationReindex)
-open import Cubical.Categories.Displayed.Instances.Codomain.Base hiding (Δ)
+open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Limits
 open import Cubical.Categories.Displayed.Instances.Codomain.Fibration
 open import Cubical.Categories.Displayed.Instances.Codomain.Guarded

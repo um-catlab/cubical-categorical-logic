@@ -137,7 +137,7 @@ module _ (Q : Quiver ℓQ ℓQ') where
     nerve-pres-bp =
       RightAdjointProf-pres-bp ⊆ (FREE-1,×,⇒.CC .CartesianCategory.bp)
 
-  S : Section (nerve ⊆) (Codomain (PSH ℓ))
+  S : Section (nerve ⊆) (Codomain (PresheafCategory FREE-1,×.C ℓ))
   S = FCCC.elimLocal ×⇒Q (nerve ⊆ , nerve-pres-bp) (PSHCodCCCⱽ ℓ-zero)
     (mkElimInterpᴰ (λ o → ImageOb ⊆ (ProdExpr.↑ o))
       λ e → ImageHom ⊆ (FCC.↑ₑ ×Q e))

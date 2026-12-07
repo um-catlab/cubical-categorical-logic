@@ -19,6 +19,7 @@ open import
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves
+open import Cubical.Categories.Presheaf.Base using (PresheafCategory)
 open import Cubical.Categories.Presheaf.StrictHom
 
 open import Gluing.Conservativity
@@ -64,8 +65,8 @@ module _ (Q : Quiver ℓQ ℓQ') where
   ⊆-Faithful : isFaithful ⊆
   ⊆-Faithful = isFaithful-YOStrict-factor commutes
 
-  S : Section (nerve ⊆) (Codomain (PSH {C = FREE} ℓ))
-  S = FCC.elimLocal (Quiver→×Quiver Q) (nerve ⊆) PSHCodCCⱽ
+  S : Section (nerve ⊆) (Codomain (PresheafCategory FREE ℓ))
+  S = FCC.elimLocal (Quiver→×Quiver Q) (nerve ⊆) (PSHCodCCⱽ ℓ)
     (mkElimInterpᴰ (ImageOb ⊆) λ e → ImageHom ⊆ (FC.⇑ Q e))
 
   ⊆-Full : isFull ⊆

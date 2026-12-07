@@ -25,7 +25,7 @@ module _ {C : Category ℓC ℓ} {D : Category ℓD ℓ} (F : Functor C D) where
   private
     module C = Category C
     module D = Category D
-    module Cod = Categoryᴰ (Codomain (PSH {C = C} ℓ))
+    module Cod = Categoryᴰ (Codomain (PresheafCategory C ℓ))
 
   nerve : Functor D (PresheafCategory C ℓ)
   nerve = RightAdjointProf F

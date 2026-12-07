@@ -17,7 +17,7 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
-open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
 open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
@@ -48,10 +48,10 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     Motive = NbEMotive Q
     module Motive = CartesianClosedCategoryᴰ Motive
     module GL = ChosenReindNotation
-      (reindexChosenReind (CodomainReind (PSH {C = R} ℓ)) N)
+      (reindexChosenReind (CodomainReind (PresheafCategory R ℓ)) N)
 
   private
-    module Cod = Categoryᴰ (Codomain (PSH {C = R} ℓ))
+    module Cod = Categoryᴰ (Codomain (PresheafCategory R ℓ))
 
   Gl : ∀ A → Cod.ob[ N ⟅ A ⟆ ]
   Gl = elimOb Q Motive (λ o → Nf[ ↑ o ])

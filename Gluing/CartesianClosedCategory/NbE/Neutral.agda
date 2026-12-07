@@ -16,7 +16,7 @@ open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Instances.Terminal.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
-open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves
 
 open import Gluing.CartesianClosedCategory.Renamings
 open import Gluing.CartesianClosedCategory.NormalForms
@@ -45,7 +45,8 @@ module NePresheaf (Q : ×⇒Quiver ℓQ ℓQ') where
     ΣPathPProp (λ _ → isSetExpr _ _)
       (sym (renNe-seq Q (g .fst) (f .fst) n))
 
-  Ne[_] : ∀ A → Categoryᴰ.ob[ Codomain (PSH ℓ) ] (nerve Q ⟅ A ⟆)
+  Ne[_] : ∀ A
+    → Categoryᴰ.ob[ Codomain (PresheafCategory (REN Q) ℓ) ] (nerve Q ⟅ A ⟆)
   Ne[ A ] = ΣPsh ℓ (NeFamily A)
 
 module _ (Q : ×⇒Quiver ℓQ ℓQ') where

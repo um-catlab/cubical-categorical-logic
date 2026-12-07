@@ -17,7 +17,7 @@ open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
-open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
 open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
@@ -55,7 +55,7 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     ctx = contextType Q
     Motive = NbEMotive Q
     module GL = ChosenReindNotation
-      (reindexChosenReind (CodomainReind (PSH {C = REN Q} ℓ)) N)
+      (reindexChosenReind (CodomainReind (PresheafCategory (REN Q) ℓ)) N)
 
   ı-hom : ∀ e → GL.Hom[ ↑ₑ e ][ Gl Q (Q.dom e)
     , Gl Q (Q.cod e) ]
@@ -66,7 +66,7 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
   ı : Interpᴰ Q Motive
   ı = interpᴰ (λ o → Nf[ ↑ o ]) ı-hom
 
-  NbESection : Section N (Codomain (PSH {C = REN Q} ℓ))
+  NbESection : Section N (Codomain (PresheafCategory (REN Q) ℓ))
   NbESection = elimLocal Q (nerve Q , nerve-pres-bp Q)
     (PSHCodCCCⱽ ℓQ') ı
 

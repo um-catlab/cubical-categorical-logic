@@ -13,7 +13,6 @@ private
 
 open Iso
 
--- A fibre of postcomposition is a family of fibres.
 fiberPostcompIso : {A : Type ℓ} {B : Type ℓ'} {C : Type ℓ''}
   (f : B → C) (g : A → C)
   → Iso (fiber (λ (h : A → B) → f ∘ h) g) ((a : A) → fiber f (g a))

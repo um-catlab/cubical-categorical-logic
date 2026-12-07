@@ -40,7 +40,7 @@ open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Limits
 open import Cubical.Categories.Displayed.Instances.Codomain.Guarded
-open import Cubical.Categories.Displayed.Instances.Codomain.Sets.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Sets
 
 open import Guarded.Later.Properties k
 

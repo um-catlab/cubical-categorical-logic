@@ -8,7 +8,7 @@ open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Limits.Pullback.Alt using (Pullbacks)
-open import Cubical.Categories.Limits.LocallyCartesianClosed.Base
+open import Cubical.Categories.Limits.LocallyCartesianClosed
 open import Cubical.Categories.Displayed.Limits.CartesianV'
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Limits.BiCartesianClosedV

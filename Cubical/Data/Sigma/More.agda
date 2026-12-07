@@ -79,8 +79,6 @@ mapω f a = liftω (f (a .lowerω))
 mapω' : {A : Type ℓ}{β : A → Level} (f : (a : A) → Type (β a)) (a : Liftω A) → Typeω
 mapω' f a = Liftω (f (a .lowerω))
 
--- The Σ-type version of fiber-map-× from Cubical.Data.Prod.Properties.
--- TODO: Upstream
 fiber-map-idfun× : {A : Type ℓ} {B : Type ℓ'} {C : Type ℓ''}
   (f : B → C) (a : A) (c : C)
   → Iso (fiber f c) (fiber (map-× (idfun A) f) (a , c))

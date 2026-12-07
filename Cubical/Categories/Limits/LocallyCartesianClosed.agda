@@ -1,4 +1,4 @@
-module Cubical.Categories.Limits.LocallyCartesianClosed.Base where
+module Cubical.Categories.Limits.LocallyCartesianClosed where
 
 open import Cubical.Foundations.Prelude
 
@@ -17,10 +17,3 @@ module _ (C : Category ℓ ℓ') (pb : Pullbacks C) where
 
   SliceExponentials : Type _
   SliceExponentials = ∀ m → AllExponentiable (C / m) (SliceBinProducts m)
-
-record LocallyCartesianClosedCategory (ℓ ℓ' : Level)
-  : Type (ℓ-max (ℓ-suc ℓ) (ℓ-suc ℓ')) where
-  field
-    C : Category ℓ ℓ'
-    pullbacks : Pullbacks C
-    sliceExps : SliceExponentials C pullbacks

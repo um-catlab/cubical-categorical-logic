@@ -11,7 +11,6 @@ open import Cubical.Categories.Category.Base
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
-open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Instances.BinProduct using (Sym)
 open import Cubical.Categories.Instances.TotalCategory using (∫C)
 open import Cubical.Categories.Displayed.Instances.Arrow.Base using (Arrow)
@@ -87,11 +86,3 @@ module _ (C : Category ℓC ℓC') where
     (φ : Codomain.Hom[ f ][ a , b ]) (ψ : Codomain.Hom[ g ][ b , c ])
     → (φ Codomain.⋆ᴰ ψ) .fst ≡ φ .fst C.⋆ ψ .fst
   _ = λ φ ψ → refl
-
-  open Section
-
-  Δ : GlobalSection Codomain
-  Δ .F-obᴰ x = x , C.id
-  Δ .F-homᴰ h = h , C.⋆IdR h ∙ sym (C.⋆IdL h)
-  Δ .F-idᴰ = Codomain≡ refl refl
-  Δ .F-seqᴰ f g = Codomain≡ refl refl

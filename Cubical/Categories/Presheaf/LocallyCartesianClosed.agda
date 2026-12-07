@@ -21,7 +21,7 @@ open import Cubical.Categories.Exponentials.Small
 open import Cubical.Categories.Presheaf.Constructions.Exponential
 open import Cubical.Categories.Limits.Pullback.Alt
   using (Pullback; Pullbacks; Slice)
-open import Cubical.Categories.Limits.LocallyCartesianClosed.Base
+open import Cubical.Categories.Limits.LocallyCartesianClosed
 open import Cubical.Categories.Displayed.Instances.Terminal.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 
@@ -80,17 +80,17 @@ module _ (C : Category ℓC ℓC') (ℓS : Level) where
       → w .fst .fst ≡ w' .fst .fst → w .fst .snd ≡ w' .fst .snd → w ≡ w'
     PullbackPshEq p q = ΣPathPProp (λ _ → M.isSetPsh _ _) (≡-× p q)
 
-    PullbackPshUE : Pullback (PresheafCategory C ℓS) f g
-    PullbackPshUE .vertex .fst = PullbackPsh
-    PullbackPshUE .vertex .snd =
+    Pullbacks𝓟 : Pullback (PresheafCategory C ℓS) f g
+    Pullbacks𝓟 .vertex .fst = PullbackPsh
+    Pullbacks𝓟 .vertex .snd =
       natTrans (λ Γ w → f .N-ob Γ (w .fst .fst))
         (λ ρ → funExt λ w → funExt⁻ (f .N-hom ρ) (w .fst .fst))
-    PullbackPshUE .element .fst =
+    Pullbacks𝓟 .element .fst =
       natTrans (λ Γ w → w .fst .fst) (λ ρ → refl) , makeNatTransPath refl
-    PullbackPshUE .element .snd =
+    Pullbacks𝓟 .element .snd =
       natTrans (λ Γ w → w .fst .snd) (λ ρ → refl)
       , makeNatTransPath (funExt λ Γ → funExt λ w → sym (w .snd))
-    PullbackPshUE .universal (U , u) = isIsoToIsEquiv
+    Pullbacks𝓟 .universal (U , u) = isIsoToIsEquiv
       ( (λ (p₁ , p₂) →
           natTrans
             (λ Γ z → (p₁ .fst .N-ob Γ z , p₂ .fst .N-ob Γ z)
@@ -104,9 +104,6 @@ module _ (C : Category ℓC ℓC') (ℓS : Level) where
       , λ _ → Σ≡Prop (λ _ → PSH.isSetHom _ _)
           (makeNatTransPath (funExt λ _ → funExt λ _ →
             PullbackPshEq refl refl)))
-
-  Pullbacks𝓟 : Pullbacks (PresheafCategory C ℓS)
-  Pullbacks𝓟 = PullbackPshUE
 
 module _ (C : Category ℓC ℓC') (ℓ₀ : Level) where
   private

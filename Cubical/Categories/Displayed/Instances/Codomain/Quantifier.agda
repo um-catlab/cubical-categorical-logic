@@ -16,7 +16,7 @@ open import
   Cubical.Categories.Presheaf.Constructions.BinProduct.LocalRepresentability
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Limits.Pullback.Alt
-open import Cubical.Categories.Limits.LocallyCartesianClosed.Base
+open import Cubical.Categories.Limits.LocallyCartesianClosed
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
@@ -355,16 +355,12 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
     ∀UECodomain .universalⱽ (Δ , c , γ) .snd .snd h =
       cong (genCod c γ) (inst≡ h) ∙ gen-inst c γ h
 
-    UniversalQuantifierCodomain : UniversalQuantifier (Codomain C) A
+    UniversalQuantifiersCodomain : UniversalQuantifier (Codomain C) A
       (λ c → bp (c , A))
       (λ Δ yᴰ → isFibrationCodomain pb yᴰ (Δ B.× A) B.π₁) Aᴰ
-    UniversalQuantifierCodomain .fst = ∀Cod
-    UniversalQuantifierCodomain .snd =
+    UniversalQuantifiersCodomain .fst = ∀Cod
+    UniversalQuantifiersCodomain .snd =
       improvePshIso (REPRⱽ ∀UECodomain .snd)
         ( (λ (Δ , c , γ) → instCod c γ)
         , funExt λ _ → funExt λ h → inst≡ h)
         ((λ (Δ , c , γ) → genCod c γ) , refl)
-
-  UniversalQuantifiersCodomain :
-    UniversalQuantifiers (Codomain C) bp (isFibrationCodomain pb)
-  UniversalQuantifiersCodomain = UniversalQuantifierCodomain

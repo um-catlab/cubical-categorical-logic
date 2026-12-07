@@ -135,14 +135,14 @@ module _ {L M R : ωSet ℓ} (f : ωSET ℓ [ L , M ]) (g : ωSET ℓ [ R , M ])
   pbωπ₂ .fst n w = w .fst .snd
   pbωπ₂ .snd n w w' p = cong (λ w → w .fst .snd) p
 
-  PullbackωSET : Pullback (ωSET ℓ) {m = M} {l = L} {r = R} f g
-  PullbackωSET .vertex .fst = Pullbackω
-  PullbackωSET .vertex .snd = ω⋆ {Z = M .fst} pbωπ₁ f
-  PullbackωSET .element .fst = pbωπ₁ , refl
-  PullbackωSET .element .snd .fst = pbωπ₂
-  PullbackωSET .element .snd .snd =
+  PullbacksωSET : Pullback (ωSET ℓ) {m = M} {l = L} {r = R} f g
+  PullbacksωSET .vertex .fst = Pullbackω
+  PullbacksωSET .vertex .snd = ω⋆ {Z = M .fst} pbωπ₁ f
+  PullbacksωSET .element .fst = pbωπ₁ , refl
+  PullbacksωSET .element .snd .fst = pbωπ₂
+  PullbacksωSET .element .snd .snd =
     ωHom≡ {Y = M} (funExt λ n → funExt λ w → sym (w .snd))
-  PullbackωSET .universal (U , u) = isIsoToIsEquiv
+  PullbacksωSET .universal (U , u) = isIsoToIsEquiv
     ( (λ (p₁ , p₂) →
         ( ( (λ n z → (p₁ .fst .fst n z , p₂ .fst .fst n z)
               , λ i → (p₁ .snd ∙ sym (p₂ .snd)) i .fst n z)
@@ -157,10 +157,6 @@ module _ {L M R : ωSet ℓ} (f : ωSET ℓ [ L , M ]) (g : ωSET ℓ [ R , M ])
           PullbackωEq refl)))
     where
     isSetU→M = ωSET ℓ .isSetHom {x = U} {y = M}
-
-PullbacksωSET : Pullbacks (ωSET ℓ)
-PullbacksωSET {l = l} {m = m} {r = r} =
-  PullbackωSET {L = l} {M = m} {R = r}
 
 Δ : (X : Type ℓ) → ωType ℓ
 Δ X .fst _ = X

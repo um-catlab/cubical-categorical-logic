@@ -47,7 +47,6 @@ module ListPathMore {A : Type ℓ} where
   ≡≅Cover xs ys .sec = encodeDecode xs ys
   ≡≅Cover xs ys .ret = decodeEncode xs ys
 
--- ListP is functorial
 ListP-cong-Iso : {A : Type ℓ} {B : A → Type ℓ'} {B' : A → Type ℓ''}
   → ((a : A) → Iso (B a) (B' a))
   → ∀ as → Iso (ListP B as) (ListP B' as)
@@ -73,7 +72,6 @@ ListP-cong-Iso e as = isom as
   isom as .sec = to-from as
   isom as .ret = from-to as
 
--- A fibre of map f over a list is a list of fibres of f lying over it.
 module _ {A : Type ℓ} {B : Type ℓ'} (f : A → B) where
   open ListPath {A = B}
 

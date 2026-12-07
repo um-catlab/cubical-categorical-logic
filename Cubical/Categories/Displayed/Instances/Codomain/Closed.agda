@@ -20,7 +20,7 @@ open import
   Cubical.Categories.Presheaf.Constructions.BinProduct.LocalRepresentability
 open import Cubical.Categories.Limits.Pullback.Alt
   using (Pullbacks; Slice; Slice≡; module PullbackNotation)
-open import Cubical.Categories.Limits.LocallyCartesianClosed.Base
+open import Cubical.Categories.Limits.LocallyCartesianClosed
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
@@ -73,11 +73,11 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) where
         ΣPathP (Codomain≡ C refl W.pbβ₁ , Codomain≡ C refl W.pbβ₂)
       isos _ .ret h = Codomain≡ C refl (W.pbExtensionality W.pbβ₁ W.pbβ₂)
 
-    LRⱽCodomain : Representableⱽ (Codomain C) Γ
+    AllLRⱽCodomain : Representableⱽ (Codomain C) Γ
       ((Codomain C [-][-, c ])
         ×Psh reindPshᴰNatTrans (yoRec (C [-, x ]) k) (Codomain C [-][-, a ]))
-    LRⱽCodomain .fst = Wᴰ
-    LRⱽCodomain .snd = Isos→PshIso isos λ _ _ _ h → ΣPathP
+    AllLRⱽCodomain .fst = Wᴰ
+    AllLRⱽCodomain .snd = Isos→PshIso isos λ _ _ _ h → ΣPathP
       ( Codomain≡ C refl
         ( cong (C._⋆ W.pbπ₁) (Codomain-reind-fst C _ _)
         ∙ C.⋆Assoc _ _ _
@@ -86,9 +86,6 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) where
         ( cong (C._⋆ W.pbπ₂) (Codomain-reind-fst C _ _)
         ∙ C.⋆Assoc _ _ _
         ∙ sym (Codomain-reind-fst C _ _)))
-
-  AllLRⱽCodomain : AllLRⱽ (Codomain C)
-  AllLRⱽCodomain a c k = LRⱽCodomain a c k
 
 module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
   (exps : SliceExponentials C pb) where
@@ -194,9 +191,7 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C)
           ∙ cong (C._⋆ expT h .fst) LRF≡×LR
           ∙ sym (Codomain-reind-fst C _ _))
 
-    ExponentialⱽCodomain : Exponentialⱽ (Codomain C) (a , AllLRⱽCodomain pb a) b
-    ExponentialⱽCodomain .fst = E
-    ExponentialⱽCodomain .snd = Isos→PshIso isos λ _ _ f h → nat f h
-
-  ExponentialsⱽCodomain : Exponentialsⱽ (Codomain C) (AllLRⱽCodomain pb)
-  ExponentialsⱽCodomain = ExponentialⱽCodomain
+    ExponentialsⱽCodomain :
+      Exponentialⱽ (Codomain C) (a , AllLRⱽCodomain pb a) b
+    ExponentialsⱽCodomain .fst = E
+    ExponentialsⱽCodomain .snd = Isos→PshIso isos λ _ _ f h → nat f h

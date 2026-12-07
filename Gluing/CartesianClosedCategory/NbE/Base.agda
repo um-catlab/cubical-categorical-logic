@@ -22,7 +22,7 @@ open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Instances.Terminal.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
-open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves.Base
+open import Cubical.Categories.Displayed.Instances.Codomain.Presheaves
 
 open import Gluing.CartesianClosedCategory.Renamings
 open import Gluing.CartesianClosedCategory.NormalForms
@@ -66,5 +66,5 @@ module NfPresheaf (Q : ×⇒Quiver ℓQ ℓQ') where
     ΣPathPProp (λ _ → isSetExpr _ _)
       (sym (renNf-seq Q (g .fst) (f .fst) n))
 
-  Nf[_] : ∀ A → Categoryᴰ.ob[ Codomain (PSH ℓ) ] (nerve Q ⟅ A ⟆)
+  Nf[_] : ∀ A → Categoryᴰ.ob[ Codomain (PresheafCategory R ℓ) ] (nerve Q ⟅ A ⟆)
   Nf[ A ] = ΣPsh ℓ (NfFamily A)

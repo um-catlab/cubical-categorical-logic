@@ -161,14 +161,14 @@ module _
       sym (Dᴰ.reind-revealed-filler {p = Mᴰ Dᴰ.⋆ᴰ Sᴰ}
         (sym (Functor.F-seq (∫F F) (_ , M) (_ , S)))) i .snd
 
-  module _ ⦃ rD : ∀ {A B} {Aᴰ : Dᴰ.ob[ 𝒱 , A ]} {Bᴰ : Dᴰ.ob[ 𝒞 , B ]}
-    → ReindOver (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ]) ⦄ where
+  module _ (rD : ∀ {A B} {Aᴰ : Dᴰ.ob[ 𝒱 , A ]} {Bᴰ : Dᴰ.ob[ 𝒞 , B ]}
+    → ReindOver (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ])) where
     StateAlgEffᴰReindex : ∀ {A : C.ob[ 𝒱 ]} {B : C.ob[ 𝒞 ]}
       (Aᴰ : Dᴰ.ob[ _ , F.F-obᴰ A ]) (Bᴰ : Dᴰ.ob[ _ , F.F-obᴰ B ])
       → StateAlgᴰ (CState .fst A B)
           (λ M → Dᴰ.Hom[ _ , F.F-homᴰ M ][ Aᴰ , Bᴰ ])
     StateAlgEffᴰReindex {A} {B} Aᴰ Bᴰ =
-      reindexStateAlgᴰ (FState A B) (DᴰState .fst Aᴰ Bᴰ) isSetDHom
+      reindexStateAlgᴰ (FState A B) (DᴰState .fst Aᴰ Bᴰ) isSetDHom rD
 
     -- Can this be simplified?
     module _
@@ -223,12 +223,12 @@ module _
         ∙ cong total-gᴰ' (ΣPathP (cong F.F-homᴰ p , pᴰ))
         ∙ cong total-gᴰ'
             (reindexStateAlgᴰ-rd-filler (FState A₀ B₀)
-              (DᴰState .fst A₀ᴰ B₀ᴰ) isSetDHom Mtᴰ Mfᴰ)
+              (DᴰState .fst A₀ᴰ B₀ᴰ) isSetDHom rD Mtᴰ Mfᴰ)
         ∙ Homo.rd-hom' ψᴰ'.∫ (F.F-homᴰ Mt , Mtᴰ) (F.F-homᴰ Mf , Mfᴰ)
         ∙ cong₂ (D₁ᴰ.∫ .StateAlg.rd)
             (sym (gᴰ-filler Mt Mtᴰ)) (sym (gᴰ-filler Mf Mfᴰ))
         ∙ sym (reindexStateAlgᴰ-rd-filler (FState A₁ B₁)
-            (DᴰState .fst A₁ᴰ B₁ᴰ) isSetDHom
+            (DᴰState .fst A₁ᴰ B₁ᴰ) isSetDHom rD
             (gᴰ Mt Mtᴰ) (gᴰ Mf Mfᴰ))
       reindexHomoᴰ .Homoᴰ.wt-homᴰ b M Mᴰ
         wtbx wtbxᴰ p pᴰ = D₁ᴰ.rectifyOut $
@@ -236,40 +236,40 @@ module _
         ∙ cong total-gᴰ' (ΣPathP (cong F.F-homᴰ p , pᴰ))
         ∙ cong total-gᴰ'
             (reindexStateAlgᴰ-wt-filler (FState A₀ B₀)
-              (DᴰState .fst A₀ᴰ B₀ᴰ) isSetDHom b Mᴰ)
+              (DᴰState .fst A₀ᴰ B₀ᴰ) isSetDHom rD b Mᴰ)
         ∙ Homo.wt-hom' ψᴰ'.∫ b (F.F-homᴰ M , Mᴰ)
         ∙ cong (D₁ᴰ.∫ .StateAlg.wt b) (sym (gᴰ-filler M Mᴰ))
         ∙ sym (reindexStateAlgᴰ-wt-filler (FState A₁ B₁)
-            (DᴰState .fst A₁ᴰ B₁ᴰ) isSetDHom b (gᴰ M Mᴰ))
+            (DᴰState .fst A₁ᴰ B₁ᴰ) isSetDHom rD b (gᴰ M Mᴰ))
 
   StateAlgEnrichmentᴰReindex : StateAlgEnrichmentᴰ CState F*Cᴰ
-  StateAlgEnrichmentᴰReindex .fst = StateAlgEffᴰReindex
+  StateAlgEnrichmentᴰReindex .fst = StateAlgEffᴰReindex substReindOver
   StateAlgEnrichmentᴰReindex .snd .fst {A} {A'} {B} {V = V} Vᴰ =
-    reindexHomoᴰ
+    reindexHomoᴰ substReindOver
       (DᴰState .snd .fst Vᴰ)
       (λ _ Mᴰ → state-subst-filler Vᴰ Mᴰ)
   StateAlgEnrichmentᴰReindex .snd .snd {A} {B} {B'} {S = S} Sᴰ =
-    reindexHomoᴰ
+    reindexHomoᴰ substReindOver
       (DᴰState .snd .snd Sᴰ)
       (λ _ Mᴰ → state-plug-filler Mᴰ Sᴰ)
 
   private
-    instance
-      homReindOver : ∀ {A B} {Aᴰ : Dᴰ.ob[ 𝒱 , A ]} {Bᴰ : Dᴰ.ob[ 𝒞 , B ]}
-        → ReindOver (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ])
-      homReindOver .ReindOver.reind⟨_⟩ e = CR.reind⟨ (λ i → _ , e i) ⟩
-      homReindOver .ReindOver.reind-filler e Mᴰ i =
-        e i , CR.reind-filler (λ j → _ , e j) Mᴰ i
+    homReindOver : ∀ {A B} {Aᴰ : Dᴰ.ob[ 𝒱 , A ]} {Bᴰ : Dᴰ.ob[ 𝒞 , B ]}
+      → ReindOver (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ])
+    homReindOver .ReindOver.reind⟨_⟩ e = CR.reind⟨ (λ i → _ , e i) ⟩
+    homReindOver .ReindOver.reind-filler e Mᴰ i =
+      e i , CR.reind-filler (λ j → _ , e j) Mᴰ i
 
   StateAlgEnrichmentᴰReindexChosenReind :
     StateAlgEnrichmentᴰ CState
       (reindexChosenReind Dᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
-  StateAlgEnrichmentᴰReindexChosenReind .fst = StateAlgEffᴰReindex
+  StateAlgEnrichmentᴰReindexChosenReind .fst =
+    StateAlgEffᴰReindex homReindOver
   StateAlgEnrichmentᴰReindexChosenReind .snd .fst Vᴰ =
-    reindexHomoᴰ
+    reindexHomoᴰ homReindOver
       (DᴰState .snd .fst Vᴰ)
       (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Vᴰ Mᴰ)
   StateAlgEnrichmentᴰReindexChosenReind .snd .snd Sᴰ =
-    reindexHomoᴰ
+    reindexHomoᴰ homReindOver
       (DᴰState .snd .snd Sᴰ)
       (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Mᴰ Sᴰ)

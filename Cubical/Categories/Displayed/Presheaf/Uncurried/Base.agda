@@ -698,17 +698,17 @@ module _ {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
     module Qᴰ = PresheafᴰNotation Cᴰ Q Qᴰ
 
   FiberwisePshIsoᴰ→PshIsoᴰ :
-    ⦃ rQ : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} → ReindOver (λ q → Qᴰ.p[ q ][ Γᴰ ]) ⦄
+    (∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} → ReindOver (λ q → Qᴰ.p[ q ][ Γᴰ ]))
     → FiberwisePshIsoᴰ (α .trans) Pᴰ Qᴰ
     → PshIsoᴰ α Pᴰ Qᴰ
-  FiberwisePshIsoᴰ→PshIsoᴰ αᴰ .fst = αᴰ .trans
-  FiberwisePshIsoᴰ→PshIsoᴰ ⦃ rQ ⦄ αᴰ .snd Γ Γᴰ =
+  FiberwisePshIsoᴰ→PshIsoᴰ _ αᴰ .fst = αᴰ .trans
+  FiberwisePshIsoᴰ→PshIsoᴰ rQ αᴰ .snd Γ Γᴰ =
     fiberwiseIsoOver→IsoOver
       (λ p → αᴰ .trans .N-ob (Γ , Γᴰ , p))
       (λ a → αᴰ .nIso (Γ , Γᴰ , a))
       P.isSetPsh
       Q.isSetPsh
-      ⦃ rQ ⦄
+      rQ
 
   PshIsoᴰ→FiberwisePshIsoᴰ :
     PshIsoᴰ α Pᴰ Qᴰ

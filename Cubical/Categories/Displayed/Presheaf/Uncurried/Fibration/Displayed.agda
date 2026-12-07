@@ -118,7 +118,7 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
 
     Quadrableⱽ→ᴰ : Quadrableⱽ → Quadrableᴰ
     Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ .fst = ≤*ⱽ Bᴰ .fst
-    Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ $
+    Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ substReindOver $
       ≤*ⱽ Bᴰ .snd ⋆PshIso ≤*ᴰ-Specⱽ≅ᴰ (≤* _) Bᴰ
 
     -- Notation for a displayed cartesian lift
@@ -221,10 +221,10 @@ module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
     Quadrableⱽ→ᴰChosenReind : Quadrableⱽ ≤* → Quadrableᴰ ≤*
     Quadrableⱽ→ᴰChosenReind ≤*ⱽ Bᴰ .fst = ≤*ⱽ Bᴰ .fst
     Quadrableⱽ→ᴰChosenReind ≤*ⱽ {B} Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ
-      ⦃ record
+      (record
         { reind⟨_⟩ = λ e → CR.reind⟨ cong (π≤k B .N-ob _) e ⟩
         ; reind-filler = λ e q →
-            ΣPathP (e , CR.reind-filler (cong (π≤k B .N-ob _) e) q) } ⦄
+            ΣPathP (e , CR.reind-filler (cong (π≤k B .N-ob _) e) q) })
       (≤*ⱽ Bᴰ .snd ⋆PshIso ≤*ᴰ-Specⱽ≅ᴰChosenReind (≤* _) Bᴰ)
 
     Quadrableⱽ→ᴰChosenReind-πⱽ : (≤*ⱽ : Quadrableⱽ ≤*) {B : C.ob[ k2 ]}

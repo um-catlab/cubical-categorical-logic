@@ -82,15 +82,13 @@ module _ {Q : B → Type ℓQ} where
     module Q = depReasoning Q
   open ReindOver
 
-  instance
-    substReindOver : ReindOver Q
-    substReindOver .reind⟨_⟩ = Q.reind
-    substReindOver .reind-filler e q = Q.reind-filler {p = q} e
-  {-# INCOHERENT substReindOver #-}
+  substReindOver : ReindOver Q
+  substReindOver .reind⟨_⟩ = Q.reind
+  substReindOver .reind-filler e q = Q.reind-filler {p = q} e
 
 module _ {isom : Iso A B} (f : mapOver (isom .fun) P Q) (f⁻ : ∀ a → isIso (f a))
   (isSetA : isSet A) (isSetB : isSet B)
-  ⦃ rQ : ReindOver Q ⦄ where
+  (rQ : ReindOver Q) where
   private
     isoover' : IsoOver (equivToIso (isoToEquiv isom)) P Q
     isoover' = equivOver→IsoOver (isoToEquiv isom) f λ a → isIsoToIsEquiv (f⁻ a)

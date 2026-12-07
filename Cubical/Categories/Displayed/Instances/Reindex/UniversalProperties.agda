@@ -125,9 +125,10 @@ module _
       reindex-reflects-UMPᴰ :
         UniversalElementᴰ Dᴰ Q Qᴰ (preservesUniversalElement→UniversalElement FP ue FP-pres-ue)
         → UniversalElementᴰ (reindex Dᴰ F) P (reindPsh (π Dᴰ F /Fᴰ FP) Qᴰ) ue
-      reindex-reflects-UMPᴰ ueᴰ = Representableᴰ→UniversalElementᴰOverUE (reindex Dᴰ F) P (reindPsh (π Dᴰ F /Fᴰ FP) Qᴰ) ue
+      reindex-reflects-UMPᴰ ueᴰ = Representableᴰ→UniversalElementᴰOverUE (reindex Dᴰ F) P (reindPsh (π Dᴰ F /Fᴰ FP) Qᴰ)
+        substReindOver ue
         (ueᴰ .fst
-        , (FiberwisePshIsoᴰ→PshIsoᴰ $
+        , (FiberwisePshIsoᴰ→PshIsoᴰ substReindOver $
           reindexRepresentableIsoⱽ Dᴰ F (ue .UniversalElement.vertex) (ueᴰ .fst)
           ⋆PshIso reindPshIso (reindex-π-/ Dᴰ F (ue .UniversalElement.vertex)) (PshIsoᴰ→FiberwisePshIsoᴰ (UniversalElementᴰ→PshIsoᴰ Dᴰ Q Qᴰ _ ueᴰ))
           ⋆PshIso reindPsh-square _ _ _ _ _ reflect-UMP-square

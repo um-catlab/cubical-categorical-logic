@@ -208,7 +208,7 @@ module _
       λ (Γ , Γᴰ , f) → C.⋆IdL _
     ∀+Expⱽ+lifts⇒Expᴰ : Exponentialᴰ CR.Cᴰ (A , ×A) (Aᴰ , ×Aᴰ) Bᴰ A⇒B
     ∀+Expⱽ+lifts⇒Expᴰ =
-      Representableⱽ→UniversalElementᴰ CR.Cᴰ _ _ _ $
+      Representableⱽ→UniversalElementᴰ CR.Cᴰ _ _ substReindOver _ $
         ∀⟨Aᴰ[π₂]⇒Bᴰ[app]⟩ ◁PshIsoⱽ
         reindPshIso _ (Aᴰ[π₂]⇒Bᴰ[app] .snd ⋆PshIso reindPshIso _ (Bᴰ[app] .snd) ⋆PshIso (reindPsh∘F≅ _ _ _))
         ⋆PshIso reindPsh-square _ _ _ _ _ ⇒ⱽᴰ-square
@@ -272,8 +272,8 @@ module _
     ∀+Expⱽ+lifts⇒ExpᴰChosenReind : Exponentialᴰ CR.Cᴰ (A , ×A) (Aᴰ , ×Aᴰ) Bᴰ A⇒B
     ∀+Expⱽ+lifts⇒ExpᴰChosenReind =
       Representableⱽ→UniversalElementᴰ CR.Cᴰ _ _
-        ⦃ record { reind⟨_⟩ = CR.reind⟨_⟩
-                 ; reind-filler = λ e q → ΣPathP (e , CR.reind-filler e q) } ⦄
+        (record { reind⟨_⟩ = CR.reind⟨_⟩
+                ; reind-filler = λ e q → ΣPathP (e , CR.reind-filler e q) })
         _ $
         ∀⟨Aᴰ[π₂]⇒Bᴰ[app]⟩ ◁PshIsoⱽ
         reindPshIso _ (Aᴰ[π₂]⇒Bᴰ[app] .snd

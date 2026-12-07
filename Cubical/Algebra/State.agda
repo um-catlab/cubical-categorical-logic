@@ -149,7 +149,7 @@ module _ {X : Type ℓ} {X' : Type ℓ'}
   (ϕ : Homo f B B')
   {Xᴰ' : X' → Type ℓᴰ'} (Bᴰ' : StateAlgᴰ B' Xᴰ')
   (isSetX' : isSet X')
-  ⦃ rX : ReindOver Xᴰ' ⦄
+  (rX : ReindOver Xᴰ')
   where
   private
     module B = StateAlg B
@@ -430,17 +430,17 @@ module _ {X : Type ℓ}{B : StateAlg X}
       open hSetReasoning (_ , isSetX') Xᴰ'
         using (rectifyOut) public
   pull : StateAlgᴰ B λ x → Xᴰ' (f x)
-  pull = reindexStateAlgᴰ ϕ Bᴰ' isSetX'
+  pull = reindexStateAlgᴰ ϕ Bᴰ' isSetX' substReindOver
 
   π-pull : Homoᴰ (λ _ xᴰ → xᴰ) ϕ pull Bᴰ'
   π-pull .Homoᴰ.rd-homᴰ xt xf xtᴰ xfᴰ rdtf rdtfᴰ p pᴰ =
     Bᴰ'.rectifyOut $
       (λ i → f (p i) , pᴰ i)
-      ∙ reindexStateAlgᴰ-rd-filler ϕ Bᴰ' isSetX' xtᴰ xfᴰ
+      ∙ reindexStateAlgᴰ-rd-filler ϕ Bᴰ' isSetX' substReindOver xtᴰ xfᴰ
   π-pull .Homoᴰ.wt-homᴰ b x xᴰ wtbx wtbxᴰ p pᴰ =
     Bᴰ'.rectifyOut $
       (λ i → f (p i) , pᴰ i)
-      ∙ reindexStateAlgᴰ-wt-filler ϕ Bᴰ' isSetX' b xᴰ
+      ∙ reindexStateAlgᴰ-wt-filler ϕ Bᴰ' isSetX' substReindOver b xᴰ
 
   module _ {Γ : Type ℓ''}{Γᴰ : Γ → Type ℓᴰ''}{g : Γ → X}
     {C : StateAlg Γ}{Cᴰ : StateAlgᴰ C Γᴰ}

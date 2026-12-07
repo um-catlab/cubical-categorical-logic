@@ -73,7 +73,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
   module TerminalᴰNotation {term : Terminal' C} (termᴰ : Terminalᴰ term) = UniversalElementᴰNotation Cᴰ _ _ termᴰ
 
   Terminalⱽ→ᴰ : ∀ (term : Terminal' C) → Terminalⱽ (term .vertex) → Terminalᴰ term
-  Terminalⱽ→ᴰ term termⱽ = Representableⱽ→UniversalElementᴰ Cᴰ UnitPsh UnitPshᴰ term
+  Terminalⱽ→ᴰ term termⱽ =
+    Representableⱽ→UniversalElementᴰ Cᴰ UnitPsh UnitPshᴰ substReindOver term
     (termⱽ .fst , termⱽ .snd ⋆PshIso (invPshIso $ reindPsh-Unit _))
 
   BinProductⱽSpec : ∀ {x} → (xᴰ yᴰ : Cᴰ.ob[ x ]) → Presheafⱽ x Cᴰ (ℓ-max ℓCᴰ' ℓCᴰ')
@@ -167,15 +168,15 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     → BinProductᴰ bp Aᴰ Bᴰ
   BinProductⱽ→ᴰ bp Aᴰ Bᴰ (Aᴰ×ᴰBᴰ , repr) =
     Representableⱽ→UniversalElementᴰ Cᴰ ((C [-, _ ]) ×Psh (C [-, _ ]))
-      ((Cᴰ [-][-, Aᴰ ]) ×ᴰPshStrict (Cᴰ [-][-, Bᴰ ])) bp
+      ((Cᴰ [-][-, Aᴰ ]) ×ᴰPshStrict (Cᴰ [-][-, Bᴰ ])) substReindOver bp
       (Aᴰ×ᴰBᴰ , repr ⋆PshIsoⱽ BinProductᴰ'Spec≅BinProductᴰSpec bp Aᴰ Bᴰ)
 
   Terminalⱽ→ᴰChosenReind : ∀ (term : Terminal' C) → Terminalⱽ (term .vertex)
     → Terminalᴰ term
   Terminalⱽ→ᴰChosenReind term termⱽ =
     Representableⱽ→UniversalElementᴰ Cᴰ UnitPsh UnitPshᴰ
-      ⦃ record { reind⟨_⟩ = λ _ x → x
-               ; reind-filler = λ e _ → ΣPathP (e , refl) } ⦄
+      (record { reind⟨_⟩ = λ _ x → x
+              ; reind-filler = λ e _ → ΣPathP (e , refl) })
       term
       (termⱽ .fst , termⱽ .snd ⋆PshIso (invPshIso $ reindPsh-Unit _))
 
@@ -247,13 +248,13 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓC
   BinProductⱽ→ᴰChosenReind bp Aᴰ Bᴰ (Aᴰ×ᴰBᴰ , repr) =
     Representableⱽ→UniversalElementᴰ Cᴰ.Cᴰ ((C [-, _ ]) ×Psh (C [-, _ ]))
       ((Cᴰ.Cᴰ [-][-, Aᴰ ]) ×ᴰPshStrict (Cᴰ.Cᴰ [-][-, Bᴰ ]))
-      ⦃ record
+      (record
         { reind⟨_⟩ = λ e ab →
             Cᴰ.reind⟨ cong fst e ⟩ (ab .fst)
             , Cᴰ.reind⟨ cong snd e ⟩ (ab .snd)
         ; reind-filler = λ e ab → ΣPathP (e , λ i →
             Cᴰ.reind-filler (cong fst e) (ab .fst) i
-            , Cᴰ.reind-filler (cong snd e) (ab .snd) i) } ⦄
+            , Cᴰ.reind-filler (cong snd e) (ab .snd) i) })
       bp
       (Aᴰ×ᴰBᴰ , repr ⋆PshIsoⱽ BinProductᴰ'Spec≅BinProductᴰSpec Cᴰ.Cᴰ bp Aᴰ Bᴰ)
 
@@ -286,7 +287,7 @@ module _ {C : Category ℓC ℓC'}
     → Terminalⱽᴰ termⱽ
   Terminalⱽ→ⱽᴰ termⱽ termⱽⱽ .fst = termⱽⱽ .fst
   Terminalⱽ→ⱽᴰ termⱽ termⱽⱽ .snd =
-    FiberwisePshIsoᴰ→PshIsoᴰ
+    FiberwisePshIsoᴰ→PshIsoᴰ substReindOver
       (termⱽⱽ .snd ⋆PshIso
         invPshIso (reindPsh-Unit (Idᴰ /Fⱽ
           (∫Representableⱽ Cᴰ _ UnitPshᴰ termⱽ .snd .trans))))
@@ -401,7 +402,7 @@ module _ {C : Category ℓC ℓC'}
   BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ .fst =
     bpⱽⱽ .fst
   BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ .snd =
-    FiberwisePshIsoᴰ→PshIsoᴰ
+    FiberwisePshIsoᴰ→PshIsoᴰ substReindOver
       (bpⱽⱽ .snd ⋆PshIso
         ×PshIso (π₁*Aᴰᴰ .snd) (π₂*Bᴰᴰ .snd)
       ⋆PshIso BinProductⱽᴰ'Spec≅BinProductⱽᴰSpec bpⱽ Aᴰᴰ Bᴰᴰ)
@@ -656,14 +657,14 @@ module _ {C : Category ℓC ℓC'}
     bpⱽⱽ .fst
   BinProductⱽ+π*→ⱽᴰChosenReind bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ .snd =
     FiberwisePshIsoᴰ→PshIsoᴰ
-      ⦃ record
+      (record
         { reind⟨_⟩ = λ e ab →
             Cᴰᴰ.reind⟨ (λ i → e i .fst , e i .snd .fst) ⟩ (ab .fst)
             , Cᴰᴰ.reind⟨ (λ i → e i .fst , e i .snd .snd) ⟩ (ab .snd)
         ; reind-filler = λ e ab → ΣPathP (e , λ i →
             Cᴰᴰ.reind-filler (λ i → e i .fst , e i .snd .fst) (ab .fst) i
             , Cᴰᴰ.reind-filler (λ i → e i .fst , e i .snd .snd) (ab .snd) i)
-        } ⦄
+        })
       (bpⱽⱽ .snd ⋆PshIso
         ×PshIso (π₁*Aᴰᴰ .snd) (π₂*Bᴰᴰ .snd)
       ⋆PshIso BinProductⱽᴰ'Spec≅BinProductⱽᴰSpecChosenReind bpⱽ Aᴰᴰ Bᴰᴰ)

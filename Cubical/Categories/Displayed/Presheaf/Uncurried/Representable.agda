@@ -387,11 +387,11 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
 
   -- Could be more compositional but too lazy
   Representableᴰ→UniversalElementᴰOverUE :
-    ⦃ rP : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} → ReindOver (λ p → Pᴰ.p[ p ][ Γᴰ ]) ⦄
+    (rP : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} → ReindOver (λ p → Pᴰ.p[ p ][ Γᴰ ]))
     → (ue : UniversalElement C P)
     → Representableᴰ (ue .vertex , asPshIso ue)
     → UniversalElementᴰ ue
-  Representableᴰ→UniversalElementᴰOverUE ⦃ rP ⦄ ue yᴰxᴰ≅Pᴰ =
+  Representableᴰ→UniversalElementᴰOverUE rP ue yᴰxᴰ≅Pᴰ =
     vertexᴰ , rP.reind⟨ P.⋆IdL _ ⟩ elementᴰ , univ
     where
     module rP {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} = ReindOver (rP {Γ} {Γᴰ})
@@ -404,13 +404,13 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
       cong-introᴰ (Pᴰ.⟨⟩⋆⟨ sym $ rP.reind-filler _ _ ⟩) ∙ sym (∫ηᴰ' fᴰ)
 
   Representableⱽ→UniversalElementᴰ :
-    ⦃ rP : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} → ReindOver (λ p → Pᴰ.p[ p ][ Γᴰ ]) ⦄
+    (rP : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} → ReindOver (λ p → Pᴰ.p[ p ][ Γᴰ ]))
     → (ue : UniversalElement C P)
     → Representableⱽ Cᴰ (ue .vertex) (reindPshᴰNatTrans (yoRec P (ue .element)) Pᴰ)
     → UniversalElementᴰ ue
-  Representableⱽ→UniversalElementᴰ ⦃ rP ⦄ ue reprⱽ =
-    Representableᴰ→UniversalElementᴰOverUE ⦃ rP ⦄ ue
-      (reprⱽ .fst , FiberwisePshIsoᴰ→PshIsoᴰ ⦃ rP ⦄ (reprⱽ .snd))
+  Representableⱽ→UniversalElementᴰ rP ue reprⱽ =
+    Representableᴰ→UniversalElementᴰOverUE rP ue
+      (reprⱽ .fst , FiberwisePshIsoᴰ→PshIsoᴰ rP (reprⱽ .snd))
 
   UniversalElementᴰ→PshIsoᴰ :
     (ue : UniversalElement C P) (ueᴰ : UniversalElementᴰ ue)
@@ -472,7 +472,7 @@ module _ {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
   {Qᴰ : Presheafᴰ P Cᴰ ℓQᴰ}
   where
   _◁UEᴰⱽ_ : UniversalElementᴰ Cᴰ P Pᴰ ue → PshIsoⱽ Pᴰ Qᴰ → UniversalElementᴰ Cᴰ P Qᴰ ue
-  ueᴰ ◁UEᴰⱽ β = Representableⱽ→UniversalElementᴰ Cᴰ P Qᴰ ue
+  ueᴰ ◁UEᴰⱽ β = Representableⱽ→UniversalElementᴰ Cᴰ P Qᴰ substReindOver ue
     ((ueᴰ .fst) , (UniversalElementᴰ→FiberwisePshIsoᴰ Cᴰ P Pᴰ ue ueᴰ ⋆PshIsoⱽ reindPshIso _ β))
   infix 8 _◁UEᴰⱽ_
 

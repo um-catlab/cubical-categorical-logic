@@ -199,13 +199,15 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
       ue : UniversalElementⱽ' CBPV 𝒱 (BinProductⱽSpec CBPV A₁ A₂)
       ue .UniversalElementⱽ'.vertexⱽ = A₁ [×] A₂
       ue .UniversalElementⱽ'.elementⱽ = [×π1] , [×π2]
-      ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .fst V = [×I] (V .fst) (V .snd)
+      ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .fst V =
+        [×I] (V .fst) (V .snd)
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .fst V =
         ΣPathP
           ( C.rectifyOut {e' = refl}
               (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([×β1] (V .fst) (V .snd)))
           , C.rectifyOut {e' = refl}
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([×β2] (V .fst) (V .snd))))
+              (C.reind-filler⁻ _
+              ∙ C.≡in {pth = refl} ([×β2] (V .fst) (V .snd))))
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .snd V =
         cong₂ [×I]
           (C.rectifyOut {e' = refl} (C.reind-filler⁻ _))
@@ -229,13 +231,16 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
         (BinProductⱽSpec (CBPV ^opᴰ) A₁ A₂)
       ue .UniversalElementⱽ'.vertexⱽ = A₁ [+] A₂
       ue .UniversalElementⱽ'.elementⱽ = [+I1] , [+I2]
-      ue .UniversalElementⱽ'.universalⱽ (k , A , f) .fst V = [+E] (V .fst) (V .snd)
+      ue .UniversalElementⱽ'.universalⱽ (k , A , f) .fst V =
+        [+E] (V .fst) (V .snd)
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .snd .fst V =
         ΣPathP
           ( Cop.rectifyOut {e' = refl}
-              (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} ([+β1] (V .fst) (V .snd)))
+              (Cop.reind-filler⁻ _
+              ∙ Cop.≡in {pth = refl} ([+β1] (V .fst) (V .snd)))
           , Cop.rectifyOut {e' = refl}
-              (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} ([+β2] (V .fst) (V .snd))))
+              (Cop.reind-filler⁻ _
+              ∙ Cop.≡in {pth = refl} ([+β2] (V .fst) (V .snd))))
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .snd .snd V =
         cong₂ [+E]
           (Cop.rectifyOut {e' = refl} (Cop.reind-filler⁻ _))
@@ -258,13 +263,15 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
       ue : UniversalElementⱽ' CBPV 𝒞 (BinProductⱽSpec CBPV B₁ B₂)
       ue .UniversalElementⱽ'.vertexⱽ = B₁ [&] B₂
       ue .UniversalElementⱽ'.elementⱽ = [&π1] , [&π2]
-      ue .UniversalElementⱽ'.universalⱽ (k , B , f) .fst M = [&I] (M .fst) (M .snd)
+      ue .UniversalElementⱽ'.universalⱽ (k , B , f) .fst M =
+        [&I] (M .fst) (M .snd)
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .snd .fst M =
         ΣPathP
           ( C.rectifyOut {e' = refl}
               (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([&β1] (M .fst) (M .snd)))
           , C.rectifyOut {e' = refl}
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([&β2] (M .fst) (M .snd))))
+              (C.reind-filler⁻ _
+              ∙ C.≡in {pth = refl} ([&β2] (M .fst) (M .snd))))
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .snd .snd M =
         cong₂ [&I]
           (C.rectifyOut {e' = refl} (C.reind-filler⁻ _))
@@ -397,7 +404,8 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
           D .snd .snd .snd .snd .fst A₁ A₂ (elim-F-obᴰ A₁) (elim-F-obᴰ A₂) .fst
         elim-F-obᴰ [⊤] = D .snd .snd .snd .snd .snd .fst .fst
         elim-F-obᴰ (B₁ [&] B₂) =
-          D .snd .snd .snd .snd .snd .snd B₁ B₂ (elim-F-obᴰ B₁) (elim-F-obᴰ B₂) .fst
+          D .snd .snd .snd .snd .snd .snd B₁ B₂ (elim-F-obᴰ B₁) (elim-F-obᴰ B₂)
+            .fst
 
         private
           module DA = AddCBPVCatᴰNotation AddCBPV D
@@ -405,24 +413,29 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
           value-π₁≡[×π1] : ∀ {A₁ A₂} →
             BinProductⱽNotation.π₁ CBPV (value-productⱽ A₁ A₂) ≡ [×π1]
           value-π₁≡[×π1] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [×π1]))
+            (C.reind-filler⁻ (Category.⋆IdR KIND _)
+            ∙ C.≡in {pth = refl} (IdLS [×π1]))
 
           value-π₂≡[×π2] : ∀ {A₁ A₂} →
             BinProductⱽNotation.π₂ CBPV (value-productⱽ A₁ A₂) ≡ [×π2]
           value-π₂≡[×π2] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [×π2]))
+            (C.reind-filler⁻ (Category.⋆IdR KIND _)
+            ∙ C.≡in {pth = refl} (IdLS [×π2]))
 
           computation-π₁≡[&π1] : ∀ {B₁ B₂} →
             BinProductⱽNotation.π₁ CBPV (computation-productⱽ B₁ B₂) ≡ [&π1]
           computation-π₁≡[&π1] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [&π1]))
+            (C.reind-filler⁻ (Category.⋆IdR KIND _)
+            ∙ C.≡in {pth = refl} (IdLS [&π1]))
 
           computation-π₂≡[&π2] : ∀ {B₁ B₂} →
             BinProductⱽNotation.π₂ CBPV (computation-productⱽ B₁ B₂) ≡ [&π2]
           computation-π₂≡[&π2] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [&π2]))
+            (C.reind-filler⁻ (Category.⋆IdR KIND _)
+            ∙ C.≡in {pth = refl} (IdLS [&π2]))
 
-        retᴰ : ∀ {A} → Dᴰ.Hom[ ı tt , [ret] ][ elim-F-obᴰ A , elim-F-obᴰ ([F] A) ]
+        retᴰ : ∀ {A}
+          → Dᴰ.Hom[ ı tt , [ret] ][ elim-F-obᴰ A , elim-F-obᴰ ([F] A) ]
         retᴰ = CR.reind⟨_⟩
           (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
           (D .fst .snd .snd (elim-F-obᴰ _) .snd .fst .PshHom.N-ob _ Dᴰop.idᴰ)
@@ -435,7 +448,8 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
 
         bindᴰ : ∀ {A B} (M : Tm _ A B)
           → Dᴰ.Hom[ ı tt , M ][ elim-F-obᴰ A , elim-F-obᴰ B ]
-          → Dᴰ.Hom[ Category.id KIND , [bind] M ][ elim-F-obᴰ ([F] A) , elim-F-obᴰ B ]
+          → Dᴰ.Hom[_][_,_] (Category.id KIND , [bind] M)
+              (elim-F-obᴰ ([F] A)) (elim-F-obᴰ B)
         bindᴰ {A = A} M Mᴰ = D .fst .snd .snd (elim-F-obᴰ A)
           .snd .snd _ _ .isIsoOver.inv _ Mᴰ
 

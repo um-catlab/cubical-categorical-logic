@@ -64,10 +64,10 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
   valueHom {c = 𝒱 , _} h = ı tt , h
   valueHom {c = 𝒞 , _} h = ı tt , h
 
-  carrier-valueHom : ∀ {W} {c} (h : ⟨ W ⟩ → ⟨ Carrier c ⟩)
+  carrier-valueHom : ∀ W c (h : ⟨ W ⟩ → ⟨ Carrier c ⟩)
     → carrier (valueHom {c = c} h) ≡ h
-  carrier-valueHom {c = 𝒱 , _} h = refl
-  carrier-valueHom {c = 𝒞 , _} h = refl
+  carrier-valueHom W (𝒱 , _) h = refl
+  carrier-valueHom W (𝒞 , _) h = refl
 
   valueHom≡ : ∀ {W} {c} {h h' : D [ (𝒱 , W) , c ]}
     → carrier h ≡ carrier h' → h ≡ h'
@@ -102,7 +102,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       π₂⋆g = valueHom≡
         ( carrier-⋆ π₂ g
         ∙ funExt (λ w → sym (w .snd))
-        ∙ (λ i w → carrier f (carrier-valueHom {W = P} {c = k , L}
+        ∙ (λ i w → carrier f (carrier-valueHom P (k , L)
             (λ w → w .fst .fst) (~ i) w))
         ∙ sym (carrier-⋆ π₁ f))
 
@@ -121,7 +121,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
 
         pair⋆π₁ : pair D.⋆ π₁ ≡ p₁ .fst
         pair⋆π₁ = valueHom≡ (carrier-⋆ pair π₁
-          ∙ λ i w → carrier-valueHom {W = P} {c = k , L}
+          ∙ λ i w → carrier-valueHom P (k , L)
               (λ w → w .fst .fst) i (pairFun w))
 
         pair⋆π₂ : pair D.⋆ π₂ ≡ p₂ .fst
@@ -145,7 +145,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       , λ h → Σ≡Prop (λ _ → D.isSetHom _ _) (ΣPathP (refl , funExt λ w →
           ΣPathPProp (λ _ → isSetM _ _) (≡-×
             ( funExt⁻ (carrier-⋆ (h .fst) π₁) w
-            ∙ funExt⁻ (carrier-valueHom {W = P} {c = k , L} (λ w → w .fst .fst))
+            ∙ funExt⁻ (carrier-valueHom P (k , L) (λ w → w .fst .fst))
                 (h .fst .snd w))
             refl))))
 
@@ -169,12 +169,12 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       ( (λ (h₁ , h₂) → valueHom (copair h₁ h₂))
       , (λ (h₁ , h₂) → ΣPathP
           ( valueHom≡ (carrier-⋆ (ı tt , inl) (valueHom (copair h₁ h₂))
-            ∙ λ i a → carrier-valueHom {W = A+B} {c = c} (copair h₁ h₂) i
+            ∙ λ i a → carrier-valueHom A+B c (copair h₁ h₂) i
                 (inl a))
           , valueHom≡ (carrier-⋆ (ı tt , inr) (valueHom (copair h₁ h₂))
-            ∙ λ i b → carrier-valueHom {W = A+B} {c = c} (copair h₁ h₂) i
+            ∙ λ i b → carrier-valueHom A+B c (copair h₁ h₂) i
                 (inr b))))
-      , λ h → valueHom≡ (carrier-valueHom {W = A+B} {c = c} _
+      , λ h → valueHom≡ (carrier-valueHom A+B c _
           ∙ funExt (elim
               (λ a → funExt⁻ (carrier-⋆ (ı tt , inl) h) a)
               (λ b → funExt⁻ (carrier-⋆ (ı tt , inr) h) b))))
@@ -202,12 +202,9 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       module _ (W : hSet ℓ) where
         module FW = UniversalElementNotation (F W)
 
-        ♯ : ∀ {c} → (⟨ W ⟩ → ⟨ U ⟅ c ⟆ ⟩) → C [ FW.vertex , c ]
-        ♯ = FW.intro
-
         U♯η : ∀ {c} (x : ⟨ W ⟩ → ⟨ U ⟅ c ⟆ ⟩)
           → Path (⟨ W ⟩ → ⟨ U ⟅ c ⟆ ⟩)
-              (λ w → (U ⟪ ♯ x ⟫) (FW.element w)) x
+              (λ w → (U ⟪ FW.intro x ⟫) (FW.element w)) x
         U♯η x = FW.β
 
         U⋆η : ∀ {c d} (k : C [ FW.vertex , c ]) (h : C [ c , d ])
@@ -228,13 +225,13 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
         ♯-sq : ∀ {c d} (x : ⟨ W ⟩ → ⟨ U ⟅ c ⟆ ⟩) (h : C [ c , d ])
           (y : ⟨ W ⟩ → ⟨ U ⟅ d ⟆ ⟩)
           → Path (⟨ W ⟩ → ⟨ U ⟅ d ⟆ ⟩) (λ w → (U ⟪ h ⟫) (x w)) y
-          → ♯ x C.⋆ h ≡ ♯ y
+          → FW.intro x C.⋆ h ≡ FW.intro y
         ♯-sq x h y e = FW.extensionality
-          (U⋆η (♯ x) h ∙ (λ i w → (U ⟪ h ⟫) (U♯η x i w)) ∙ e
+          (U⋆η (FW.intro x) h ∙ (λ i w → (U ⟪ h ⟫) (U♯η x i w)) ∙ e
           ∙ sym (U♯η y))
 
         ♯-⋆ : ∀ {c d} (x : ⟨ W ⟩ → ⟨ U ⟅ c ⟆ ⟩) (h : C [ c , d ])
-          → ♯ (λ w → (U ⟪ h ⟫) (x w)) ≡ ♯ x C.⋆ h
+          → FW.intro (λ w → (U ⟪ h ⟫) (x w)) ≡ FW.intro x C.⋆ h
         ♯-⋆ x h = sym (♯-sq x h _ refl)
 
     private
@@ -259,14 +256,14 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
 
       module _ {W : hSet ℓ} {z : ⟨ W ⟩ → ⟨ U ⟅ M ⟆ ⟩} where
         toC♯ : Cone ((𝒱 , W) , ı tt , z)
-          → SC [ (F W .vertex , ♯ W z) , (L , f) ]
-            × SC [ (F W .vertex , ♯ W z) , (R , g) ]
+          → SC [ (F W .vertex , FW.intro W z) , (L , f) ]
+            × SC [ (F W .vertex , FW.intro W z) , (R , g) ]
         toC♯ (p₁ , p₂) =
-          (♯ W (p₁ .fst .snd) , ♯-sq W _ f z (cong snd (p₁ .snd)))
-          , (♯ W (p₂ .fst .snd) , ♯-sq W _ g z (cong snd (p₂ .snd)))
+          (FW.intro W (p₁ .fst .snd) , ♯-sq W _ f z (cong snd (p₁ .snd)))
+          , (FW.intro W (p₂ .fst .snd) , ♯-sq W _ g z (cong snd (p₂ .snd)))
 
         intro♯ : Cone ((𝒱 , W) , ı tt , z)
-          → SC [ (F W .vertex , ♯ W z) , pb.vertex ]
+          → SC [ (F W .vertex , FW.intro W z) , pb.vertex ]
         intro♯ ps = pb.intro (toC♯ ps)
 
       elt₁ : SD [ Vert , ((𝒞 , L) , ı tt , f) ]
@@ -292,7 +289,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
               ( Σ≡Prop (λ _ → C.isSetHom _ _) refl
               , Σ≡Prop (λ _ → C.isSetHom _ _) refl))))))
     ComputationPullback .universal ((𝒱 , W) , (_ , z)) = isIsoToIsEquiv
-      ( (λ ps → (ı tt , λ w → (U ⟪ intro♯ ps .fst ⟫) (F♯.element w))
+      ( (λ ps → (ı tt , λ w → (U ⟪ intro♯ ps .fst ⟫) (FW.element W w))
           , ΣPathP (refl
             , U⋆η≡ W (intro♯ ps .fst) pbπ (intro♯ ps .snd) (U♯η W z)))
       , (λ ps → ΣPathP
@@ -305,15 +302,14 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
                 (cong (λ q → q .snd .fst) (pb.β {p = toC♯ ps}))
                 (U♯η W (ps .snd .fst .snd))))))
       , λ h → Σ≡Prop (λ _ → D.isSetHom _ _) (ΣPathP (refl
-          , (λ i w → (U ⟪ intro♯≡ h i ⟫) (F♯.element w))
+          , (λ i w → (U ⟪ intro♯≡ h i ⟫) (FW.element W w))
           ∙ U♯η W (h .fst .snd))))
       where
-      module F♯ = UniversalElementNotation (F W)
-
       intro♯≡ : (h : SD [ ((𝒱 , W) , ı tt , z) , Vert ])
-        → intro♯ (h ⋆⟨ SD ⟩ elt₁ , h ⋆⟨ SD ⟩ elt₂) .fst ≡ ♯ W (h .fst .snd)
+        → intro♯ (h ⋆⟨ SD ⟩ elt₁ , h ⋆⟨ SD ⟩ elt₂) .fst
+          ≡ FW.intro W (h .fst .snd)
       intro♯≡ h = cong fst (pb.intro≡
-        {f = ♯ W (h .fst .snd) , ♯-sq W _ pbπ z (cong snd (h .snd))}
+        {f = FW.intro W (h .fst .snd) , ♯-sq W _ pbπ z (cong snd (h .snd))}
         (ΣPathP
           ( Σ≡Prop (λ _ → C.isSetHom _ _) (♯-⋆ W (h .fst .snd) π₁)
           , Σ≡Prop (λ _ → C.isSetHom _ _) (♯-⋆ W (h .fst .snd) π₂))))
@@ -343,7 +339,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
 
   ValueTerminalsⱽUCod : ValueTerminalsⱽ UCod.Cᴰ
   ValueTerminalsⱽUCod X =
-    TerminalⱽChangeOfObjects (CodomainReind D) cmpU {x = 𝒱 , X}
+    TerminalⱽChangeOfObjects (CodomainReind D) cmpU (𝒱 , X)
       (X , λ x → x) (TerminalsⱽCodomain (𝒱 , X) .snd)
 
   module _ {X : hSet ℓ} (a b : UOb (𝒱 , X)) where
@@ -351,30 +347,24 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       bp = BinProductⱽCodomain (cmpU {𝒱 , X} a) (cmpU {𝒱 , X} b)
         (ValuePullback U (cmpU {𝒱 , X} a .snd) (cmpU {𝒱 , X} b .snd))
 
-    ValueBinProductⱽUCod : BinProductⱽ UCod.Cᴰ a b
-    ValueBinProductⱽUCod =
-      BinProductⱽChangeOfObjects (CodomainReind D) cmpU {x = 𝒱 , X}
+    ValueBinProductsⱽUCod : BinProductⱽ UCod.Cᴰ a b
+    ValueBinProductsⱽUCod =
+      BinProductⱽChangeOfObjects (CodomainReind D) cmpU (𝒱 , X)
         (bp .fst .fst .snd , bp .fst .snd .snd) (bp .snd)
-
-  ValueBinProductsⱽUCod : ValueBinProductsⱽ UCod.Cᴰ
-  ValueBinProductsⱽUCod = ValueBinProductⱽUCod
 
   module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : UOb (𝒱 , A')) where
     private
       cl = CartesianLiftCodomain (cmpU {𝒱 , A'} P) (𝒱 , A) (valueHomD f)
         (ValuePullback U (cmpU {𝒱 , A'} P .snd) (valueHomD f))
 
-    ValueCartesianLiftUCod : CartesianLift UCod.Cᴰ (valueHomD f) P
-    ValueCartesianLiftUCod =
+    ValueCartesianLiftsUCod : CartesianLift UCod.Cᴰ (valueHomD f) P
+    ValueCartesianLiftsUCod =
       CartesianLiftChangeOfObjects (CodomainReind D) cmpU (valueHomD f)
         (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
 
-  ValueCartesianLiftsUCod : hasVerticalCartesianLiftsAt UCod.Cᴰ 𝒱
-  ValueCartesianLiftsUCod f P = ValueCartesianLiftUCod f P
-
   ValueInitialsⱽUCod : ValueInitialsⱽ UCod.Cᴰ
   ValueInitialsⱽUCod X =
-    InitialⱽChangeOfObjects (CodomainReind D) cmpU {x = 𝒱 , X}
+    InitialⱽChangeOfObjects (CodomainReind D) cmpU (𝒱 , X)
       (init .fst .fst .snd , init .fst .snd .snd) (init .snd)
     where init = InitialsⱽCodomain (ValueInitial U) (𝒱 , X)
 
@@ -383,25 +373,19 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       bcp = BinCoProductⱽCodomain (cmpU {𝒱 , X} a) (cmpU {𝒱 , X} b)
         (ValueBinCoProduct U (a .fst) (b .fst))
 
-    ValueBinCoProductⱽUCod : BinCoProductⱽ UCod.Cᴰ a b
-    ValueBinCoProductⱽUCod =
-      BinCoProductⱽChangeOfObjects (CodomainReind D) cmpU {x = 𝒱 , X}
+    ValueBinCoProductsⱽUCod : BinCoProductⱽ UCod.Cᴰ a b
+    ValueBinCoProductsⱽUCod =
+      BinCoProductⱽChangeOfObjects (CodomainReind D) cmpU (𝒱 , X)
         (bcp .fst .fst .snd , bcp .fst .snd .snd) (bcp .snd)
-
-  ValueBinCoProductsⱽUCod : ValueBinCoProductsⱽ UCod.Cᴰ
-  ValueBinCoProductsⱽUCod = ValueBinCoProductⱽUCod
 
   module _ {A A' : hSet ℓ} (f : ⟨ A ⟩ → ⟨ A' ⟩) (P : UOb (𝒱 , A)) where
     private
       ol = OpcartesianLiftCodomain (cmpU {𝒱 , A} P) (𝒱 , A') (valueHomD f)
 
-    ValueOpcartesianLiftUCod : CartesianLift (UCod.Cᴰ ^opᴰ) (valueHomD f) P
-    ValueOpcartesianLiftUCod =
+    ValueOpcartesianLiftsUCod : CartesianLift (UCod.Cᴰ ^opᴰ) (valueHomD f) P
+    ValueOpcartesianLiftsUCod =
       OpcartesianLiftChangeOfObjects (CodomainReind D) cmpU (valueHomD f)
         (ol .fst .fst .snd , ol .fst .snd .snd) (ol .snd)
-
-  ValueOpcartesianLiftsUCod : hasVerticalOpcartesianLiftsAt UCod.Cᴰ 𝒱
-  ValueOpcartesianLiftsUCod f P = ValueOpcartesianLiftUCod f P
 
   module _ {A : hSet ℓ} {B : C.ob} (f : ⟨ A ⟩ → ⟨ U ⟅ B ⟆ ⟩)
     (Bᴰ : UOb (𝒞 , B)) where
@@ -417,15 +401,15 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       CartesianLiftChangeOfObjects (CodomainReind D) cmpU hetHom
         (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
 
-  module _ (F : LeftAdjoint U) (pbC : Pullbacks C) where
-    ComputationTerminalsⱽUCod : ComputationTerminalsⱽ UCod.Cᴰ
-    ComputationTerminalsⱽUCod B =
-      TerminalⱽChangeOfObjects (CodomainReind D) cmpU {x = 𝒞 , B}
-        (B , C.id) (TerminalsⱽCodomain (𝒞 , B) .snd)
+  ComputationTerminalsⱽUCod : ComputationTerminalsⱽ UCod.Cᴰ
+  ComputationTerminalsⱽUCod B =
+    TerminalⱽChangeOfObjects (CodomainReind D) cmpU (𝒞 , B)
+      (B , C.id) (TerminalsⱽCodomain (𝒞 , B) .snd)
 
+  module _ (F : LeftAdjoint U) (pbC : Pullbacks C) where
     ComputationBinProductsⱽUCod : ComputationBinProductsⱽ UCod.Cᴰ
     ComputationBinProductsⱽUCod {B} a b =
-      BinProductⱽChangeOfObjects (CodomainReind D) cmpU {x = 𝒞 , B}
+      BinProductⱽChangeOfObjects (CodomainReind D) cmpU (𝒞 , B)
         (bp .fst .fst .snd , bp .fst .snd .snd) (bp .snd)
       where
       bp = BinProductⱽCodomain (cmpU {𝒞 , B} a) (cmpU {𝒞 , B} b)
@@ -450,10 +434,6 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       hetHom : D [ (𝒱 , A) , (𝒞 , B) ]
       hetHom = ı tt , f
 
-      U-seq : ∀ {a b c} (k : C [ a , b ]) (l : C [ b , c ]) x
-        → (U ⟪ k C.⋆ l ⟫) x ≡ (U ⟪ l ⟫) ((U ⟪ k ⟫) x)
-      U-seq k l x i = U .Functor.F-seq k l i x
-
     FreeFib : UOb (𝒞 , B)
     FreeFib = FA.vertex , FA.intro (λ z → f (Aᴰ .snd z))
 
@@ -472,11 +452,13 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       ext {𝒞 , C'} {c} {g = _ , ψ} h .fst = ı tt , FA.intro (h .fst .snd)
       ext {𝒞 , C'} {c} {g = _ , ψ} h .snd = ΣPathP (refl ,
         FA.extensionality (funExt λ z →
-          U-seq (FA.intro (h .fst .snd)) (c .snd) (FA.element z)
+          funExt⁻ (U .Functor.F-seq (FA.intro (h .fst .snd)) (c .snd))
+            (FA.element z)
           ∙ cong (U ⟪ c .snd ⟫) (λ i → FA.β {p = h .fst .snd} i z)
           ∙ (λ i → h .snd i .snd z)
           ∙ cong (U ⟪ ψ ⟫) (λ i → FA.β {p = λ z → f (Aᴰ .snd z)} (~ i) z)
-          ∙ sym (U-seq (FA.intro (λ z → f (Aᴰ .snd z))) ψ (FA.element z))))
+          ∙ sym (funExt⁻ (U .Functor.F-seq (FA.intro (λ z → f (Aᴰ .snd z))) ψ)
+            (FA.element z))))
       ext {𝒱 , _} {g = ı () , _}
 
       ext-sec : ∀ {Γ} {c : UOb Γ} {g : D [ (𝒞 , B) , Γ ]}
@@ -517,3 +499,26 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
 
     UCod-Fⱽ : CartesianLift (UCod.Cᴰ ^opᴰᴰ) hetHom Aᴰ
     UCod-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UCod.Cᴰ improved
+
+module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ))
+  (F : LeftAdjoint U) where
+  UCodⱽ : MultCBPVCatⱽ (U→CBPV U) (ℓ-suc ℓ) ℓ
+  UCodⱽ .fst = UCod U
+  UCodⱽ .snd .fst f Bᴰ = UCod-Uⱽ U f Bᴰ
+  UCodⱽ .snd .snd f Aᴰ = UCod-Fⱽ U F f Aᴰ
+
+  UCodAddⱽ : Pullbacks C → AddCBPVCatⱽ (U→CBPV U) (ℓ-suc ℓ) ℓ
+  UCodAddⱽ pbC .fst = UCodⱽ
+  UCodAddⱽ pbC .snd .fst = ValueTerminalsⱽUCod U
+  UCodAddⱽ pbC .snd .snd .fst = ValueBinProductsⱽUCod U
+  UCodAddⱽ pbC .snd .snd .snd .fst = ValueCartesianLiftsUCod U
+  UCodAddⱽ pbC .snd .snd .snd .snd .fst = ValueInitialsⱽUCod U
+  UCodAddⱽ pbC .snd .snd .snd .snd .snd .fst = ValueBinCoProductsⱽUCod U
+  UCodAddⱽ pbC .snd .snd .snd .snd .snd .snd .fst =
+    ValueOpcartesianLiftsUCod U
+  UCodAddⱽ pbC .snd .snd .snd .snd .snd .snd .snd .fst =
+    ComputationTerminalsⱽUCod U
+  UCodAddⱽ pbC .snd .snd .snd .snd .snd .snd .snd .snd .fst =
+    ComputationBinProductsⱽUCod U F pbC
+  UCodAddⱽ pbC .snd .snd .snd .snd .snd .snd .snd .snd .snd =
+    ComputationCartesianLiftsUCod U F pbC

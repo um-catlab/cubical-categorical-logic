@@ -265,10 +265,11 @@ module _ {C : Category ℓC ℓC'}
     (termⱽᴰ : Terminalⱽᴰ termⱽ) where
     private
       module R = RepresentableᴰNotation Cᴰᴰ _ UnitPshᴰ termⱽᴰ
+      module Tⱽ = RepresentableⱽNotation Cᴰ x UnitPshᴰ termⱽ
 
       !ⱽ : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} (f : C [ Γ , x ])
         → Cᴰ [ f ][ Γᴰ , termⱽ .fst ]
-      !ⱽ f = termⱽ .snd .nIso (_ , _ , f) .fst tt
+      !ⱽ f = Tⱽ.introⱽ tt
 
     open R public using (vertexᴰ)
 

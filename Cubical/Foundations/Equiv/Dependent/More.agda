@@ -102,8 +102,8 @@ module _ {isom : Iso A B} (f : mapOver (isom .fun) P Q) (f⁻ : ∀ a → isIso 
     module rQ = ReindOver rQ
 
   fiberwiseIsoOver→IsoOver : isIsoOver isom P Q f
-  fiberwiseIsoOver→IsoOver .inv b q =  f⁻ (inv isom b) .fst (rQ.reind⟨ sym $ sec
-    isom b ⟩ q)
+  fiberwiseIsoOver→IsoOver .inv b q =
+    f⁻ (inv isom b) .fst (rQ.reind⟨ sym $ sec isom b ⟩ q)
   fiberwiseIsoOver→IsoOver .rightInv = λ b q →
     f⁻ (inv isom b) .snd .fst (rQ.reind⟨ _ ⟩ q)
     ◁ symP (Q.Prectify $ Q.≡out $ rQ.reind-filler _ q)
@@ -133,8 +133,8 @@ module _ {isom : Iso A B} (f : mapOver (isom .fun) P Q) (f⁻ : ∀ a → isIso 
         opq =
             P.Prectify $ P.≡out $
             f⁻cong∫~
-                (sym (rQ.reind-filler _ _) ∙ Q.reind-filler _ ∙ Q.reind-filler _
-                  )
+                (sym (rQ.reind-filler _ _) ∙ Q.reind-filler _
+                  ∙ Q.reind-filler _)
             ∙ P.reind-filler _
             ∙ P.≡in (isoover' .leftInv a p)
 

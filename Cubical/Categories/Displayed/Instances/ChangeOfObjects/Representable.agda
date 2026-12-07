@@ -17,6 +17,7 @@ open import Cubical.Categories.Presheaf.Constructions.Unit
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
+open import Cubical.Categories.Displayed.Functor.More using (_^opFⱽ)
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
@@ -100,24 +101,19 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓC
     module C = Category C
     module CR = ChosenReindNotation Cᴰ
     module Cᴰ = Fibers CR.Cᴰ
-    module Cᴰ^op = Fibers (CR.Cᴰ ^opᴰ)
     D = ChangeOfObjectsᴰ CR.Cᴰ F
 
     reind≡ : ∀ {y z} {f g : C [ y , z ]} {e e' : f ≡ g} {a b}
       {φ : Cᴰ.Hom[ f ][ a , b ]} → Cᴰ.reind e φ ≡ Cᴰ.reind e' φ
     reind≡ {φ = φ} = cong (λ p → Cᴰ.reind p φ) (C.isSetHom _ _ _ _)
 
-    reind^op≡ : ∀ {y z} {f g : C [ z , y ]} {e e' : f ≡ g} {a b}
-      {φ : Cᴰ^op.Hom[ f ][ a , b ]} → Cᴰ^op.reind e φ ≡ Cᴰ^op.reind e' φ
-    reind^op≡ {φ = φ} = cong (λ p → Cᴰ^op.reind p φ) (C.isSetHom _ _ _ _)
-
-  module _ {x : C.ob} where
+  module _ (x : C.ob) where
     private
       restrict = restrictRepresentableⱽ (πᴰ CR.Cᴰ F) {x = x}
         λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡
 
-      restrict^op = restrictRepresentableⱽ (πᴰ^op CR.Cᴰ F) {x = x}
-        λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡
+      restrict^op = restrictRepresentableⱽ (πᴰ CR.Cᴰ F ^opFⱽ) {x = x}
+        λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡
 
     TerminalⱽChangeOfObjects : (a : X x)
       → PshIsoⱽ (CR.Cᴰ [-][-, F a ]) UnitPshᴰ → Terminalⱽ D x
@@ -144,7 +140,7 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓC
     BinCoProductⱽChangeOfObjects a+b α =
       restrict^op (F a+b , α) a+b idPshIso
         (Isos→PshIso (λ _ → idIso) λ _ _ _ _ →
-          ΣPathP (reind^op≡ , reind^op≡))
+          ΣPathP (reind≡ , reind≡))
 
   module _ {x y : C.ob} (f : C [ y , x ]) {q : X x} where
     CartesianLiftChangeOfObjects : (f*q : X y)
@@ -164,10 +160,10 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓC
             ((CR.Cᴰ ^opᴰ) [-][-, F p ]) f)
       → CartesianLift (D ^opᴰ) f p
     OpcartesianLiftChangeOfObjects f!p α =
-      restrictRepresentableⱽ (πᴰ^op CR.Cᴰ F)
-        (λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
+      restrictRepresentableⱽ (πᴰ CR.Cᴰ F ^opFⱽ)
+        (λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡)
         (F f!p , α) f!p idPshIso
-        (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
+        (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡)
 
     module _ (ol : CartesianLift (CR.Cᴰ ^opᴰ) f (F p)) (f!p : X y)
       (η : Cᴰ.Hom[ C.id ][ ol .fst , F f!p ])
@@ -180,9 +176,9 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓC
       where
       ReflectedOpcartesianLiftChangeOfObjects : CartesianLift (D ^opᴰ) f p
       ReflectedOpcartesianLiftChangeOfObjects =
-        restrictRepresentableⱽ (πᴰ^op CR.Cᴰ F)
-          (λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
+        restrictRepresentableⱽ (πᴰ CR.Cᴰ F ^opFⱽ)
+          (λ _ → Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡)
           ol f!p
-          (CoreflectionPshIsoⱽ (ChosenReind^op Cᴰ) (πᴰ^op CR.Cᴰ F)
+          (CoreflectionPshIsoⱽ (ChosenReind^op Cᴰ) (πᴰ CR.Cᴰ F ^opFⱽ)
             η lift sec ret)
-          (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind^op≡)
+          (Isos→PshIso (λ _ → idIso) λ _ _ _ _ → reind≡)

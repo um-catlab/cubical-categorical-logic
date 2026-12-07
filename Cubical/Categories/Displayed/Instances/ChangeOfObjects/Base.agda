@@ -35,12 +35,6 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
   πᴰ .F-idᴰ = refl
   πᴰ .F-seqᴰ fᴰ gᴰ = refl
 
-  πᴰ^op : Functorⱽ (ChangeOfObjectsᴰ ^opᴰ) (Cᴰ ^opᴰ)
-  πᴰ^op .F-obᴰ = F
-  πᴰ^op .F-homᴰ fᴰ = fᴰ
-  πᴰ^op .F-idᴰ = refl
-  πᴰ^op .F-seqᴰ fᴰ gᴰ = refl
-
 module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ')
   {X : Category.ob C → Type ℓX}
   (F : ∀ {c} → X c → Categoryᴰ.ob[_] (ChosenReindCategoryᴰ.Cᴰ Cᴰ) c)

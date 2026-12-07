@@ -153,7 +153,7 @@ record GuardedLogic (C : Category ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level) : Type 
     module _ where
       private
         module CR = ChosenReindNotation chosenReindCᴰ
-        fixᴹ = gfpⱽ (isFibCᴰ.introⱽ
+        vfix⟨M⟩ = gfpⱽ (isFibCᴰ.introⱽ
           (CR.reind⟨ C.⟨ C.⋆IdL _ ⟩⋆⟨ refl ⟩ ∙ gfix⟨M⟩ .snd ⟩
           (▷ⱽ .F-homᴰ isFibCᴰ.πⱽ Cᴰ.⋆ᴰ (θᴰ Cᴰ.⋆ᴰ Mᴰ))))
       gfixⱽ→ᴰ : fixed-pointᴰ Cᴰ gfix⟨M⟩ (termⱽ 𝟙 .fst)
@@ -161,8 +161,8 @@ record GuardedLogic (C : Category ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level) : Type 
       gfixⱽ→ᴰ = fixed-pointⱽ→ᴰ chosenReindCᴰ gfix⟨M⟩ (termⱽ 𝟙 .fst)
         ((next .N-obᴰ Aᴰ CR.⋆ⱽᴰ θᴰ) Cᴰ.⋆ᴰ Mᴰ)
         (isFibCᴰ Aᴰ 𝟙 (gfix⟨M⟩ .fst))
-        ( fixᴹ .fst
-        , cong (fixᴹ .fst Cᴰ.⋆ⱽ_)
+        ( vfix⟨M⟩ .fst
+        , cong (vfix⟨M⟩ .fst Cᴰ.⋆ⱽ_)
             (Cᴰ.rectifyOut
               (isFibCᴰ.introᴰ≡' (sym (C.⋆IdL C.id))
                 (CR.reind-∫≡ _ _
@@ -174,7 +174,7 @@ record GuardedLogic (C : Category ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level) : Type 
                     ∙ sym (isFibCᴰ.βᴰ _) ⟩
                 ∙ sym isFibCᴰ.⋆πⱽ-natural)
               ∙ sym (Cᴰ.reind-filler⁻ _)))
-          ∙ fixᴹ .snd)
+          ∙ vfix⟨M⟩ .snd)
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D)
@@ -222,24 +222,14 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (F : Functor C D)
     module CR = ChosenReindNotation L.chosenReindCᴰ
     module R = ChosenReindNotation (reindexChosenReind L.chosenReindCᴰ F)
 
-    ▷∫ : ∀ {x y} {a b} → Σ (D [ x , y ]) (λ h → CR.Hom[ h ][ a , b ])
-      → Σ (D [ x , y ]) (λ h → CR.Hom[ h ][ L.▷ⱽ .F-obᴰ a , L.▷ⱽ .F-obᴰ b ])
-    ▷∫ u = u .fst , L.▷ⱽ .F-homᴰ (u .snd)
-
   open GuardedLogic
   open NatTransᴰ
 
   reindexGuardedLogic : GuardedLogic C ℓDᴰ ℓDᴰ'
   reindexGuardedLogic .chosenReindCᴰ =
     reindexChosenReind L.chosenReindCᴰ F
-  reindexGuardedLogic .▷ⱽ .F-obᴰ = L.▷ⱽ .F-obᴰ
-  reindexGuardedLogic .▷ⱽ .F-homᴰ = L.▷ⱽ .F-homᴰ
-  reindexGuardedLogic .▷ⱽ .F-idᴰ = CR.rectifyOut
-    (cong ▷∫ (CR.reind-∫≡ _ _) ∙ L.Cᴰ.≡in (L.▷ⱽ .F-idᴰ)
-    ∙ sym (CR.reind-∫≡ _ _))
-  reindexGuardedLogic .▷ⱽ .F-seqᴰ fᴰ gᴰ = CR.rectifyOut
-    (cong ▷∫ (CR.reind-∫≡ _ _) ∙ L.Cᴰ.≡in (L.▷ⱽ .F-seqᴰ fᴰ gᴰ)
-    ∙ sym (CR.reind-∫≡ _ _))
+  reindexGuardedLogic .▷ⱽ =
+    introFⱽ L.chosenReindCᴰ F (L.▷ⱽ ∘Fⱽᴰ π L.chosenReindCᴰ F)
   reindexGuardedLogic .next .N-obᴰ xᴰ =
     CR.reind⟨ sym (F .F-id) ⟩ (L.next .N-obᴰ xᴰ)
   reindexGuardedLogic .next .N-homᴰ {f = f} fᴰ =

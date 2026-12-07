@@ -38,7 +38,8 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
   Ren = Exp RenQuiver
 
   Var : Ctx → Q.obExpr → Type ℓQ
-  Var Γ A = Ren Γ (↑ A)
+  Var = Cubical.Categories.Instances.Free.CartesianCategory.Variables.Var
+    Q.obExpr
 
   RenamingTerm : Functor REN FREECCC.C
   RenamingTerm = rec RenQuiver FREECCC.CC

@@ -13,7 +13,7 @@ open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Presheaf.Base
 open import Cubical.Categories.Presheaf.CCC
 open import Cubical.Categories.Presheaf.LocallyCartesianClosed
-  using (∫ᴾ; πᴾ; Pullbacks𝓟; SliceExponentials𝓟) public
+  using (∫Psh; π∫Psh; Pullbacks𝓟; SliceExponentials𝓟)
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Limits.CartesianV'
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
@@ -38,7 +38,7 @@ module _ {C : Category ℓC ℓC'} (ℓ : Level) where
     module Cod = Categoryᴰ (Codomain (PresheafCategory C ℓ))
 
   ΣPsh : ∀ {P} → Presheafᴰ P (Unitᴰ C) ℓ → Cod.ob[ P ]
-  ΣPsh Pᴰ = ∫ᴾ ℓ Pᴰ , πᴾ ℓ Pᴰ
+  ΣPsh Pᴰ = ∫Psh Pᴰ , π∫Psh Pᴰ
 
   module _ {X Y : Presheaf C ℓ} (h : NatTrans X Y) (P : Cod.ob[ X ])
     (Q : Cod.ob[ Y ]) where

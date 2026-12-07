@@ -253,15 +253,15 @@ module _ {L M R : StateAlgebra ℓ} (f : StateAlgHom L M) (g : StateAlgHom R M)
     isSetHomTo : ∀ {W} → isSet (StateAlgHom W M)
     isSetHomTo {W} = STATEALG ℓ .isSetHom {x = W} {y = M}
 
-  PullbackSTATEALG : Pullback (STATEALG ℓ) {m = M} {l = L} {r = R} f g
-  PullbackSTATEALG .vertex .fst = P
-  PullbackSTATEALG .vertex .snd =
+  PullbacksSTATEALG : Pullback (STATEALG ℓ) {m = M} {l = L} {r = R} f g
+  PullbacksSTATEALG .vertex .fst = P
+  PullbacksSTATEALG .vertex .snd =
     Category._⋆_ (STATEALG ℓ) {x = P} {y = L} {z = M} π₁ f
-  PullbackSTATEALG .element .fst = π₁ , refl
-  PullbackSTATEALG .element .snd .fst = π₂
-  PullbackSTATEALG .element .snd .snd =
+  PullbacksSTATEALG .element .fst = π₁ , refl
+  PullbacksSTATEALG .element .snd .fst = π₂
+  PullbacksSTATEALG .element .snd .snd =
     ∫Homo≡ _ _ (M .fst .snd) (funExt λ w → sym (w .snd))
-  PullbackSTATEALG .universal (W , u) = isIsoToIsEquiv
+  PullbacksSTATEALG .universal (W , u) = isIsoToIsEquiv
     ( (λ (p₁ , p₂) →
         pair {W = W} (p₁ .fst) (p₂ .fst)
           (λ w i → (p₁ .snd ∙ sym (p₂ .snd)) i .fst w)
@@ -271,10 +271,6 @@ module _ {L M R : StateAlgebra ℓ} (f : StateAlgHom L M) (g : StateAlgHom R M)
         , Σ≡Prop (λ _ → isSetHomTo {W} _ _) (∫Homo≡ _ _ (R .fst .snd) refl)))
     , λ _ → Σ≡Prop (λ _ → isSetHomTo {W} _ _) (∫Homo≡ _ _ (P .fst .snd)
         (funExt λ w → ΣPathPProp (λ _ → isSetM _ _) refl)))
-
-PullbacksSTATEALG : Pullbacks (STATEALG ℓ)
-PullbacksSTATEALG {l = L} {m = M} {r = R} =
-  PullbackSTATEALG {L = L} {M = M} {R = R}
 
 StateAlgCBPVEq : MultCBPVCatEq (ℓ-suc ℓ) ℓ
 StateAlgCBPVEq = U→MultCBPVEq StateAlgForget StateAlgFree

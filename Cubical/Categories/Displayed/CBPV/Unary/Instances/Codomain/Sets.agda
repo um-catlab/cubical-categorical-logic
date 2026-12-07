@@ -113,7 +113,8 @@ module _ (ℓ : Level) where
   SetAddCBPVCodⱽ .snd .snd .snd .fst f Bᴰ = Cart.cartesianLifts Bᴰ _ (_ , f)
   SetAddCBPVCodⱽ .snd .snd .snd .snd .fst = SetCBPVCod-Initialsⱽ
   SetAddCBPVCodⱽ .snd .snd .snd .snd .snd .fst = SetCBPVCod-BinCoProductsⱽ
-  SetAddCBPVCodⱽ .snd .snd .snd .snd .snd .snd .fst = SetCBPVCod-OpcartesianLifts
+  SetAddCBPVCodⱽ .snd .snd .snd .snd .snd .snd .fst =
+    SetCBPVCod-OpcartesianLifts
   SetAddCBPVCodⱽ .snd .snd .snd .snd .snd .snd .snd .fst B = Cart.termⱽ (𝓒 , B)
   SetAddCBPVCodⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst = Cart.bpⱽ
   SetAddCBPVCodⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd f Bᴰ =

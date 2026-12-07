@@ -19,6 +19,9 @@ open import Cubical.Categories.Presheaf.Base
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Exponentials.Small
 open import Cubical.Categories.Presheaf.Constructions.Exponential
+open import Cubical.Categories.Presheaf.Constructions.Reindex
+open import Cubical.Categories.Instances.TotalCategory as TotalCat
+  hiding (intro)
 open import Cubical.Categories.Limits.Pullback.Alt
   using (Pullback; Pullbacks; Slice)
 open import Cubical.Categories.Limits.LocallyCartesianClosed
@@ -33,22 +36,15 @@ open Functor
 open NatTrans
 open UniversalElement
 
-module _ {C : Category ℓC ℓC'} (ℓ : Level) where
-  module _ {P : Presheaf C ℓ} (Pᴰ : Presheafᴰ P (Unitᴰ C) ℓ) where
-    private
-      module P = PresheafNotation P
-      module Pᴰ = PresheafᴰNotation (Unitᴰ C) P Pᴰ
+module _ {C : Category ℓC ℓC'} {ℓ : Level} {P : Presheaf C ℓ}
+  (Pᴰ : Presheafᴰ P (Unitᴰ C) ℓ) where
+  ∫Psh : Presheaf C ℓ
+  ∫Psh =
+    reindPsh (TotalCat.intro Id ttS) (PresheafᴰNotation.∫ (Unitᴰ C) P Pᴰ)
 
-    ∫ᴾ : Presheaf C ℓ
-    ∫ᴾ .F-ob x .fst = Σ[ p ∈ P.p[ x ] ] Pᴰ.p[ p ][ tt ]
-    ∫ᴾ .F-ob x .snd = isSetΣ P.isSetPsh (λ _ → Pᴰ.isSetPshᴰ)
-    ∫ᴾ .F-hom f (p , pᴰ) = (f P.⋆ p) , (tt Pᴰ.⋆ᴰ pᴰ)
-    ∫ᴾ .F-id = funExt λ _ → Pᴰ.⋆IdLᴰ _
-    ∫ᴾ .F-seq _ _ = funExt λ _ → Pᴰ.⋆Assocᴰ tt tt _
-
-    πᴾ : NatTrans ∫ᴾ P
-    πᴾ .N-ob x = fst
-    πᴾ .N-hom f = refl
+  π∫Psh : NatTrans ∫Psh P
+  π∫Psh .N-ob x = fst
+  π∫Psh .N-hom f = refl
 
 module _ (C : Category ℓC ℓC') (ℓS : Level) where
   private
@@ -186,7 +182,7 @@ module _ (C : Category ℓC ℓC') (ℓ₀ : Level) where
       SliceExpPsh = KripkePsh (SliceFiber a) (SliceFiber b)
 
       private
-        Exp = ∫ᴾ ℓ SliceExpPsh
+        Exp = ∫Psh SliceExpPsh
         isPropNat = isPropKripkeNat (SliceFiber a) (SliceFiber b)
 
       SliceExpCong : ∀ {Γ} {t t' : ⟨ Exp .F-ob Γ ⟩} (s : t ≡ t')
@@ -204,7 +200,7 @@ module _ (C : Category ℓC ℓC') (ℓ₀ : Level) where
           (SliceFiberPathP a r {u = u} {u' = u'} q i) .fst
 
       private
-        AppDom = PullbackPsh C ℓ (πᴾ ℓ SliceExpPsh) α
+        AppDom = PullbackPsh C ℓ (π∫Psh SliceExpPsh) α
         module AppDom = PresheafNotation AppDom
 
         appMor : ∀ {Γ} (w : AppDom.p[ Γ ])
@@ -292,7 +288,7 @@ module _ (C : Category ℓC ℓC') (ℓ₀ : Level) where
           ⇒PshSmall (Slice (PresheafCategory C ℓ) M [-, b ]))
 
       module _ {Z : Presheaf C ℓ} {ζ : PSH.Hom[ Z , M ]}
-        (h : Slice (PresheafCategory C ℓ) M [ (Z , ζ) , (Exp , πᴾ ℓ _) ])
+        (h : Slice (PresheafCategory C ℓ) M [ (Z , ζ) , (Exp , π∫Psh _) ])
         where
         private
           module Z = PresheafNotation Z
@@ -341,7 +337,7 @@ module _ (C : Category ℓC ℓC') (ℓ₀ : Level) where
 
       SliceExponential𝓟 : Exponential (Slice (PresheafCategory C ℓ) M) a b
         (λ c → Pullbacks𝓟 C ℓ (c .snd) α)
-      SliceExponential𝓟 .vertex = Exp , πᴾ ℓ SliceExpPsh
+      SliceExponential𝓟 .vertex = Exp , π∫Psh SliceExpPsh
       SliceExponential𝓟 .element = SliceExpElt
       SliceExponential𝓟 .universal (Z , ζ) = isIsoToIsEquiv
         ( (λ g → SliceExpLda (g .fst) (g .snd) , makeNatTransPath refl)

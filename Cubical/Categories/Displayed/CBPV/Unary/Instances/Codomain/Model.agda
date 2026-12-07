@@ -34,23 +34,14 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
 
   private
     L = ModelLevel T
-    MOD = MODEL T L
-    module MOD = Category MOD
     U = MODELForget T {ℓ = L}
+    ∫MC = ∫C (ModelCBPV T .fst)
 
-  ∫MC : Category (ℓ-suc L) L
-  ∫MC = ∫C (ModelCBPV T .fst)
-
-  ModelCod : ChosenReindCategoryᴰ (∫C (ModelCBPV T .fst)) (ℓ-suc L) L
+  ModelCod : ChosenReindCategoryᴰ ∫MC (ℓ-suc L) L
   ModelCod = UCod U
 
   private
     module Tᴰ = ChosenReindNotation ModelCod
-
-  ModelCodⱽ : MultCBPVCatⱽ (ModelCBPV T .fst) (ℓ-suc L) L
-  ModelCodⱽ .fst = ModelCod
-  ModelCodⱽ .snd .fst f Bᴰ = UCod-Uⱽ U f Bᴰ
-  ModelCodⱽ .snd .snd f Aᴰ = UCod-Fⱽ U (MODELFree T) f Aᴰ
 
   ModelCodModel : ModelEnrichmentᴰ T (ModelCBPVModel T) Tᴰ.Cᴰ
   ModelCodModel .fst {A} {B} Aᴰ Bᴰ = eff , effEq
@@ -89,17 +80,4 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
       ∙ (λ i → (pᴰ i Tᴰ.⋆ᴰ Sᴰ) .fst))
 
   ModelCodAddⱽ : AddCBPVCatⱽ (ModelCBPV T .fst) (ℓ-suc L) L
-  ModelCodAddⱽ .fst = ModelCodⱽ
-  ModelCodAddⱽ .snd .fst = ValueTerminalsⱽUCod U
-  ModelCodAddⱽ .snd .snd .fst = ValueBinProductsⱽUCod U
-  ModelCodAddⱽ .snd .snd .snd .fst = ValueCartesianLiftsUCod U
-  ModelCodAddⱽ .snd .snd .snd .snd .fst = ValueInitialsⱽUCod U
-  ModelCodAddⱽ .snd .snd .snd .snd .snd .fst = ValueBinCoProductsⱽUCod U
-  ModelCodAddⱽ .snd .snd .snd .snd .snd .snd .fst =
-    ValueOpcartesianLiftsUCod U
-  ModelCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .fst =
-    ComputationTerminalsⱽUCod U (MODELFree T) (PullbacksMODEL T)
-  ModelCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst =
-    ComputationBinProductsⱽUCod U (MODELFree T) (PullbacksMODEL T)
-  ModelCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd =
-    ComputationCartesianLiftsUCod U (MODELFree T) (PullbacksMODEL T)
+  ModelCodAddⱽ = UCodAddⱽ U (MODELFree T) (PullbacksMODEL T)

@@ -30,23 +30,18 @@ open import Cubical.Categories.Displayed.CBPV.Unary.Instances.StateAlg.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Codomain.FromU
 
 module _ (ℓ : Level) where
-  ∫SA : Category (ℓ-suc ℓ) ℓ
-  ∫SA = ∫C (StateAlgCBPV {ℓ = ℓ} .fst)
-
   private
+    ∫SA = ∫C (StateAlgCBPV {ℓ = ℓ} .fst)
     U = StateAlgForget {ℓ = ℓ}
 
-  StateAlgCod :
-    ChosenReindCategoryᴰ (∫C (StateAlgCBPV {ℓ = ℓ} .fst)) (ℓ-suc ℓ) ℓ
+  StateAlgCod : ChosenReindCategoryᴰ ∫SA (ℓ-suc ℓ) ℓ
   StateAlgCod = UCod U
 
   private
     module Tᴰ = ChosenReindNotation StateAlgCod
 
   StateAlgCodⱽ : MultCBPVCatⱽ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
-  StateAlgCodⱽ .fst = StateAlgCod
-  StateAlgCodⱽ .snd .fst f Bᴰ = UCod-Uⱽ U f Bᴰ
-  StateAlgCodⱽ .snd .snd f Aᴰ = UCod-Fⱽ U StateAlgFree f Aᴰ
+  StateAlgCodⱽ = UCodⱽ U StateAlgFree
 
   StateAlgCodState : StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ}) Tᴰ.Cᴰ
   StateAlgCodState .fst {A} {B} Aᴰ Bᴰ = eff
@@ -84,17 +79,4 @@ module _ (ℓ : Level) where
       ∙ ΣPathP (refl , funExt λ _ → Homo.wt-hom' (Sᴰ .fst .snd .snd) _ _))
 
   StateAlgCodAddⱽ : AddCBPVCatⱽ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
-  StateAlgCodAddⱽ .fst = StateAlgCodⱽ
-  StateAlgCodAddⱽ .snd .fst = ValueTerminalsⱽUCod U
-  StateAlgCodAddⱽ .snd .snd .fst = ValueBinProductsⱽUCod U
-  StateAlgCodAddⱽ .snd .snd .snd .fst = ValueCartesianLiftsUCod U
-  StateAlgCodAddⱽ .snd .snd .snd .snd .fst = ValueInitialsⱽUCod U
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .fst = ValueBinCoProductsⱽUCod U
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .fst =
-    ValueOpcartesianLiftsUCod U
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .fst =
-    ComputationTerminalsⱽUCod U StateAlgFree PullbacksSTATEALG
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd .fst =
-    ComputationBinProductsⱽUCod U StateAlgFree PullbacksSTATEALG
-  StateAlgCodAddⱽ .snd .snd .snd .snd .snd .snd .snd .snd .snd =
-    ComputationCartesianLiftsUCod U StateAlgFree PullbacksSTATEALG
+  StateAlgCodAddⱽ = UCodAddⱽ U StateAlgFree PullbacksSTATEALG

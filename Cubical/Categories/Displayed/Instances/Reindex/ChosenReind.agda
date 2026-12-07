@@ -16,7 +16,7 @@ open import Cubical.Categories.Displayed.Section.Base
 
 private
   variable
-    ℓC ℓC' ℓD ℓD' ℓDᴰ ℓDᴰ' : Level
+    ℓC ℓC' ℓCᴰ ℓCᴰ' ℓD ℓD' ℓDᴰ ℓDᴰ' : Level
 
 open Functor
 open Functorᴰ
@@ -66,6 +66,15 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   π .F-homᴰ fᴰ = fᴰ
   π .F-idᴰ = symP (Dᴰ.reind-filler _ _)
   π .F-seqᴰ fᴰ gᴰ = symP (Dᴰ.reind-filler _ _)
+
+  module _ {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} (Fᴰ : Functorᴰ F Cᴰ Dᴰ.Cᴰ) where
+    introFⱽ : Functorⱽ Cᴰ R.Cᴰ
+    introFⱽ .F-obᴰ = Fᴰ .F-obᴰ
+    introFⱽ .F-homᴰ = Fᴰ .F-homᴰ
+    introFⱽ .F-idᴰ =
+      Dᴰ.rectifyOut (Dᴰ.F.≡in (Fᴰ .F-idᴰ) ∙ sym (Dᴰ.reind-∫≡ _ _))
+    introFⱽ .F-seqᴰ fᴰ gᴰ =
+      Dᴰ.rectifyOut (Dᴰ.F.≡in (Fᴰ .F-seqᴰ fᴰ gᴰ) ∙ sym (Dᴰ.reind-∫≡ _ _))
 
   π-FFᴰ : FullyFaithfulᴰ π
   π-FFᴰ f xᴰ yᴰ = (λ z → z) , (λ _ → refl) , (λ _ → refl)

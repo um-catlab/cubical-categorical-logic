@@ -171,15 +171,15 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
         π₂ .fst = fst
         π₂ .snd op γ op⟨γ⟩ p = cong fst p
 
-      PullbackMODEL : Pullback (MODEL ℓSET) {m = M} {l = L} {r = R} f g
-      PullbackMODEL .vertex .fst = P
-      PullbackMODEL .vertex .snd =
+      PullbacksMODEL : Pullback (MODEL ℓSET) {m = M} {l = L} {r = R} f g
+      PullbacksMODEL .vertex .fst = P
+      PullbacksMODEL .vertex .snd =
         Category._⋆_ (MODEL ℓSET) {x = P} {y = R} {z = M} π₂ g
-      PullbackMODEL .element .fst .fst = π₁
-      PullbackMODEL .element .fst .snd =
+      PullbacksMODEL .element .fst .fst = π₁
+      PullbacksMODEL .element .fst .snd =
         isFaithfulMODELForget P M _ _ (funExt λ z → z .snd .snd)
-      PullbackMODEL .element .snd = π₂ , refl
-      PullbackMODEL .universal (W , u) = isIsoToIsEquiv
+      PullbacksMODEL .element .snd = π₂ , refl
+      PullbacksMODEL .universal (W , u) = isIsoToIsEquiv
         ( (λ ps → pair ps
             , isFaithfulMODELForget W M _ _ (cong fst (ps .snd .snd)))
         , (λ _ → ΣPathP
@@ -199,7 +199,3 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
         pair (p₁ , p₂) .snd op γ op⟨γ⟩ q = ΣPathP
           ( p₂ .fst .snd op γ op⟨γ⟩ q
           , ΣPathPProp (λ _ → M .fst .snd _ _) (p₁ .fst .snd op γ op⟨γ⟩ q))
-
-    PullbacksMODEL : Pullbacks (MODEL ℓSET)
-    PullbacksMODEL {l = L} {m = M} {r = R} =
-      PullbackMODEL {L = L} {M = M} {R = R}

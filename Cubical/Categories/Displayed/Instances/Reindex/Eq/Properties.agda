@@ -117,8 +117,8 @@ module EqReindexProperties
     reflect-UMPᴰ-square .NatIso.nIso x .isIso.ret = Hom/≡ (Dᴰ.⋆IdL _)
 
     reflectsUEᴰ : UniversalElementᴰ reindex P (reindPsh (forgetReindex /Fᴰ α) Qᴰ) ue
-    reflectsUEᴰ = Representableᴰ→UniversalElementᴰOverUE reindex P (reindPsh (forgetReindex /Fᴰ α) Qᴰ)
-      substReindOver ue
+    reflectsUEᴰ = Representableᴰ→UniversalElementᴰOverUE reindex P
+      (reindPsh (forgetReindex /Fᴰ α) Qᴰ) substReindOver ue
       ((ueᴰ⟨F⟨ue⟩⟩ .fst)
       , (FiberwisePshIsoᴰ→PshIsoᴰ substReindOver $
         reindexRepresentableIsoⱽ _ (ueᴰ⟨F⟨ue⟩⟩ .fst)

@@ -39,6 +39,8 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
+open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
+  using (_^opFStrict)
 open import Cubical.Categories.Displayed.Instances.Reindex.CartesianClosed
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.ChosenReind
@@ -289,13 +291,6 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
       module BCCCⱽ' = BiCartesianClosedCategoryⱽ BCCCⱽ
       module D' = CartesianCategory D
 
-      -- Simpler opposite functor avoiding toOpOp overhead
-      F-op : Functor (FreeBCCC.C ^op) (D'.C ^op)
-      F-op .F-ob = F .fst .F-ob
-      F-op .F-hom = F .fst .F-hom
-      F-op .F-id = F .fst .F-id
-      F-op .F-seq f g = F .fst .F-seq g f
-
       opDⱽ : CartesianCategoryⱽ (D'.C ^op) _ _
       opDⱽ .CartesianCategoryⱽ.chosenReindCᴰ =
         ChosenReind^op BCCCⱽ'.chosenReindCᴰ
@@ -303,7 +298,7 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
       opDⱽ .CartesianCategoryⱽ.bpⱽ = BCCCⱽ'.bcpⱽ
       opDⱽ .CartesianCategoryⱽ.cartesianLifts = BCCCⱽ'.opcartesianLifts
 
-      reindexedOpⱽ = CartesianCategoryⱽReindex opDⱽ F-op
+      reindexedOpⱽ = CartesianCategoryⱽReindex opDⱽ (F .fst ^opFStrict)
 
       reindexedBCCCⱽ : BiCartesianClosedCategoryⱽ FreeBCCC.CC _ _
       reindexedBCCCⱽ .BiCartesianClosedCategoryⱽ.CCCⱽ =

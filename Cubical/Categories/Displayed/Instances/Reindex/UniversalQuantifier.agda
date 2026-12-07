@@ -104,11 +104,12 @@ module _
         module h*zᴰ = CartesianLiftNotation CR.Cᴰ (cartLifts zᴰ x h)
         e = D.⟨ D.⋆IdL g ⟩⋆⟨ refl ⟩ ∙ commutes
 
-      sq-fillerᶜ : CR.Cᴰ [ f ][ cartLifts yᴰ w g .fst , cartLifts zᴰ x h .fst ]
-      sq-fillerᶜ = h*zᴰ.introᴰ (CR.reind⟨ e ⟩ (g*yᴰ.πⱽ Dᴰ.⋆ᴰ kᴰ))
+      chosenSq-filler :
+        CR.Cᴰ [ f ][ cartLifts yᴰ w g .fst , cartLifts zᴰ x h .fst ]
+      chosenSq-filler = h*zᴰ.introᴰ (CR.reind⟨ e ⟩ (g*yᴰ.πⱽ Dᴰ.⋆ᴰ kᴰ))
 
-      sq-fillerᶜ≡ : sq-fillerᶜ ≡ cartLifts.sq-filler kᴰ commutes
-      sq-fillerᶜ≡ = cong h*zᴰ.introᴰ (CR.reind⟨⟩≡reind e _)
+      chosenSq-filler≡ : chosenSq-filler ≡ cartLifts.sq-filler kᴰ commutes
+      chosenSq-filler≡ = cong h*zᴰ.introᴰ (CR.reind⟨⟩≡reind e _)
 
   module _ {Γ : C.ob} where
     private
@@ -134,20 +135,20 @@ module _
           (Fstⱽ CR.Cᴰ (Element (D [-, G ⟅ F ⟅ Γ ⟆ ⟆ ]))
           ∘Fⱽᴰ 𝟙ᴰ.recᴰ (compSectionFunctor Snd RHS-F))
       the-niᴰ .NatIsoᴰ.transᴰ .NatTransᴰ.N-obᴰ {Δ , Δᴰ , _} _ =
-        sq-fillerᶜ Dᴰ.idᴰ
+        chosenSq-filler Dᴰ.idᴰ
           (D.⋆IdR _ ∙ π'≡swap⁻Gπ Δ)
       the-niᴰ .NatIsoᴰ.transᴰ .NatTransᴰ.N-homᴰ
           {x = (Θ , Θᴰ , _)}{y = (Δ , Δᴰ , _)}{f = (δ , δᴰ , _)} _ =
           Dᴰ.rectify $ Dᴰ.≡out $
             Dᴰ.⟨⟩⋆⟨ ΣPathP $ refl ,
-              (sq-fillerᶜ≡ Dᴰ.idᴰ (D.⋆IdR _ ∙ π'≡swap⁻Gπ Δ)) ⟩
+              (chosenSq-filler≡ Dᴰ.idᴰ (D.⋆IdR _ ∙ π'≡swap⁻Gπ Δ)) ⟩
             ∙ cartLifts.sq-collapse _ _
             ∙ cartLifts.cong-introᴰ (symNatIso swap .trans .N-hom δ)
                 (Dᴰ.cong-reind _ _ Dᴰ.⟨⟩⋆⟨ Dᴰ.⋆IdR (_ , δᴰ)
                                            ∙ sym (Dᴰ.⋆IdL (_ , δᴰ)) ⟩)
             ∙ sym (cartLifts.sq-collapse Dᴰ.idᴰ δᴰ)
             ∙ Dᴰ.⟨ sym (ΣPathP $ refl ,
-                (sq-fillerᶜ≡ Dᴰ.idᴰ (D.⋆IdR _ ∙ π'≡swap⁻Gπ Θ))) ⟩⋆⟨
+                (chosenSq-filler≡ Dᴰ.idᴰ (D.⋆IdR _ ∙ π'≡swap⁻Gπ Θ))) ⟩⋆⟨
                 cartLifts.cong-introᴰ refl
                   (sym (Dᴰ.reind-filler (D.⟨ D.⋆IdL _ ⟩⋆⟨ refl ⟩
                     ∙ sym ((G ∘ʳ πF) .N-hom δ)))
@@ -157,15 +158,17 @@ module _
                   ∙ cong (λ p → G ⟪ p .fst ⟫ , p .snd) (R.F.reind-filler _)
                   ∙ sym (CR.reind-∫≡ _ _)) ⟩
       the-niᴰ .NatIsoᴰ.nIsoᴰ {x = Δ , Δᴰ , γ} _ =
-        isisoᴰ (sq-fillerᶜ Dᴰ.idᴰ (D.⋆IdR _ ∙ sym (swapπ'≡Gπ Δ)))
+        isisoᴰ (chosenSq-filler Dᴰ.idᴰ (D.⋆IdR _ ∙ sym (swapπ'≡Gπ Δ)))
           (Dᴰ.rectify $ Dᴰ.≡out $
-            cong (_ ,_) (cong₂ Dᴰ._⋆ᴰ_ (sq-fillerᶜ≡ _ _) (sq-fillerᶜ≡ _ _))
+            cong (_ ,_)
+              (cong₂ Dᴰ._⋆ᴰ_ (chosenSq-filler≡ _ _) (chosenSq-filler≡ _ _))
             ∙ cartLifts.sq-collapse _ _
             ∙ cartLifts.cong-introᴰ (swap .nIso Δ .ret)
                 (Dᴰ.cong-reind _ (D.⋆IdR _) Dᴰ.⟨⟩⋆⟨ Dᴰ.⋆IdL _ ⟩)
             ∙ cartLifts.sq-id refl)
           (Dᴰ.rectify $ Dᴰ.≡out $
-            cong (_ ,_) (cong₂ Dᴰ._⋆ᴰ_ (sq-fillerᶜ≡ _ _) (sq-fillerᶜ≡ _ _))
+            cong (_ ,_)
+              (cong₂ Dᴰ._⋆ᴰ_ (chosenSq-filler≡ _ _) (chosenSq-filler≡ _ _))
             ∙ cartLifts.sq-collapse _ _
             ∙ cartLifts.cong-introᴰ (swap .nIso Δ .sec)
                 (Dᴰ.cong-reind _ (D.⋆IdR _) Dᴰ.⟨⟩⋆⟨ Dᴰ.⋆IdL _ ⟩)

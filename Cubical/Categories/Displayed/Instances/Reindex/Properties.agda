@@ -36,14 +36,3 @@ module _
 
   hasPropHomsReindex : hasPropHoms Dᴰ → hasPropHoms (reindex Dᴰ F)
   hasPropHomsReindex = λ z {c} {c'} f → z (F-hom F f)
-
-module _
-  {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
-  {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'}
-  {F : Functor C D}
-  {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
-  (Fᴰ : Functorᴰ F Cᴰ Dᴰ)
-  where
-  introFⱽ : Functorⱽ Cᴰ (reindex Dᴰ F)
-  introFⱽ = reindF' Id Eq.refl Eq.refl (introF Id
-    (reindF' (F ∘F Id) Eq.refl Eq.refl Fᴰ))

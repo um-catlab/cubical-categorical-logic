@@ -148,7 +148,7 @@ module Delayᴰ {V : Type ℓ}{X : Type ℓ'} (ret : V → X) (δ : X → X) (V�
 Γ = EXP [ [1] ,-]
 
 𝓖-guardedLogic : GuardedLogic EXP _ _
-𝓖-guardedLogic = reindexGuardedLogicChosenReind Γ ωSETCod-Guarded
+𝓖-guardedLogic = reindexGuardedLogic Γ ωSETCod-Guarded
 
 𝓖 : Categoryᴰ EXP _ _
 𝓖 = GuardedLogic.Cᴰ 𝓖-guardedLogic
@@ -160,7 +160,7 @@ private
       public
 
 1ᴰ𝓖 : Terminalᴰ 𝓖 [1]-TERMINAL
-1ᴰ𝓖 = Terminalⱽ→ᴰChosenReind 𝓖 [1]-TERMINAL (𝓖.termⱽ [1])
+1ᴰ𝓖 = Terminalⱽ→ᴰ 𝓖 [1]-TERMINAL (𝓖.termⱽ [1])
 
 can-lem : ∀ {B} (γ : Exp [1] [1]) (M : Exp [1] B) → M ≡ γ ⋆ₑ M
 can-lem γ M = sym (EXP.⋆IdL _) ∙ EXP.⟨ 1ηₑ ∙ sym 1ηₑ ⟩⋆⟨ refl ⟩

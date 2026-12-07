@@ -38,7 +38,6 @@ open import Cubical.Categories.Displayed.Section.Base as Cat
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
-open import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
 open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
 open import Cubical.Categories.Displayed.Instances.Reindex.CartesianClosed
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
@@ -304,11 +303,11 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
       opDⱽ .CartesianCategoryⱽ.bpⱽ = BCCCⱽ'.bcpⱽ
       opDⱽ .CartesianCategoryⱽ.cartesianLifts = BCCCⱽ'.opcartesianLifts
 
-      reindexedOpⱽ = CartesianCategoryⱽReindexChosenReind opDⱽ F-op
+      reindexedOpⱽ = CartesianCategoryⱽReindex opDⱽ F-op
 
       reindexedBCCCⱽ : BiCartesianClosedCategoryⱽ FreeBCCC.CC _ _
       reindexedBCCCⱽ .BiCartesianClosedCategoryⱽ.CCCⱽ =
-        CCCⱽReindexChosenReind BCCCⱽ'.CCCⱽ F
+        CCCⱽReindex BCCCⱽ'.CCCⱽ F
       reindexedBCCCⱽ .BiCartesianClosedCategoryⱽ.initⱽ x =
         initⱽ' .fst ,
         pshiso (pshhom (λ y → initⱽ' .snd .PshIso.trans .PshHom.N-ob y)
@@ -330,13 +329,13 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
 
     elimLocalMotive : BiCartesianClosedCategoryᴰ FreeBiCartesianClosedCategory _ _
     elimLocalMotive =
-      BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind
+      BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰ
       FreeBiCartesianClosedCategory reindexedBCCCⱽ
 
     elimLocal : (ı : ElimInterpᴰ elimLocalMotive)
       → Section (F .fst) (BCCCⱽ'.Cᴰ)
     elimLocal ı =
-      GlobalSectionReindex→SectionChosenReind BCCCⱽ'.chosenReindCᴰ _
+      GlobalSectionReindex→Section BCCCⱽ'.chosenReindCᴰ _
         (elim elimLocalMotive ı)
 
   -- Recursion (non-dependent functors)

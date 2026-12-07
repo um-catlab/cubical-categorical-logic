@@ -122,7 +122,7 @@ module _ (Q : Quiver ℓg ℓg') where
       ıᴰ' ._<$g>ᴰ_ = ıᴰ <$g>ᴰ_
 
     elimLocal : Section F (ChosenReindCategoryᴰ.Cᴰ Cᴰ)
-    elimLocal = GlobalSectionReindex→SectionChosenReind Cᴰ F (elim F*Cᴰ.Cᴰ ıᴰ')
+    elimLocal = GlobalSectionReindex→Section Cᴰ F (elim F*Cᴰ.Cᴰ ıᴰ')
 
   -- Elimination principle implies the recursion principle, which
   -- allows for non-dependent functors to be defined

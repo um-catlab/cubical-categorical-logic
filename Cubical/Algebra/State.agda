@@ -5,7 +5,6 @@ module Cubical.Algebra.State where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv.Dependent
 open import Cubical.Foundations.Equiv.Dependent.More
-open Cubical.Foundations.Equiv.Dependent.More public using (substReindOver)
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism

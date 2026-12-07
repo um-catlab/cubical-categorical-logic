@@ -149,7 +149,7 @@ module _ (Ob : Type ℓg) where
           ϕ* = Sum.elim ϕ λ _ → 𝟙ⱽ
         module _ (ψ : ∀ e → Dᴰ.Hom[ F ⟪ ↑ e ⟫ ][ ϕ* _ , ϕ* _ ]) where
           elimLocal : Section F Dᴰ.Cᴰ
-          elimLocal = GlobalSectionReindex→SectionChosenReind Dᴰ F
+          elimLocal = GlobalSectionReindex→Section Dᴰ F
             (elim _ (Terminalⱽ→Terminalᴰ _ F*term'ᴰ) ϕ ψ)
 
     module _ (D : Category ℓD ℓD')

@@ -30,7 +30,6 @@ module Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration.Displayed where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Foundations.Equiv.Dependent.More
 
 open import Cubical.Data.Sigma
 
@@ -99,14 +98,8 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
     ≤*-π*≡≤*-π*' = yoInd _ _ _ $ C.⋆IdL _
 
     module _ (Bᴰ : Cᴰ.ob[ _ , B ]) where
-      ≤*ᴰ-Specⱽ ≤*ᴰ-Specⱽ' : Presheafⱽ (_ , ≤*B .fst) Cᴰ ℓᴰᴰ'
+      ≤*ᴰ-Specⱽ : Presheafⱽ (_ , ≤*B .fst) Cᴰ ℓᴰᴰ'
       ≤*ᴰ-Specⱽ = reindPshᴰNatTrans ≤*-π* $ Cᴰ [-][-, Bᴰ ]
-      ≤*ᴰ-Specⱽ' = reindPshᴰNatTrans ≤*-π*' $ Cᴰ [-][-, Bᴰ ]
-
-      ≤*ᴰ-Specⱽ≅ᴰ : PshIso ≤*ᴰ-Specⱽ (reindPshᴰNatTrans half-≤*-π' (≤*ᴰ-Specᴰ Bᴰ))
-      ≤*ᴰ-Specⱽ≅ᴰ =
-        reindPshᴰNatTrans-Path ≤*-π* ≤*-π*' ≤*-π*≡≤*-π*' (Cᴰ [-][-, Bᴰ ])
-        ⋆PshIso (invPshIso $ reindPshᴰNatTrans-tri half-≤*-π' (π≤k B) ≤*-π*' (Cᴰ [-][-, Bᴰ ]) refl)
 
   module _ (≤* : Quadrable C ≤) where
     ∫≤* : ∀ B → RepresentationPshIso (∫≤*-Spec B)
@@ -116,12 +109,6 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
     Quadrableᴰ = ∀ {B : C.ob[ k2 ]}(Bᴰ : Cᴰ.ob[ _ , B ]) → Representableᴰ Cᴰ (∫≤*-Spec B) (≤*ᴰ-Specᴰ Bᴰ) $ ∫≤* B
     Quadrableⱽ = ∀ {B : C.ob[ k2 ]} → Quadrable Cᴰ (_ , ≤*-π (≤* B) )
 
-    Quadrableⱽ→ᴰ : Quadrableⱽ → Quadrableᴰ
-    Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ .fst = ≤*ⱽ Bᴰ .fst
-    Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ substReindOver $
-      ≤*ⱽ Bᴰ .snd ⋆PshIso ≤*ᴰ-Specⱽ≅ᴰ (≤* _) Bᴰ
-
-    -- Notation for a displayed cartesian lift
     module CartesianLiftᴰNotation {B : C.ob[ k2 ]} {Bᴰ : Cᴰ.ob[ _ , B ]}
       (≤*ᴰBᴰ : Representableᴰ Cᴰ (∫≤*-Spec B) (≤*ᴰ-Specᴰ Bᴰ) (∫≤* B))
       where
@@ -179,17 +166,6 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
       {B : C.ob[ k2 ]} {Bᴰ : Cᴰ.ob[ _ , B ]} =
       CartesianLiftᴰNotation (≤*ᴰ Bᴰ)
 
-    Quadrableⱽ→ᴰ-πⱽ : (≤*ⱽ : Quadrableⱽ) {B : C.ob[ k2 ]} (Bᴰ : Cᴰ.ob[ _ , B ])
-      → CartesianLiftNotation.πⱽ Cᴰ (≤*ⱽ Bᴰ)
-        Cᴰ.∫≡ CartesianLiftᴰNotation.πⱽ (Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ)
-    Quadrableⱽ→ᴰ-πⱽ ≤*ⱽ {B} Bᴰ =
-      (λ i → _ ,
-        reindPshᴰNatTrans-Path-N-ob (≤*-π* (≤* B)) (Cᴰ [-][-, Bᴰ ])
-          (≤*-π*≡≤*-π*' (≤* B)) _
-          (CartesianLiftNotation.πⱽ Cᴰ (≤*ⱽ Bᴰ)) i)
-      ∙ ΣPathP (refl ,
-          sym (reindPshᴰNatTrans-Path-refl-inv _ (Cᴰ [-][-, Bᴰ ]) _ _))
-
 module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
   (CRᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰᴰ ℓᴰᴰ') {k1 k2} (≤ : K [ k1 , k2 ]) where
   private
@@ -200,10 +176,10 @@ module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
 
   module _ {B} (≤*B : Representableⱽ C k1 (≤*-Spec B))
     (Bᴰ : Cᴰ.ob[ _ , B ]) where
-    ≤*ᴰ-Specⱽ≅ᴰChosenReind :
+    ≤*ᴰ-Specⱽ≅ᴰ :
       PshIso (≤*ᴰ-Specⱽ ≤*B Bᴰ)
         (reindPshᴰNatTrans (half-≤*-π' ≤*B) (≤*ᴰ-Specᴰ Bᴰ))
-    ≤*ᴰ-Specⱽ≅ᴰChosenReind = Isos→PshIso
+    ≤*ᴰ-Specⱽ≅ᴰ = Isos→PshIso
       (λ (Γ , Γᴰ , f) → iso
         (CR.reind⟨ e f ⟩)
         (CR.reind⟨ sym (e f) ⟩)
@@ -218,17 +194,14 @@ module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
       e {Γ} f i = ≤*-π*≡≤*-π*' ≤*B i .N-ob Γ f
 
   module _ (≤* : Quadrable C ≤) where
-    Quadrableⱽ→ᴰChosenReind : Quadrableⱽ ≤* → Quadrableᴰ ≤*
-    Quadrableⱽ→ᴰChosenReind ≤*ⱽ Bᴰ .fst = ≤*ⱽ Bᴰ .fst
-    Quadrableⱽ→ᴰChosenReind ≤*ⱽ {B} Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ
-      (record
-        { reind⟨_⟩ = λ e → CR.reind⟨ cong (π≤k B .N-ob _) e ⟩
-        ; reind-filler = λ e q →
-            ΣPathP (e , CR.reind-filler (cong (π≤k B .N-ob _) e) q) })
-      (≤*ⱽ Bᴰ .snd ⋆PshIso ≤*ᴰ-Specⱽ≅ᴰChosenReind (≤* _) Bᴰ)
+    Quadrableⱽ→ᴰ : Quadrableⱽ ≤* → Quadrableᴰ ≤*
+    Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ .fst = ≤*ⱽ Bᴰ .fst
+    Quadrableⱽ→ᴰ ≤*ⱽ {B} Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ
+      (CR.homReindOver (π≤k B .N-ob _))
+      (≤*ⱽ Bᴰ .snd ⋆PshIso ≤*ᴰ-Specⱽ≅ᴰ (≤* _) Bᴰ)
 
-    Quadrableⱽ→ᴰChosenReind-πⱽ : (≤*ⱽ : Quadrableⱽ ≤*) {B : C.ob[ k2 ]}
+    Quadrableⱽ→ᴰ-πⱽ : (≤*ⱽ : Quadrableⱽ ≤*) {B : C.ob[ k2 ]}
       (Bᴰ : Cᴰ.ob[ _ , B ])
       → CartesianLiftNotation.πⱽ CR.Cᴰ (≤*ⱽ Bᴰ)
-        Cᴰ.∫≡ CartesianLiftᴰNotation.πⱽ ≤* (Quadrableⱽ→ᴰChosenReind ≤*ⱽ Bᴰ)
-    Quadrableⱽ→ᴰChosenReind-πⱽ ≤*ⱽ Bᴰ = sym (CR.reind-∫≡ _ _)
+        Cᴰ.∫≡ CartesianLiftᴰNotation.πⱽ ≤* (Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ)
+    Quadrableⱽ→ᴰ-πⱽ ≤*ⱽ Bᴰ = sym (CR.reind-∫≡ _ _)

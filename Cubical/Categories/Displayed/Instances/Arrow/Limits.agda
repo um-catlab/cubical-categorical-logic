@@ -49,7 +49,8 @@ open import Cubical.Categories.Displayed.HLevels
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Comma
 open import Cubical.Categories.Displayed.Instances.Weaken
-open import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
+open import Cubical.Categories.Displayed.ChosenReind
+open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Reindex.Properties
 open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
 open import Cubical.Categories.Displayed.Instances.Arrow.Base
@@ -255,7 +256,8 @@ module IsoCommaStructure {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     FG = ×→∫wk ∘F (F ,F G)
 
   IsoCommaᴰΔ : Categoryᴰ C ℓD' ℓD'
-  IsoCommaᴰΔ = Reindex.reindex (Iso∫wk D) FG
+  IsoCommaᴰΔ =
+    reindexChosenReind (TransportReind (Iso∫wk D)) FG .ChosenReindCategoryᴰ.Cᴰ
 
   module _ (termC : Terminal' C)
            (F-1 : preservesUniversalElement {D = D} {F = F} {Q = UnitPsh}
@@ -280,4 +282,4 @@ module IsoCommaStructure {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     -- rather than fixing one
     IsoCommaTerminalᴰ : Terminalᴰ IsoCommaᴰΔ termC
     IsoCommaTerminalᴰ = ReindexTerminalᴰ UnitPsh UnitPsh FG termC FG-1
-      (Iso∫wkTerminalᴰ D)
+      (TransportReind (Iso∫wk D)) (Iso∫wkTerminalᴰ D)

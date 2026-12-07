@@ -121,6 +121,6 @@ module CBPV (Ob : Kind → Type ℓ) (Fun : ∀ {k1 k2} → ≤Kind k1 k2 → Ob
         Cᴰ.Hom[ _ , Functorᴰ.F-homᴰ F (gen M) ][ ı-ob Γ , ı-ob Δ ])
       → Section (∫F F) Cᴰ.Cᴰ
     localElim ı-ob ı-hom =
-      GlobalSectionReindex→SectionChosenReind Cᴰ (∫F F)
+      GlobalSectionReindex→Section Cᴰ (∫F F)
         (Elim.elim (reindexChosenReind Cᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
           ı-ob ı-hom)

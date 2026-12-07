@@ -71,7 +71,7 @@ module Normalization (Q : Quiver ℓC ℓC') where
   hasNormalForm' {o1} = canonicalize o1 normalize (nil , refl)
     where
     normalize : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
-    normalize = GlobalSectionReindex→SectionChosenReind
+    normalize = GlobalSectionReindex→Section
       (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
       (Free.elim Q
         (reindexChosenReind (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
@@ -162,7 +162,7 @@ module Normalization (Q : Quiver ℓC ℓC') where
     normalize {o1} e = subst NormalForm (can e .snd) (can e .fst .snd)
       where
       S : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
-      S = GlobalSectionReindex→SectionChosenReind
+      S = GlobalSectionReindex→Section
         (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
         (Free.elim Q
           (reindexChosenReind (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
@@ -331,7 +331,7 @@ module Example2 where
       where
       Canonicalize : Section (FQ [ ⊤ ,-]) (Codomain (SET ℓ-zero))
       Canonicalize =
-        GlobalSectionReindex→SectionChosenReind (CodomainReind (SET ℓ-zero))
+        GlobalSectionReindex→Section (CodomainReind (SET ℓ-zero))
           (FQ [ ⊤ ,-])
         (Free.elim QUIVER
           (reindexChosenReind (CodomainReind (SET ℓ-zero)) (FQ [ ⊤ ,-])

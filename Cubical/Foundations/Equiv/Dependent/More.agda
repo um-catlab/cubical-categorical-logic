@@ -86,6 +86,10 @@ module _ {Q : B → Type ℓQ} where
   substReindOver .reind⟨_⟩ = Q.reind
   substReindOver .reind-filler e q = Q.reind-filler {p = q} e
 
+constReindOver : ReindOver {B = B} (λ _ → A)
+constReindOver .ReindOver.reind⟨_⟩ _ a = a
+constReindOver .ReindOver.reind-filler e a = ΣPathP (e , refl)
+
 module _ {isom : Iso A B} (f : mapOver (isom .fun) P Q) (f⁻ : ∀ a → isIso (f a))
   (isSetA : isSet A) (isSetB : isSet B)
   (rQ : ReindOver Q) where

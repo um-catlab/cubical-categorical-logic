@@ -37,9 +37,6 @@ module _
   hasPropHomsReindex : hasPropHoms Dᴰ → hasPropHoms (reindex Dᴰ F)
   hasPropHomsReindex = λ z {c} {c'} f → z (F-hom F f)
 
-  π-FFᴰ : FullyFaithfulᴰ (π Dᴰ F)
-  π-FFᴰ f xᴰ yᴰ = (λ z → z) , ((λ _ → refl) , (λ _ → refl))
-
 module _
   {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'}

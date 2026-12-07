@@ -5,6 +5,7 @@
 module Cubical.Categories.Displayed.Instances.Reindex.Eq.Properties where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv.Dependent.More
 open import Cubical.Foundations.Equiv.Dependent
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels

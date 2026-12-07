@@ -61,28 +61,14 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   private
     module R = ChosenReindNotation reindexChosenReind
 
-  reindexCatIsoⱽChosenReind : ∀ {x} {a b : Dᴰ.ob[ F ⟅ x ⟆ ]}
-    → CatIsoⱽ Dᴰ.Cᴰ a b → CatIsoⱽ R.Cᴰ a b
-  reindexCatIsoⱽChosenReind i .fst = Dᴰ.reind⟨ sym (F .F-id) ⟩ (i .fst)
-  reindexCatIsoⱽChosenReind i .snd .isIsoᴰ.invᴰ =
-    Dᴰ.reind⟨ sym (F .F-id) ⟩ (i .snd .isIsoᴰ.invᴰ)
-  reindexCatIsoⱽChosenReind i .snd .isIsoᴰ.secᴰ = Dᴰ.rectifyOut
-    (Dᴰ.reind-∫≡ _ _ ∙ Dᴰ.⟨ Dᴰ.reind-∫≡ _ _ ⟩⋆⟨ Dᴰ.reind-∫≡ _ _ ⟩
-    ∙ Dᴰ.F.≡in (i .snd .isIsoᴰ.secᴰ) ∙ sym (Dᴰ.reind-∫≡ _ _))
-  reindexCatIsoⱽChosenReind i .snd .isIsoᴰ.retᴰ = Dᴰ.rectifyOut
-    (Dᴰ.reind-∫≡ _ _ ∙ Dᴰ.⟨ Dᴰ.reind-∫≡ _ _ ⟩⋆⟨ Dᴰ.reind-∫≡ _ _ ⟩
-    ∙ Dᴰ.F.≡in (i .snd .isIsoᴰ.retᴰ) ∙ sym (Dᴰ.reind-∫≡ _ _))
+  π : Functorᴰ F R.Cᴰ Dᴰ.Cᴰ
+  π .F-obᴰ x = x
+  π .F-homᴰ fᴰ = fᴰ
+  π .F-idᴰ = symP (Dᴰ.reind-filler _ _)
+  π .F-seqᴰ fᴰ gᴰ = symP (Dᴰ.reind-filler _ _)
 
-  πChosenReind : Functorᴰ F R.Cᴰ Dᴰ.Cᴰ
-  πChosenReind .F-obᴰ x = x
-  πChosenReind .F-homᴰ fᴰ = fᴰ
-  πChosenReind .F-idᴰ = symP (Dᴰ.reind-filler _ _)
-  πChosenReind .F-seqᴰ fᴰ gᴰ = symP (Dᴰ.reind-filler _ _)
+  π-FFᴰ : FullyFaithfulᴰ π
+  π-FFᴰ f xᴰ yᴰ = (λ z → z) , (λ _ → refl) , (λ _ → refl)
 
-  π-FFᴰChosenReind : FullyFaithfulᴰ πChosenReind
-  π-FFᴰChosenReind f xᴰ yᴰ = (λ z → z) , (λ _ → refl) , (λ _ → refl)
-
-  GlobalSectionReindex→SectionChosenReind : GlobalSection R.Cᴰ →
-    Section F Dᴰ.Cᴰ
-  GlobalSectionReindex→SectionChosenReind = compFunctorᴰGlobalSection
-    πChosenReind
+  GlobalSectionReindex→Section : GlobalSection R.Cᴰ → Section F Dᴰ.Cᴰ
+  GlobalSectionReindex→Section = compFunctorᴰGlobalSection π

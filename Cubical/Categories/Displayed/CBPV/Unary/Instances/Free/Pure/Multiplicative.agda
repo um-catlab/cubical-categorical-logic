@@ -207,10 +207,6 @@ module CBPV (BaseTy : Kind → Type ℓ)
         module Cᴰ = Fibers CR.Cᴰ
         module Cᴰ^op = Fibers (CR.Cᴰ ^opᴰᴰ)
 
-        reind≡ : ∀ {x y} {f g : (∫C CBPV) [ x , y ]} {a b} (e : f ≡ g)
-          (fᴰ : Cᴰ.Hom[ f ][ a , b ]) → CR.reind⟨ e ⟩ fᴰ ≡ Cᴰ.reind e fᴰ
-        reind≡ e fᴰ = Cᴰ.rectifyOut (CR.reind-∫≡ e fᴰ ∙ Cᴰ.reind-filler e)
-
       module _
         (ı-Ob : ∀ {k} (X : BaseTy k) → Cᴰ.ob[ k , gen X ])
         where
@@ -255,7 +251,7 @@ module CBPV (BaseTy : Kind → Type ℓ)
           elim-F-homᴰ [ret] = retᴰ
           elim-F-homᴰ ([bind] M) = bindᴰ M (elim-F-homᴰ M)
           elim-F-homᴰ ([Fβ] M i) =
-            (cong (Cᴰ._⋆ᴰ bindᴰ M (elim-F-homᴰ M)) (reind≡ _ _)
+            (cong (Cᴰ._⋆ᴰ bindᴰ M (elim-F-homᴰ M)) (CR.reind⟨⟩≡reind _ _)
             ◁ Fβᴰ CR.Cᴰ (MultCBPV .snd .snd) CᴰhasFᴰ
               (CBPV^op.reind-filler⁻ _
               ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
@@ -266,7 +262,7 @@ module CBPV (BaseTy : Kind → Type ℓ)
               ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
               K (λ i → Category.id KIND , [Fη] K i) (elim-F-homᴰ K)
             ▷ cong (λ r → bindᴰ (seqS [ret] K) (r Cᴰ.⋆ᴰ elim-F-homᴰ K))
-                (sym (reind≡ _ _))) i
+                (sym (CR.reind⟨⟩≡reind _ _))) i
           elim-F-homᴰ [force] = CR.reind⟨_⟩
             (CBPV.reind-filler⁻ _ ∙ CBPV.≡in {pth = refl} (IdLS [force]))
             (forceᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ)
@@ -274,7 +270,7 @@ module CBPV (BaseTy : Kind → Type ℓ)
             thunkᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ M (elim-F-homᴰ M)
           elim-F-homᴰ ([Uβ] M i) =
             (cong (thunkᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ M (elim-F-homᴰ M)
-                Cᴰ.⋆ᴰ_) (reind≡ _ _)
+                Cᴰ.⋆ᴰ_) (CR.reind⟨⟩≡reind _ _)
             ◁ Uβᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ
               (CBPV.reind-filler⁻ _
               ∙ CBPV.≡in {pth = refl} (IdLS [force]))
@@ -285,7 +281,8 @@ module CBPV (BaseTy : Kind → Type ℓ)
               ∙ CBPV.≡in {pth = refl} (IdLS [force]))
               V (λ i → Category.id KIND , [Uη] V i) (elim-F-homᴰ V)
             ▷ cong (λ r → thunkᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ
-                (seqS V [force]) (elim-F-homᴰ V Cᴰ.⋆ᴰ r)) (sym (reind≡ _ _))) i
+                (seqS V [force]) (elim-F-homᴰ V Cᴰ.⋆ᴰ r))
+                (sym (CR.reind⟨⟩≡reind _ _))) i
 
           elim : GlobalSection CR.Cᴰ
           elim .F-obᴰ d = elim-F-obᴰ (d .snd)
@@ -302,7 +299,7 @@ module CBPV (BaseTy : Kind → Type ℓ)
         module Cᴰ = ChosenReindNotation (Cⱽ .fst)
 
         reindexed : MultCBPVCatᴰ MultCBPV ℓCᴰ ℓCᴰ'
-        reindexed = MultCBPVCatⱽ→ᴰChosenReind (MultCBPVCatⱽReindexChosenReind Cⱽ
+        reindexed = MultCBPVCatⱽ→ᴰ (MultCBPVCatⱽReindex Cⱽ
           F)
 
       module _
@@ -321,7 +318,7 @@ module CBPV (BaseTy : Kind → Type ℓ)
             → Cᴰ.Hom[ _ , F .Functorᴰ.F-homᴰ (gen M) ][ local-obᴰ Γ , local-obᴰ Δ ])
           → Section (∫F F) Cᴰ.Cᴰ
         localElim ı-hom =
-          GlobalSectionReindex→SectionChosenReind (Cⱽ .fst) (∫F F)
+          GlobalSectionReindex→Section (Cⱽ .fst) (∫F F)
             (Elim.elim
               (reindexed .fst)
               (reindexed .snd .fst)

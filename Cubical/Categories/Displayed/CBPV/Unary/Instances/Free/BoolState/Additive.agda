@@ -344,10 +344,6 @@ module CBPV (BaseTy : Kind → Type ℓ) where
         module Dᴰ = Fibers Dᴰ
         module Dᴰop = Fibers (Dᴰ ^opᴰᴰ)
 
-        reind≡ : ∀ {x y} {f g : (∫C CBPV) [ x , y ]} {a b} (e : f ≡ g)
-          (fᴰ : Dᴰ.Hom[ f ][ a , b ]) → CR.reind⟨ e ⟩ fᴰ ≡ Dᴰ.reind e fᴰ
-        reind≡ e fᴰ = Dᴰ.rectifyOut (CR.reind-∫≡ e fᴰ ∙ Dᴰ.reind-filler e)
-
       module _ (ı-Ob : ∀ {k} (X : BaseTy k) → Dᴰ.ob[ k , gen X ]) where
         elim-F-obᴰ : ∀ {k} (X : Ob k) → Dᴰ.ob[ k , X ]
         elim-F-obᴰ (gen X) = ı-Ob X
@@ -442,7 +438,7 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           elim-F-homᴰ [ret] = retᴰ
           elim-F-homᴰ ([bind] M) = bindᴰ M (elim-F-homᴰ M)
           elim-F-homᴰ ([Fβ] M i) =
-            (cong (Dᴰ._⋆ᴰ bindᴰ M (elim-F-homᴰ M)) (reind≡ _ _)
+            (cong (Dᴰ._⋆ᴰ bindᴰ M (elim-F-homᴰ M)) (CR.reind⟨⟩≡reind _ _)
             ◁ Fβᴰ Dᴰ (MultCBPV .snd .snd) (D .fst .snd .snd)
               (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
               M (λ i → ı tt , [Fβ] M i) (elim-F-homᴰ M)) i
@@ -451,7 +447,7 @@ module CBPV (BaseTy : Kind → Type ℓ) where
               (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
               K (λ i → Category.id KIND , [Fη] K i) (elim-F-homᴰ K)
             ▷ cong (λ r → bindᴰ (seqS [ret] K) (r Dᴰ.⋆ᴰ elim-F-homᴰ K))
-                (sym (reind≡ _ _))) i
+                (sym (CR.reind⟨⟩≡reind _ _))) i
           elim-F-homᴰ [force] = CR.reind⟨_⟩
             (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} (IdLS [force]))
             (forceᴰ Dᴰ (MultCBPV .snd .fst) (D .fst .snd .fst))
@@ -459,7 +455,7 @@ module CBPV (BaseTy : Kind → Type ℓ) where
             thunkᴰ Dᴰ (MultCBPV .snd .fst) (D .fst .snd .fst) M (elim-F-homᴰ M)
           elim-F-homᴰ ([Uβ] M i) =
             (cong (thunkᴰ Dᴰ (MultCBPV .snd .fst) (D .fst .snd .fst) M
-                (elim-F-homᴰ M) Dᴰ.⋆ᴰ_) (reind≡ _ _)
+                (elim-F-homᴰ M) Dᴰ.⋆ᴰ_) (CR.reind⟨⟩≡reind _ _)
             ◁ Uβᴰ Dᴰ (MultCBPV .snd .fst) (D .fst .snd .fst)
               (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} (IdLS [force]))
               M (λ i → ı tt , [Uβ] M i) (elim-F-homᴰ M)) i
@@ -468,7 +464,8 @@ module CBPV (BaseTy : Kind → Type ℓ) where
               (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} (IdLS [force]))
               V (λ i → Category.id KIND , [Uη] V i) (elim-F-homᴰ V)
             ▷ cong (λ r → thunkᴰ Dᴰ (MultCBPV .snd .fst) (D .fst .snd .fst)
-                (seqS V [force]) (elim-F-homᴰ V Dᴰ.⋆ᴰ r)) (sym (reind≡ _ _))) i
+                (seqS V [force]) (elim-F-homᴰ V Dᴰ.⋆ᴰ r))
+                (sym (CR.reind⟨⟩≡reind _ _))) i
           elim-F-homᴰ [1I] = DA.value-terminal-introᴰ
           elim-F-homᴰ ([1η] V i) =
             DA.value-terminal-ηᴰ-on
@@ -484,13 +481,13 @@ module CBPV (BaseTy : Kind → Type ℓ) where
             (ΣPathP (refl , value-π₂≡[×π2]))
             (DA.value-πᴰ₂ (elim-F-obᴰ _) (elim-F-obᴰ _))
           elim-F-homᴰ ([×β1] V₁ V₂ i) =
-            (cong₂ Dᴰ._⋆ᴰ_ refl (reind≡ _ _)
+            (cong₂ Dᴰ._⋆ᴰ_ refl (CR.reind⟨⟩≡reind _ _)
             ◁ DA.value-×βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-π₁≡[×π1]))
               (λ i → ı _ , [×β1] V₁ V₂ i)
               (elim-F-homᴰ V₁) (elim-F-homᴰ V₂)) i
           elim-F-homᴰ ([×β2] V₁ V₂ i) =
-            (cong₂ Dᴰ._⋆ᴰ_ refl (reind≡ _ _)
+            (cong₂ Dᴰ._⋆ᴰ_ refl (CR.reind⟨⟩≡reind _ _)
             ◁ DA.value-×βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-π₂≡[×π2]))
               (λ i → ı _ , [×β2] V₁ V₂ i)
@@ -500,8 +497,8 @@ module CBPV (BaseTy : Kind → Type ℓ) where
               value-π₁≡[×π1] value-π₂≡[×π2]
               (λ i → ı _ , [×η] M i) (elim-F-homᴰ M)
             ▷ sym (cong₂ (DA.value-pairᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
-                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (reind≡ _ _))
-                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (reind≡ _ _)))) i
+                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (CR.reind⟨⟩≡reind _ _))
+                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (CR.reind⟨⟩≡reind _ _)))) i
           elim-F-homᴰ [0E] = DA.value-initial-elimᴰ
           elim-F-homᴰ ([0η] M i) =
             DA.value-initial-ηᴰ-on
@@ -516,13 +513,13 @@ module CBPV (BaseTy : Kind → Type ℓ) where
             DA.value-copairᴰ (elim-F-obᴰ _) (elim-F-obᴰ _)
               (elim-F-homᴰ f) (elim-F-homᴰ g)
           elim-F-homᴰ ([+β1] M₁ M₂ i) =
-            (cong₂ Dᴰ._⋆ᴰ_ (reind≡ _ _) refl
+            (cong₂ Dᴰ._⋆ᴰ_ (CR.reind⟨⟩≡reind _ _) refl
             ◁ DA.value-+βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-σ₁≡[+I1]))
               (λ i → ı _ , [+β1] M₁ M₂ i)
               (elim-F-homᴰ M₁) (elim-F-homᴰ M₂)) i
           elim-F-homᴰ ([+β2] M₁ M₂ i) =
-            (cong₂ Dᴰ._⋆ᴰ_ (reind≡ _ _) refl
+            (cong₂ Dᴰ._⋆ᴰ_ (CR.reind⟨⟩≡reind _ _) refl
             ◁ DA.value-+βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-σ₂≡[+I2]))
               (λ i → ı _ , [+β2] M₁ M₂ i)
@@ -532,8 +529,8 @@ module CBPV (BaseTy : Kind → Type ℓ) where
               value-σ₁≡[+I1] value-σ₂≡[+I2]
               (λ i → ı _ , [+η] M i) (elim-F-homᴰ M)
             ▷ sym (cong₂ (DA.value-copairᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
-                (cong (Dᴰ._⋆ᴰ elim-F-homᴰ M) (reind≡ _ _))
-                (cong (Dᴰ._⋆ᴰ elim-F-homᴰ M) (reind≡ _ _)))) i
+                (cong (Dᴰ._⋆ᴰ elim-F-homᴰ M) (CR.reind⟨⟩≡reind _ _))
+                (cong (Dᴰ._⋆ᴰ elim-F-homᴰ M) (CR.reind⟨⟩≡reind _ _)))) i
           elim-F-homᴰ [⊤I] = DA.computation-terminal-introᴰ
           elim-F-homᴰ ([⊤η] M i) =
             DA.computation-terminal-ηᴰ-on
@@ -549,13 +546,13 @@ module CBPV (BaseTy : Kind → Type ℓ) where
             (ΣPathP (refl , computation-π₂≡[&π2]))
             (DA.computation-πᴰ₂ (elim-F-obᴰ _) (elim-F-obᴰ _))
           elim-F-homᴰ ([&β1] M₁ M₂ i) =
-            (cong₂ Dᴰ._⋆ᴰ_ refl (reind≡ _ _)
+            (cong₂ Dᴰ._⋆ᴰ_ refl (CR.reind⟨⟩≡reind _ _)
             ◁ DA.computation-×βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , computation-π₁≡[&π1]))
               (λ i → ı _ , [&β1] M₁ M₂ i)
               (elim-F-homᴰ M₁) (elim-F-homᴰ M₂)) i
           elim-F-homᴰ ([&β2] M₁ M₂ i) =
-            (cong₂ Dᴰ._⋆ᴰ_ refl (reind≡ _ _)
+            (cong₂ Dᴰ._⋆ᴰ_ refl (CR.reind⟨⟩≡reind _ _)
             ◁ DA.computation-×βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , computation-π₂≡[&π2]))
               (λ i → ı _ , [&β2] M₁ M₂ i)
@@ -565,8 +562,8 @@ module CBPV (BaseTy : Kind → Type ℓ) where
               computation-π₁≡[&π1] computation-π₂≡[&π2]
               (λ i → ı _ , [&η] M i) (elim-F-homᴰ M)
             ▷ sym (cong₂ (DA.computation-pairᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
-                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (reind≡ _ _))
-                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (reind≡ _ _)))) i
+                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (CR.reind⟨⟩≡reind _ _))
+                (cong (elim-F-homᴰ M Dᴰ.⋆ᴰ_) (CR.reind⟨⟩≡reind _ _)))) i
           elim-F-homᴰ ([rd] Mt Mf) =
             StateAlgᴰ.rdᴰ
               (StateAlgEffᴰ (elim-F-obᴰ _) (elim-F-obᴰ _))
@@ -635,13 +632,13 @@ module CBPV (BaseTy : Kind → Type ℓ) where
         module Cᴰ = Fibers (Cⱽ .fst .fst .ChosenReindCategoryᴰ.Cᴰ)
 
         reindexed : AddCBPVCatᴰ AddCBPV ℓCᴰ ℓCᴰ'
-        reindexed = AddCBPVCatⱽ→ᴰChosenReind (AddCBPVCatⱽReindexChosenReind Cⱽ
+        reindexed = AddCBPVCatⱽ→ᴰ (AddCBPVCatⱽReindex Cⱽ
           F)
 
         reindexedState :
           StateAlgEnrichmentᴰ CBPVState
             (reindexed .fst .fst .ChosenReindCategoryᴰ.Cᴰ)
-        reindexedState = StateAlgEnrichmentᴰReindexChosenReind
+        reindexedState = StateAlgEnrichmentᴰReindex
           F CBPVState CState FState (Cⱽ .fst .fst) CᴰState
 
       module _
@@ -657,7 +654,7 @@ module CBPV (BaseTy : Kind → Type ℓ) where
                 local-obᴰ Γ , local-obᴰ Δ ])
           → Section (∫F F) (Cⱽ .fst .fst .ChosenReindCategoryᴰ.Cᴰ)
         localElim ı-hom =
-          GlobalSectionReindex→SectionChosenReind (Cⱽ .fst .fst) (∫F F)
+          GlobalSectionReindex→Section (Cⱽ .fst .fst) (∫F F)
             (Elim.elim reindexed ı-ob ı-hom
               (reindexedState .fst)
               (reindexedState .snd .fst)

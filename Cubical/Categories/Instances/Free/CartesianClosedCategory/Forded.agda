@@ -37,7 +37,7 @@ open import Cubical.Categories.Displayed.Limits.CartesianClosedSection
 open import Cubical.Categories.Displayed.Instances.Comma
 open import Cubical.Categories.Displayed.Section.Base as Cat
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
-open import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
+import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
 open import Cubical.Categories.Displayed.Instances.Reindex.CartesianClosed
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.ChosenReind
@@ -224,14 +224,14 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     where
     elimLocalMotive : CartesianClosedCategoryᴰ FreeCartesianClosedCategory _ _
     elimLocalMotive =
-      CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind
+      CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ
       FreeCartesianClosedCategory
-      (CCCⱽReindexChosenReind CCCⱽ F)
+      (CCCⱽReindex CCCⱽ F)
 
     elimLocal : (ı : ElimInterpᴰ elimLocalMotive) →
       Section (F .fst) (CCCⱽ .CartesianClosedCategoryⱽ.Cᴰ)
     elimLocal ı =
-      GlobalSectionReindex→SectionChosenReind
+      GlobalSectionReindex→Section
         (CCCⱽ .CartesianClosedCategoryⱽ.chosenReindCᴰ) _
         (elim elimLocalMotive ı)
 

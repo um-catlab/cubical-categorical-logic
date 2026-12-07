@@ -27,9 +27,9 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
-  using (TerminalsⱽReindexChosenReind)
+  using (TerminalsⱽReindex)
 open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
-  using (isFibrationReindexChosenReind)
+  using (isFibrationReindex)
 open import Cubical.Categories.Displayed.Instances.Codomain.Base hiding (Δ)
 open import Cubical.Categories.Displayed.Instances.Codomain.Limits
 open import Cubical.Categories.Displayed.Instances.Codomain.Fibration
@@ -131,5 +131,5 @@ module _ {ℓ : Level} where
         (ωHom≡ {Y = A} (funExt λ n → funExt (gfixCodomain-fixed-pt n)))
 
   ωSETCod-Guarded : GuardedLogic (SET ℓ) (ℓ-suc ℓ) ℓ
-  ωSETCod-Guarded = reindexGuardedLogicChosenReind (ΔF ℓ)
+  ωSETCod-Guarded = reindexGuardedLogic (ΔF ℓ)
     (GuardedLogicCodomain PullbacksωSET ▷F nextNT guarded-fixed-pointsⱽωSET)

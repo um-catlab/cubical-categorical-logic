@@ -39,7 +39,7 @@ open import Cubical.Categories.Displayed.Instances.Comma
 open import Cubical.Categories.Displayed.Section.Base as Cat
 open import Cubical.Categories.Displayed.Limits.CartesianSection
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
-open import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
+import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
 open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.ChosenReind
@@ -195,12 +195,12 @@ module _ (Q : ×Quiver ℓQ ℓQ') where
 
     elimLocalMotive : CartesianCategoryᴰ FreeCartesianCategory ℓCᴰ ℓCᴰ'
     elimLocalMotive =
-      CartesianCategoryⱽ→CartesianCategoryᴰChosenReind FreeCartesianCategory
-        (CartesianCategoryⱽReindexChosenReind CCⱽ F)
+      CartesianCategoryⱽ→CartesianCategoryᴰ FreeCartesianCategory
+        (CartesianCategoryⱽReindex CCⱽ F)
 
     elimLocal : (ı : ElimInterpᴰ elimLocalMotive) → Section F Cᴰ
     elimLocal ı =
-      GlobalSectionReindex→SectionChosenReind chosenReindCᴰ F
+      GlobalSectionReindex→Section chosenReindCᴰ F
         (elim elimLocalMotive ı)
 
   -- Recursion (non-dependent functors)

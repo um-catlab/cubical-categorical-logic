@@ -34,7 +34,6 @@ open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
-open import Cubical.Categories.Displayed.Instances.Reindex.Base
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 import Cubical.Categories.Displayed.Reasoning as HomᴰReasoning
 open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
@@ -275,16 +274,6 @@ module _ {C : CBPVCat ℓ ℓ'}(Cᴰ : CBPVCatᴰ C ℓᴰ ℓᴰ') where
       ∙ Fᴰ.cong-introᴰ
           (Fᴰ.⋆πⱽ≡⋆ᴰπⱽ Kᴰ ∙ Cᴰ.⟨ Cᴰ.reind-filler F-ret≡ret ⟩⋆⟨⟩)
 
-  module _ (hasUC : hasU C) where
-    hasUⱽ→ᴰ : hasUⱽ → hasUᴰ hasUC
-    hasUⱽ→ᴰ Uⱽ =
-      Liftsᴰ⁺ⱽ.Quadrableⱽ→ᴰ KIND C Cᴰ _ hasUC (Uⱽ _)
-
-  module _ (hasFC : hasF C) where
-    hasFⱽ→ᴰ : hasFⱽ → hasFᴰ hasFC
-    hasFⱽ→ᴰ Fⱽ =
-      Liftsᴰ⁺ⱽ.Quadrableⱽ→ᴰ (KIND ^op) (C ^opᴰ) (Cᴰ ^opᴰᴰ) _ hasFC (Fⱽ _)
-
 module _ {C : CBPVCat ℓ ℓ'} (Cᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰ ℓᴰ') where
   private
     module Cᴰ = ChosenReindNotation Cᴰ
@@ -298,13 +287,13 @@ module _ {C : CBPVCat ℓ ℓ'} (Cᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰ �
     Cᴰ.reind-filler (cong (∫C-op-commute⁻ .Functor.F-hom) e)
 
   module _ (hasUC : hasU C) where
-    hasUⱽ→ᴰChosenReind : hasUⱽ Cᴰ.Cᴰ → hasUᴰ Cᴰ.Cᴰ hasUC
-    hasUⱽ→ᴰChosenReind Uⱽ = Quadrableⱽ→ᴰChosenReind KIND C Cᴰ _ hasUC (Uⱽ _)
+    hasUⱽ→ᴰ : hasUⱽ Cᴰ.Cᴰ → hasUᴰ Cᴰ.Cᴰ hasUC
+    hasUⱽ→ᴰ Uⱽ = Quadrableⱽ→ᴰ KIND C Cᴰ _ hasUC (Uⱽ _)
 
   module _ (hasFC : hasF C) where
-    hasFⱽ→ᴰChosenReind : hasFⱽ Cᴰ.Cᴰ → hasFᴰ Cᴰ.Cᴰ hasFC
-    hasFⱽ→ᴰChosenReind Fⱽ =
-      Quadrableⱽ→ᴰChosenReind (KIND ^op) (C ^opᴰ) ChosenReind^opᴰᴰ _ hasFC
+    hasFⱽ→ᴰ : hasFⱽ Cᴰ.Cᴰ → hasFᴰ Cᴰ.Cᴰ hasFC
+    hasFⱽ→ᴰ Fⱽ =
+      Quadrableⱽ→ᴰ (KIND ^op) (C ^opᴰ) ChosenReind^opᴰᴰ _ hasFC
         (Fⱽ _)
 
 MultCBPVCatⱽ : ∀ (C : CBPVCat ℓ ℓ') ℓᴰ ℓᴰ' → Type (ℓ-suc ((ℓ ⊔ℓ ℓ') ⊔ℓ (ℓᴰ ⊔ℓ ℓᴰ')))
@@ -319,22 +308,13 @@ MultCBPVCatᴰ C ℓᴰ ℓᴰ' =
   × hasFᴰ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) (C .snd .snd)
 
 MultCBPVCatⱽ→ᴰ : {C : MultCBPVCat ℓ ℓ'}
-  → MultCBPVCatⱽ (C .fst) ℓᴰ ℓᴰ'
+  → (Cⱽ : MultCBPVCatⱽ (C .fst) ℓᴰ ℓᴰ')
   → MultCBPVCatᴰ C ℓᴰ ℓᴰ'
 MultCBPVCatⱽ→ᴰ Cⱽ .fst = Cⱽ .fst
 MultCBPVCatⱽ→ᴰ {C = C} Cⱽ .snd .fst =
-  hasUⱽ→ᴰ (Cⱽ .fst .ChosenReindCategoryᴰ.Cᴰ) (C .snd .fst) (Cⱽ .snd .fst)
+  hasUⱽ→ᴰ (Cⱽ .fst) (C .snd .fst) (Cⱽ .snd .fst)
 MultCBPVCatⱽ→ᴰ {C = C} Cⱽ .snd .snd =
-  hasFⱽ→ᴰ (Cⱽ .fst .ChosenReindCategoryᴰ.Cᴰ) (C .snd .snd) (Cⱽ .snd .snd)
-
-MultCBPVCatⱽ→ᴰChosenReind : {C : MultCBPVCat ℓ ℓ'}
-  → (Cⱽ : MultCBPVCatⱽ (C .fst) ℓᴰ ℓᴰ')
-  → MultCBPVCatᴰ C ℓᴰ ℓᴰ'
-MultCBPVCatⱽ→ᴰChosenReind Cⱽ .fst = Cⱽ .fst
-MultCBPVCatⱽ→ᴰChosenReind {C = C} Cⱽ .snd .fst =
-  hasUⱽ→ᴰChosenReind (Cⱽ .fst) (C .snd .fst) (Cⱽ .snd .fst)
-MultCBPVCatⱽ→ᴰChosenReind {C = C} Cⱽ .snd .snd =
-  hasFⱽ→ᴰChosenReind (Cⱽ .fst) (C .snd .snd) (Cⱽ .snd .snd)
+  hasFⱽ→ᴰ (Cⱽ .fst) (C .snd .snd) (Cⱽ .snd .snd)
 
 module _
   {C : CBPVCat ℓ ℓ'} {D : CBPVCat ℓ'' ℓᴰ}
@@ -343,13 +323,14 @@ module _
   where
   private
     module Dⱽ = ChosenReindNotation (Dⱽ .fst)
+    module F*Dⱽ = ChosenReindNotation (reindexChosenReind (Dⱽ .fst) (∫F F))
 
-  hasUⱽReindex : hasUⱽ (reindex (Dⱽ.Cᴰ) (∫F F))
+  hasUⱽReindex : hasUⱽ F*Dⱽ.Cᴰ
   hasUⱽReindex f yᴰ =
-    reindexCartesianLift (Dⱽ.Cᴰ) (∫F F) (_ , f) yᴰ
+    reindexCartesianLift (Dⱽ .fst) (∫F F) (_ , f) yᴰ
       (Dⱽ .snd .fst (F .Functorᴰ.F-homᴰ f) yᴰ)
 
-  hasFⱽReindex : hasFⱽ (reindex (Dⱽ.Cᴰ) (∫F F))
+  hasFⱽReindex : hasFⱽ F*Dⱽ.Cᴰ
   hasFⱽReindex f yᴰ =
     f*yᴰ .fst ,
     pshiso
@@ -361,91 +342,30 @@ module _
     where
     f*yᴰ =
       reindexCartesianLift
-        (Dⱽ.Cᴰ ^opᴰᴰ)
-        (∫F (F ^opFⱽ))
-        (_ , f)
-        yᴰ
-        (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
-
-  private
-    module Dᵒᵖ = Fibers (Dⱽ.Cᴰ ^opᴰᴰ)
-    module RD = HomᴰReasoning (Dⱽ.Cᴰ)
-
-  hasFⱽReindex-πⱽ : ∀ {A B} (f : C [ _ ][ A , B ])
-    (yᴰ : Categoryᴰ.ob[_] (Dⱽ.Cᴰ) (𝓥 , F .Functorᴰ.F-obᴰ A))
-    → CartesianLiftNotation.πⱽ (reindex (Dⱽ.Cᴰ) (∫F F) ^opᴰᴰ)
-        (hasFⱽReindex f yᴰ)
-      Dᵒᵖ.∫≡
-      CartesianLiftNotation.πⱽ (Dⱽ.Cᴰ ^opᴰᴰ)
-        (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
-  hasFⱽReindex-πⱽ f yᴰ =
-    sym (Dᵒᵖ.reind-filler _)
-    ∙ L.⋆πⱽ≡⋆ᴰπⱽ _
-    ∙ Dᵒᵖ.⟨ sym (RD.reind-filler (sym (Functor.F-id (∫F F)))
-        (Categoryᴰ.idᴰ (Dⱽ.Cᴰ))) ⟩⋆⟨ refl ⟩
-    ∙ Dᵒᵖ.⋆IdL _
-    where
-    module L = CartesianLiftNotation (Dⱽ.Cᴰ ^opᴰᴰ)
-      (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
-
-  MultCBPVCatⱽReindex : MultCBPVCatⱽ C ℓᴰᴰ ℓᴰᴰ'
-  MultCBPVCatⱽReindex .fst =
-    TransportReind (reindex (Dⱽ.Cᴰ) (∫F F))
-  MultCBPVCatⱽReindex .snd .fst =
-    hasUⱽReindex
-  MultCBPVCatⱽReindex .snd .snd =
-    hasFⱽReindex
-
-module _
-  {C : CBPVCat ℓ ℓ'} {D : CBPVCat ℓ'' ℓᴰ}
-  (Dⱽ : MultCBPVCatⱽ D ℓᴰᴰ ℓᴰᴰ')
-  (F : Functorⱽ C D)
-  where
-  private
-    module Dⱽ = ChosenReindNotation (Dⱽ .fst)
-    module F*Dⱽ = ChosenReindNotation (reindexChosenReind (Dⱽ .fst) (∫F F))
-
-  hasUⱽReindexChosenReind : hasUⱽ F*Dⱽ.Cᴰ
-  hasUⱽReindexChosenReind f yᴰ =
-    reindexCartesianLiftChosenReind (Dⱽ .fst) (∫F F) (_ , f) yᴰ
-      (Dⱽ .snd .fst (F .Functorᴰ.F-homᴰ f) yᴰ)
-
-  hasFⱽReindexChosenReind : hasFⱽ F*Dⱽ.Cᴰ
-  hasFⱽReindexChosenReind f yᴰ =
-    f*yᴰ .fst ,
-    pshiso
-      (pshhom
-        (λ x → f*yᴰ .snd .PshIso.trans .PshHom.N-ob x)
-        (λ c c' g p →
-          f*yᴰ .snd .PshIso.trans .PshHom.N-hom c c' g p))
-      (f*yᴰ .snd .PshIso.nIso)
-    where
-    f*yᴰ =
-      reindexCartesianLiftChosenReind
         (ChosenReind^opᴰᴰ (Dⱽ .fst))
         (∫F (F ^opFⱽ))
         (_ , f)
         yᴰ
         (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
 
-  MultCBPVCatⱽReindexChosenReind : MultCBPVCatⱽ C ℓᴰᴰ ℓᴰᴰ'
-  MultCBPVCatⱽReindexChosenReind .fst = reindexChosenReind (Dⱽ .fst) (∫F F)
-  MultCBPVCatⱽReindexChosenReind .snd .fst = hasUⱽReindexChosenReind
-  MultCBPVCatⱽReindexChosenReind .snd .snd = hasFⱽReindexChosenReind
+  MultCBPVCatⱽReindex : MultCBPVCatⱽ C ℓᴰᴰ ℓᴰᴰ'
+  MultCBPVCatⱽReindex .fst = reindexChosenReind (Dⱽ .fst) (∫F F)
+  MultCBPVCatⱽReindex .snd .fst = hasUⱽReindex
+  MultCBPVCatⱽReindex .snd .snd = hasFⱽReindex
 
   private
     module Dᵒᵖ = Fibers (Dⱽ.Cᴰ ^opᴰᴰ)
     module CRᵒᵖ = ChosenReindNotation (ChosenReind^opᴰᴰ (Dⱽ .fst))
 
-  hasFⱽReindexChosenReind-πⱽ : ∀ {A B} (f : C [ _ ][ A , B ])
+  hasFⱽReindex-πⱽ : ∀ {A B} (f : C [ _ ][ A , B ])
     (yᴰ : Dⱽ.ob[_] (𝓥 , F .Functorᴰ.F-obᴰ A))
     → CartesianLiftNotation.πⱽ
         (F*Dⱽ.Cᴰ ^opᴰᴰ)
-        (hasFⱽReindexChosenReind f yᴰ)
+        (hasFⱽReindex f yᴰ)
       Dᵒᵖ.∫≡
       CartesianLiftNotation.πⱽ (Dⱽ.Cᴰ ^opᴰᴰ)
         (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
-  hasFⱽReindexChosenReind-πⱽ f yᴰ =
+  hasFⱽReindex-πⱽ f yᴰ =
     CRᵒᵖ.reind-∫≡ _ _
     ∙ CartesianLiftNotation.⟨_⟩⋆πⱽ (Dⱽ.Cᴰ ^opᴰᴰ)
         (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)

@@ -84,14 +84,3 @@ module _ (BCCC : BiCartesianClosedCategory ℓC ℓC')
     CCᴰ^op .CartesianCategoryᴰ.termᴰ
   BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰ .bcpᴰ =
     CCᴰ^op .CartesianCategoryᴰ.bpᴰ
-
-  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind :
-    BiCartesianClosedCategoryᴰ BCCC ℓCᴰ ℓCᴰ'
-  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .CCCᴰ =
-    CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind CCC CCCⱽ
-  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .initᴰ =
-    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind CC^op CCⱽ^op
-      .CartesianCategoryᴰ.termᴰ
-  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .bcpᴰ =
-    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind CC^op CCⱽ^op
-      .CartesianCategoryᴰ.bpᴰ

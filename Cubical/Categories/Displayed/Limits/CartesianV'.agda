@@ -53,27 +53,13 @@ module _ (CC : CartesianCategory ℓC ℓC') where
   open CartesianCategoryⱽ
   open CartesianCategoryᴰ
   open UniversalElement
-  CartesianCategoryⱽ→CartesianCategoryᴰ : CartesianCategoryⱽ CC.C ℓCᴰ ℓCᴰ' → CartesianCategoryᴰ CC ℓCᴰ ℓCᴰ'
-  CartesianCategoryⱽ→CartesianCategoryᴰ CCⱽ .Cᴰ = CCⱽ .Cᴰ
-  CartesianCategoryⱽ→CartesianCategoryᴰ CCⱽ .termᴰ = Terminalⱽ→ᴰ (CCⱽ .Cᴰ) CC.term (CCⱽ .termⱽ _)
-  CartesianCategoryⱽ→CartesianCategoryᴰ CCⱽ .bpᴰ {A}{B} Aᴰ Bᴰ = BinProductⱽ→ᴰ (CCⱽ .Cᴰ) (CC.bp _) Aᴰ Bᴰ
-    (CCⱽ .bpⱽ (CCⱽ .cartesianLifts Aᴰ (CC.bp (A , B) .vertex) (CC.bp (A , B) .element .fst) .fst)
-              (CCⱽ .cartesianLifts Bᴰ (CC.bp (A , B) .vertex) (CC.bp (A , B) .element .snd) .fst)
-              .fst
-    , CCⱽ .bpⱽ _ _ .snd
-      ⋆PshIso ×PshIso
-        (CCⱽ .cartesianLifts Aᴰ (CC.bp (A , B) .vertex) (CC.bp (A , B) .element .fst) .snd)
-        (CCⱽ .cartesianLifts Bᴰ (CC.bp (A , B) .vertex) (CC.bp (A , B) .element .snd) .snd)
-      )
-
   module _ (CCⱽ : CartesianCategoryⱽ CC.C ℓCᴰ ℓCᴰ') where
-    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind : CartesianCategoryᴰ CC ℓCᴰ
-      ℓCᴰ'
-    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind .Cᴰ = CCⱽ .Cᴰ
-    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind .termᴰ =
-      Terminalⱽ→ᴰChosenReind (CCⱽ .Cᴰ) CC.term (CCⱽ .termⱽ _)
-    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind .bpᴰ {A}{B} Aᴰ Bᴰ =
-      BinProductⱽ→ᴰChosenReind (CCⱽ .chosenReindCᴰ) (CC.bp _) Aᴰ Bᴰ
+    CartesianCategoryⱽ→CartesianCategoryᴰ : CartesianCategoryᴰ CC ℓCᴰ ℓCᴰ'
+    CartesianCategoryⱽ→CartesianCategoryᴰ .Cᴰ = CCⱽ .Cᴰ
+    CartesianCategoryⱽ→CartesianCategoryᴰ .termᴰ =
+      Terminalⱽ→ᴰ (CCⱽ .Cᴰ) CC.term (CCⱽ .termⱽ _)
+    CartesianCategoryⱽ→CartesianCategoryᴰ .bpᴰ {A}{B} Aᴰ Bᴰ =
+      BinProductⱽ→ᴰ (CCⱽ .chosenReindCᴰ) (CC.bp _) Aᴰ Bᴰ
         (CCⱽ .bpⱽ (CCⱽ .cartesianLifts Aᴰ (CC.bp (A , B) .vertex)
                     (CC.bp (A , B) .element .fst) .fst)
                   (CCⱽ .cartesianLifts Bᴰ (CC.bp (A , B) .vertex)

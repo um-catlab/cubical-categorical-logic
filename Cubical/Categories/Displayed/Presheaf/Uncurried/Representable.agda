@@ -5,7 +5,6 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Equiv.Dependent
 open import Cubical.Foundations.Equiv.Dependent.More
-open Cubical.Foundations.Equiv.Dependent.More public using (substReindOver)
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
@@ -107,14 +106,14 @@ module _ {C : Category ℓC ℓC'}{x : C .ob}
   Repr≅ChosenRepr xᴰ = Isos→PshIso (λ _ → idIso) λ _ _ _ fᴰ →
     Cᴰ.rectifyOut (Cᴰ.F.reind-filler⁻ _ ∙ sym (Cᴰ.reind-∫≡ _ _))
 
-  reindPsh-squareChosenReind : ∀ {ℓ₁ ℓ₂ ℓ₃ ℓ₄ ℓ₅ ℓ₆}
+  reindRepresentable-square : ∀ {ℓ₁ ℓ₂ ℓ₃ ℓ₄ ℓ₅ ℓ₆}
     {B : Category ℓ₁ ℓ₂} {C' : Category ℓ₃ ℓ₄} {D' : Category ℓ₅ ℓ₆}
     (F : Functor B C') (G : Functor C' (Cᴰ.Cᴰ / (C [-, x ])))
     (H : Functor B D') (K : Functor D' (Cᴰ.Cᴰ / (C [-, x ])))
     (xᴰ : Cᴰ.ob[ x ]) (α : NatIso (G ∘F F) (K ∘F H))
     → PshIso (reindPsh F (reindPsh G (_[-][-,_] Cᴰ.Cᴰ xᴰ)))
         (reindPsh H (reindPsh K (_[-][-,_] Cᴰ.Cᴰ xᴰ)))
-  reindPsh-squareChosenReind F G H K xᴰ α =
+  reindRepresentable-square F G H K xᴰ α =
     reindPshIso F (reindPshIso G (Repr≅ChosenRepr xᴰ))
     ⋆PshIso reindPsh-square F G H K (ChosenRepr xᴰ) α
     ⋆PshIso reindPshIso H (reindPshIso K (invPshIso (Repr≅ChosenRepr xᴰ)))

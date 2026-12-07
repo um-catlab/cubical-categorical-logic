@@ -64,25 +64,14 @@ module _ (CCC : CartesianClosedCategory ℓC ℓC') (CCCⱽ : CartesianClosedCat
   open CartesianClosedCategoryⱽ CCCⱽ
   open CartesianClosedCategoryᴰ hiding (Cᴰ)
   open CartesianClosedCategory CCC
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ : CartesianClosedCategoryᴰ CCC ℓCᴰ ℓCᴰ'
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .CCᴰ = CartesianCategoryⱽ→CartesianCategoryᴰ (CartesianClosedCategory.CC CCC) CCⱽ
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .expᴰ {A} Aᴰ {B} Bᴰ =
-    ∀+Expⱽ+lifts⇒Expᴰ chosenReindCᴰ
-      (cartesianLifts Aᴰ ((A ⇒ B) × A) π₂)
-      (lrⱽ _)
-      (cartesianLifts Bᴰ ((A ⇒ B) × A) app)
-      (expⱽ _ _)
-      (λ _ _ → cartesianLifts _ _ _)
-      (forallⱽ _)
-
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind :
+  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ :
     CartesianClosedCategoryᴰ CCC ℓCᴰ ℓCᴰ'
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind .CCᴰ =
-    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind
+  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .CCᴰ =
+    CartesianCategoryⱽ→CartesianCategoryᴰ
       (CartesianClosedCategory.CC CCC) CCⱽ
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind .expᴰ {A} Aᴰ
+  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .expᴰ {A} Aᴰ
     {B} Bᴰ =
-    ∀+Expⱽ+lifts⇒ExpᴰChosenReind chosenReindCᴰ
+    ∀+Expⱽ+lifts⇒Expᴰ chosenReindCᴰ
       (cartesianLifts Aᴰ ((A ⇒ B) × A) π₂)
       (lrⱽ _)
       (cartesianLifts Bᴰ ((A ⇒ B) × A) app)

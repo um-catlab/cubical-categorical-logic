@@ -42,13 +42,13 @@ module _ (ℓ : Level) where
       (BinCoProductsⱽCodomain BinCoProductsSET) isOpfibrationCodomain
 
     module Cart = CartesianCategoryⱽ
-      (CartesianCategoryⱽReindexChosenReind SETCodCCⱽ (weakenΠ KIND (SET ℓ)))
+      (CartesianCategoryⱽReindex SETCodCCⱽ (weakenΠ KIND (SET ℓ)))
     module OpCart = CartesianCategoryⱽ
-      (CartesianCategoryⱽReindexChosenReind SETCodCCⱽ^op (SetCBPVΠTotal^op ℓ))
+      (CartesianCategoryⱽReindex SETCodCCⱽ^op (SetCBPVΠTotal^op ℓ))
 
   SetCBPVCod-Uⱽ : hasUⱽ SetCBPVCod.Cᴰ
   SetCBPVCod-Uⱽ f Bᴰ =
-    reindexCartesianLiftChosenReind (CodomainReind (SET ℓ))
+    reindexCartesianLift (CodomainReind (SET ℓ))
       (weakenΠ KIND (SET ℓ))
       (_ , f) Bᴰ
       (isFibrationCodomain PullbacksSET Bᴰ _ f)
@@ -62,7 +62,7 @@ module _ (ℓ : Level) where
         (λ c c' g p → f*Aᴰ .snd .PshIso.trans .PshHom.N-hom c c' g p))
       (f*Aᴰ .snd .PshIso.nIso)
     where
-    f*Aᴰ = reindexCartesianLiftChosenReind
+    f*Aᴰ = reindexCartesianLift
       (ChosenReind^op (CodomainReind (SET ℓ)))
       (SetCBPVΠ^op ℓ) (_ , f)
       Aᴰ

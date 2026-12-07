@@ -19,6 +19,7 @@ import Cubical.Categories.Instances.WalkingArrow as WA
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Algebra.Model
 open import Cubical.Categories.Displayed.Instances.Algebra.DisplayedModel
 open import Cubical.Categories.Displayed.Instances.Opposite
@@ -150,6 +151,6 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
       (𝒞 , B) (_ , f) (EqPsh.UEⱽ→Reprⱽ _ CBPVIdRᵒᵖ ue)
 
   ModelCBPVⱽ : MultCBPVCatⱽ (ModelCBPV T .fst) (ℓ-suc L) L
-  ModelCBPVⱽ .fst = Cᴰ
+  ModelCBPVⱽ .fst = TransportReind Cᴰ
   ModelCBPVⱽ .snd .fst = ModelCBPV-Uⱽ
   ModelCBPVⱽ .snd .snd = ModelCBPV-Fⱽ

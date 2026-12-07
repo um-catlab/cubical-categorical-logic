@@ -32,6 +32,7 @@ open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Exponentials
 
 open import Cubical.Categories.Instances.Fiber hiding (fiber)
@@ -134,7 +135,7 @@ module _ {ℓ ℓ'} where
 
   open CartesianCategoryⱽ
   SETᴰCCⱽ : CartesianCategoryⱽ (SET ℓ) (ℓ-max ℓ (ℓ-suc ℓ')) (ℓ-max ℓ ℓ')
-  SETᴰCCⱽ .Cᴰ = SETᴰ ℓ ℓ'
+  SETᴰCCⱽ .CartesianCategoryⱽ.chosenReindCᴰ = TransportReind (SETᴰ ℓ ℓ')
   SETᴰCCⱽ .termⱽ = TerminalsⱽSETᴰ
   SETᴰCCⱽ .bpⱽ = BinProductsⱽSETᴰ
   SETᴰCCⱽ .cartesianLifts = isFibrationSETᴰ

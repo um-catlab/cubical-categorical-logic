@@ -175,7 +175,7 @@ module _
   CartesianCategoryⱽReindex : CartesianCategoryⱽ C ℓDᴰ ℓDᴰ'
   CartesianCategoryⱽReindex =
     cartesiancategoryⱽ
-      (reindex Dᴰ.Cᴰ F)
+      (TransportReind (reindex Dᴰ.Cᴰ F))
       (TerminalsⱽReindex F Dᴰ.termⱽ)
       (BinProductsⱽReindex F Dᴰ.bpⱽ)
       (isFibrationReindex Dᴰ.Cᴰ F Dᴰ.cartesianLifts)
@@ -244,42 +244,43 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     toσ₂ (f , a , b) = f , b
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
-  (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D) ⦃ cr : ChosenReind Dᴰ ⦄
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D)
   where
   private
     module C = Category C
     module D = Category D
     module Dᴰ = ChosenReindNotation Dᴰ
+    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ F)
 
-  reindexTerminalⱽChosenReind : ∀ x → Terminalⱽ Dᴰ (F ⟅ x ⟆)
-    → Terminalⱽ (reindexChosenReind Dᴰ F) x
+  reindexTerminalⱽChosenReind : ∀ x → Terminalⱽ Dᴰ.Cᴰ (F ⟅ x ⟆)
+    → Terminalⱽ (F*Dᴰ.Cᴰ) x
   reindexTerminalⱽChosenReind x 𝟙ⱽ =
     reindexReflectsUMPⱽChosenReind Dᴰ F x UnitPshᴰ 𝟙ⱽ
     ◁PshIsoⱽ reindPsh-Unit (reindex-π-/ChosenReind Dᴰ F x)
 
-  TerminalsⱽReindexChosenReind : Terminalsⱽ Dᴰ
-    → Terminalsⱽ (reindexChosenReind Dᴰ F)
+  TerminalsⱽReindexChosenReind : Terminalsⱽ Dᴰ.Cᴰ
+    → Terminalsⱽ (F*Dᴰ.Cᴰ)
   TerminalsⱽReindexChosenReind 𝟙ⱽs x =
     reindexTerminalⱽChosenReind x (𝟙ⱽs (F ⟅ x ⟆))
 
   reindexBinProductⱽChosenReind : ∀ {x} (Fxᴰ Fyᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → BinProductⱽ Dᴰ Fxᴰ Fyᴰ
-    → BinProductⱽ (reindexChosenReind Dᴰ F) Fxᴰ Fyᴰ
+    → BinProductⱽ Dᴰ.Cᴰ Fxᴰ Fyᴰ
+    → BinProductⱽ (F*Dᴰ.Cᴰ) Fxᴰ Fyᴰ
   reindexBinProductⱽChosenReind {x} Fxᴰ Fyᴰ Fxᴰ∧Fyᴰ =
     reindexReflectsUMPⱽChosenReind Dᴰ F x
-      ((Dᴰ [-][-, Fxᴰ ]) ×ⱽPsh (Dᴰ [-][-, Fyᴰ ])) Fxᴰ∧Fyᴰ
+      ((Dᴰ.Cᴰ [-][-, Fxᴰ ]) ×ⱽPsh (Dᴰ.Cᴰ [-][-, Fyᴰ ])) Fxᴰ∧Fyᴰ
     ◁PshIsoⱽ (reindPsh× (reindex-π-/ChosenReind Dᴰ F x)
-        (Dᴰ [-][-, Fxᴰ ]) (Dᴰ [-][-, Fyᴰ ])
+        (Dᴰ.Cᴰ [-][-, Fxᴰ ]) (Dᴰ.Cᴰ [-][-, Fyᴰ ])
       ⋆PshIsoⱽ ×PshIso
         (invPshIso (reindexRepresentableIsoⱽChosenReind Dᴰ F x Fxᴰ))
         (invPshIso (reindexRepresentableIsoⱽChosenReind Dᴰ F x Fyᴰ)))
 
-  BinProductsⱽReindexChosenReind : BinProductsⱽ Dᴰ
-    → BinProductsⱽ (reindexChosenReind Dᴰ F)
+  BinProductsⱽReindexChosenReind : BinProductsⱽ Dᴰ.Cᴰ
+    → BinProductsⱽ (F*Dᴰ.Cᴰ)
   BinProductsⱽReindexChosenReind bpⱽs Fxᴰ Fyᴰ =
     reindexBinProductⱽChosenReind Fxᴰ Fyᴰ (bpⱽs Fxᴰ Fyᴰ)
 
-  isLRⱽReindexChosenReind : ∀ {x} (Pᴰ : Presheafⱽ (F ⟅ x ⟆) Dᴰ ℓQᴰ)
+  isLRⱽReindexChosenReind : ∀ {x} (Pᴰ : Presheafⱽ (F ⟅ x ⟆) Dᴰ.Cᴰ ℓQᴰ)
     → LocallyRepresentableⱽ Pᴰ
     → LocallyRepresentableⱽ (reindPsh (reindex-π-/ChosenReind Dᴰ F x) Pᴰ)
   isLRⱽReindexChosenReind Pᴰ _×ⱽ_*Pᴰ Γᴰ f .fst = (Γᴰ ×ⱽ (F ⟪ f ⟫) *Pᴰ) .fst
@@ -287,7 +288,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     (reindexRepresentableIsoⱽChosenReind Dᴰ F Γ ((Γᴰ ×ⱽ (F ⟪ f ⟫) *Pᴰ) .fst)
     ⋆PshIsoⱽ reindPshIso (reindex-π-/ChosenReind Dᴰ F Γ) ((Γᴰ ×ⱽ F-hom F f *Pᴰ)
       .snd)
-    ⋆PshIsoⱽ reindPsh× (reindex-π-/ChosenReind Dᴰ F Γ) (Dᴰ [-][-, Γᴰ ])
+    ⋆PshIsoⱽ reindPsh× (reindex-π-/ChosenReind Dᴰ F Γ) (Dᴰ.Cᴰ [-][-, Γᴰ ])
       (reindPshᴰNatTrans (yoRec (D [-, F-ob F x ]) (F-hom F f)) Pᴰ)
     ⋆PshIsoⱽ
       ×PshIso (invPshIsoⱽ (reindexRepresentableIsoⱽChosenReind Dᴰ F Γ Γᴰ))
@@ -297,13 +298,13 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
           (reindexRepresentable-seq (πChosenReind Dᴰ F))))
 
   isLRⱽObᴰReindexChosenReind : ∀ {x} (xᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → isLRⱽObᴰ Dᴰ xᴰ
-    → isLRⱽObᴰ (reindexChosenReind Dᴰ F) xᴰ
+    → isLRⱽObᴰ Dᴰ.Cᴰ xᴰ
+    → isLRⱽObᴰ (F*Dᴰ.Cᴰ) xᴰ
   isLRⱽObᴰReindexChosenReind {x} xᴰ _×ⱽ_*xᴰ {Γ} Γᴰ f =
     (Γᴰ ×ⱽ (F ⟪ f ⟫) *xᴰ) .fst
     ,
     improvePshIso
-    (isLRⱽReindexChosenReind (Dᴰ [-][-, xᴰ ]) _×ⱽ_*xᴰ Γᴰ f .snd
+    (isLRⱽReindexChosenReind (Dᴰ.Cᴰ [-][-, xᴰ ]) _×ⱽ_*xᴰ Γᴰ f .snd
     ⋆PshIsoⱽ ×PshIso idPshIso
       (reindPshIso (Idᴰ /Fⱽ yoRec (C [-, x ]) f) $
        invPshIso $
@@ -318,27 +319,27 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
       Dᴰ.rectifyOut $ ×ⱽ*xᴰ.cong-introᴰ refl
         (sym (Dᴰ.F.reind-filler _) ∙ Dᴰ.⋆IdL _ ∙ sym (Dᴰ.reind-∫≡ _ _)))
     where
-      module ×ⱽ*xᴰ = LRⱽPresheafᴰNotation Dᴰ (_ , _×ⱽ_*xᴰ)
+      module ×ⱽ*xᴰ = LRⱽPresheafᴰNotation Dᴰ.Cᴰ (_ , _×ⱽ_*xᴰ)
 
-  AllLRⱽReindexChosenReind : AllLRⱽ Dᴰ → AllLRⱽ (reindexChosenReind Dᴰ F)
+  AllLRⱽReindexChosenReind : AllLRⱽ Dᴰ.Cᴰ → AllLRⱽ (F*Dᴰ.Cᴰ)
   AllLRⱽReindexChosenReind allLRⱽ {x} xᴰ = isLRⱽObᴰReindexChosenReind xᴰ (allLRⱽ
     xᴰ)
 
-  module _ {x} (Fxᴰ : LRⱽObᴰ Dᴰ (F ⟅ x ⟆)) where
+  module _ {x} (Fxᴰ : LRⱽObᴰ Dᴰ.Cᴰ (F ⟅ x ⟆)) where
     private
-      Fxᴰᴿ : LRⱽObᴰ (reindexChosenReind Dᴰ F) x
+      Fxᴰᴿ : LRⱽObᴰ (F*Dᴰ.Cᴰ) x
       Fxᴰᴿ = Fxᴰ .fst , isLRⱽObᴰReindexChosenReind (Fxᴰ .fst) (Fxᴰ .snd)
-      module ×ⱽ*Fxᴰ = LRⱽPresheafᴰNotation Dᴰ (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ)
+      module ×ⱽ*Fxᴰ = LRⱽPresheafᴰNotation Dᴰ.Cᴰ (LRⱽObᴰ→LRⱽ Dᴰ.Cᴰ Fxᴰ)
 
     opaque
       unfolding hSetReasoning.reind
       reindex-×LRⱽObᴰ-commuteChosenReind-π :
-        (c : Category.ob (reindexChosenReind Dᴰ F / (C [-, x ]))) →
+        (c : Category.ob (F*Dᴰ.Cᴰ / (C [-, x ]))) →
         Eq.mixedHEq
           (Eq.ap
-            (λ Fc×Q → ((Dᴰ / (D [-, F-ob F x ])) [ Fc×Q , reindex-π-/ChosenReind
-              Dᴰ F x ⟅ c ⟆ ])
-              × PresheafNotation.p[ Dᴰ [-][-, Fxᴰ .fst ] ] Fc×Q)
+            (λ Fc×Q → ((Dᴰ.Cᴰ / (D [-, F-ob F x ]))
+              [ Fc×Q , reindex-π-/ChosenReind Dᴰ F x ⟅ c ⟆ ])
+              × PresheafNotation.p[ Dᴰ.Cᴰ [-][-, Fxᴰ .fst ] ] Fc×Q)
             Eq.refl)
           (reindex-π-/ChosenReind Dᴰ F x ⟪
             LocallyRepresentableⱽ→LocallyRepresentable (Fxᴰᴿ .snd) c
@@ -359,35 +360,35 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
             ∙ Dᴰ.F.reind-filler _))
 
     private
-      LHS-F RHS-F : Functor (reindexChosenReind Dᴰ F / (C [-, x ])) (Dᴰ / (D [-,
+      LHS-F RHS-F : Functor (F*Dᴰ.Cᴰ / (C [-, x ])) (Dᴰ.Cᴰ / (D [-,
         F ⟅ x ⟆ ]))
-      LHS-F = ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ) ∘F (reindex-π-/ChosenReind Dᴰ F) x
+      LHS-F = ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ.Cᴰ Fxᴰ) ∘F (reindex-π-/ChosenReind Dᴰ F) x
       RHS-F = reindex-π-/ChosenReind Dᴰ F x ∘F ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ
-        (reindexChosenReind Dᴰ F) Fxᴰᴿ)
+        (F*Dᴰ.Cᴰ) Fxᴰᴿ)
 
       commute-strict : NatIso LHS-F RHS-F
       commute-strict =
-        strictPresLRⱽ→NatIso {Cᴰ = reindexChosenReind Dᴰ F} {Dᴰ = Dᴰ} {P = C [-,
+        strictPresLRⱽ→NatIso {Cᴰ = F*Dᴰ.Cᴰ} {Dᴰ = Dᴰ.Cᴰ} {P = C [-,
           x ]}
           {Q = D [-, F-ob F x ]}
-          (reindex-π-/ChosenReind Dᴰ F x) (LRⱽObᴰ→LRⱽ (reindexChosenReind Dᴰ F)
-            Fxᴰᴿ) (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ)
+          (reindex-π-/ChosenReind Dᴰ F x) (LRⱽObᴰ→LRⱽ (F*Dᴰ.Cᴰ)
+            Fxᴰᴿ) (LRⱽObᴰ→LRⱽ Dᴰ.Cᴰ Fxᴰ)
           (reindexRepresentableIsoⱽChosenReind Dᴰ F x (Fxᴰ .fst) .trans)
           (λ _ → Eq.refl)
           reindex-×LRⱽObᴰ-commuteChosenReind-π
 
-      id/ : ∀ c → (Dᴰ / (D [-, F ⟅ x ⟆ ])) [ LHS-F ⟅ c ⟆ , RHS-F ⟅ c ⟆ ]
-      id/ c = Category.id (Dᴰ / (D [-, F ⟅ x ⟆ ]))
+      id/ : ∀ c → (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ])) [ LHS-F ⟅ c ⟆ , RHS-F ⟅ c ⟆ ]
+      id/ c = Category.id (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ]))
 
-      id/⁻ : ∀ c → (Dᴰ / (D [-, F ⟅ x ⟆ ])) [ RHS-F ⟅ c ⟆ , LHS-F ⟅ c ⟆ ]
-      id/⁻ c = Category.id (Dᴰ / (D [-, F ⟅ x ⟆ ]))
+      id/⁻ : ∀ c → (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ])) [ RHS-F ⟅ c ⟆ , LHS-F ⟅ c ⟆ ]
+      id/⁻ c = Category.id (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ]))
 
     opaque
       commute-strict⁻≡id : (λ c → commute-strict .nIso c .isIso.inv) ≡ id/⁻
       commute-strict⁻≡id = funExt lem
         where
         lem : ∀ c → commute-strict .nIso c .isIso.inv ≡ id/⁻ c
-        lem c = Category.⋆IdR (Dᴰ / (D [-, F ⟅ x ⟆ ])) _
+        lem c = Category.⋆IdR (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ])) _
           ∙ UQ.intro⟨ reindex-×LRⱽObᴰ-commuteChosenReind-π c ⟩
           ∙ sym UQ.weak-η
           where
@@ -397,8 +398,8 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
 
       commute-strict≡id : commute-strict .trans .N-ob ≡ id/
       commute-strict≡id = funExt λ c →
-        sym (Category.⋆IdL (Dᴰ / (D [-, F ⟅ x ⟆ ])) _)
-        ∙ cong (λ g → (Dᴰ / (D [-, F ⟅ x ⟆ ])) .Category._⋆_ g
+        sym (Category.⋆IdL (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ])) _)
+        ∙ cong (λ g → (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ])) .Category._⋆_ g
                  (commute-strict .trans .N-ob c))
             (funExt⁻ (sym commute-strict⁻≡id) c)
         ∙ commute-strict .nIso c .isIso.sec
@@ -409,7 +410,6 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   (Dᴰ : CartesianCategoryⱽ D ℓDᴰ ℓDᴰ') (F : Functor C D)
-  ⦃ cr : ChosenReind (CartesianCategoryⱽ.Cᴰ Dᴰ) ⦄
   where
   private
     module Dᴰ = CartesianCategoryⱽ Dᴰ
@@ -417,7 +417,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   CartesianCategoryⱽReindexChosenReind : CartesianCategoryⱽ C ℓDᴰ ℓDᴰ'
   CartesianCategoryⱽReindexChosenReind =
     cartesiancategoryⱽ
-      (reindexChosenReind Dᴰ.Cᴰ F)
-      (TerminalsⱽReindexChosenReind Dᴰ.Cᴰ F Dᴰ.termⱽ)
-      (BinProductsⱽReindexChosenReind Dᴰ.Cᴰ F Dᴰ.bpⱽ)
-      (isFibrationReindexChosenReind Dᴰ.Cᴰ F Dᴰ.cartesianLifts)
+      (reindexChosenReind Dᴰ.chosenReindCᴰ F)
+      (TerminalsⱽReindexChosenReind Dᴰ.chosenReindCᴰ F Dᴰ.termⱽ)
+      (BinProductsⱽReindexChosenReind Dᴰ.chosenReindCᴰ F Dᴰ.bpⱽ)
+      (isFibrationReindexChosenReind Dᴰ.chosenReindCᴰ F Dᴰ.cartesianLifts)

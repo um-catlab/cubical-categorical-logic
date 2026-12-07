@@ -26,7 +26,9 @@ record CartesianCategoryⱽ (C : Category ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level)
   no-eta-equality
   constructor cartesiancategoryⱽ
   field
-    Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'
+    chosenReindCᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'
+  open ChosenReindCategoryᴰ chosenReindCᴰ public using (Cᴰ)
+  field
     termⱽ : Terminalsⱽ Cᴰ
     bpⱽ   : BinProductsⱽ Cᴰ
     cartesianLifts : isFibration Cᴰ
@@ -64,15 +66,14 @@ module _ (CC : CartesianCategory ℓC ℓC') where
         (CCⱽ .cartesianLifts Bᴰ (CC.bp (A , B) .vertex) (CC.bp (A , B) .element .snd) .snd)
       )
 
-  module _ (CCⱽ : CartesianCategoryⱽ CC.C ℓCᴰ ℓCᴰ')
-    ⦃ cr : ChosenReind (CCⱽ .Cᴰ) ⦄ where
+  module _ (CCⱽ : CartesianCategoryⱽ CC.C ℓCᴰ ℓCᴰ') where
     CartesianCategoryⱽ→CartesianCategoryᴰChosenReind : CartesianCategoryᴰ CC ℓCᴰ
       ℓCᴰ'
     CartesianCategoryⱽ→CartesianCategoryᴰChosenReind .Cᴰ = CCⱽ .Cᴰ
     CartesianCategoryⱽ→CartesianCategoryᴰChosenReind .termᴰ =
       Terminalⱽ→ᴰChosenReind (CCⱽ .Cᴰ) CC.term (CCⱽ .termⱽ _)
     CartesianCategoryⱽ→CartesianCategoryᴰChosenReind .bpᴰ {A}{B} Aᴰ Bᴰ =
-      BinProductⱽ→ᴰChosenReind (CCⱽ .Cᴰ) (CC.bp _) Aᴰ Bᴰ
+      BinProductⱽ→ᴰChosenReind (CCⱽ .chosenReindCᴰ) (CC.bp _) Aᴰ Bᴰ
         (CCⱽ .bpⱽ (CCⱽ .cartesianLifts Aᴰ (CC.bp (A , B) .vertex)
                     (CC.bp (A , B) .element .fst) .fst)
                   (CCⱽ .cartesianLifts Bᴰ (CC.bp (A , B) .vertex)

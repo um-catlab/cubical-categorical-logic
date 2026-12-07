@@ -99,7 +99,7 @@ module _ where
   quoteCanonicalForm {nat} n = ＂ n ＂
 
   S : Section (FQ [ ⊤ ,-]) (Codomain (SET ℓ-zero))
-  S = elimLocal QUIVER _ _ (record
+  S = elimLocal QUIVER (CodomainReind (SET ℓ-zero)) _ (record
     { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
     ; _<$g>ᴰ_ = λ
       { tr → (λ _ → true) , funExt λ _ → sym $ FQ.⋆IdL _

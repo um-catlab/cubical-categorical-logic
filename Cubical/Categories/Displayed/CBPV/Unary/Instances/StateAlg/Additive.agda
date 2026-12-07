@@ -25,6 +25,7 @@ open import Cubical.Categories.Presheaf.Constructions
 open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Instances.Sets.Properties
 open import Cubical.Categories.Displayed.Limits.CartesianV'
@@ -259,7 +260,8 @@ private
 
   StateAlgᴰCartesianⱽ : ∀ ℓ →
     CartesianCategoryⱽ (STATEALG ℓ) (ℓ-suc ℓ) ℓ
-  StateAlgᴰCartesianⱽ ℓ .CartesianCategoryⱽ.Cᴰ = STATEALGᴰ ℓ ℓ
+  StateAlgᴰCartesianⱽ ℓ .CartesianCategoryⱽ.chosenReindCᴰ =
+    TransportReind (STATEALGᴰ ℓ ℓ)
   StateAlgᴰCartesianⱽ ℓ .CartesianCategoryⱽ.termⱽ =
     StateAlgᴰTerminalsⱽ ℓ
   StateAlgᴰCartesianⱽ ℓ .CartesianCategoryⱽ.bpⱽ =

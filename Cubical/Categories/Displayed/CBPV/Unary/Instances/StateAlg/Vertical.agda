@@ -30,6 +30,7 @@ open import Cubical.Categories.Instances.WalkingArrow
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
@@ -397,6 +398,6 @@ StateAlgCBPV-F-vertex f Aᴰ = refl
 StateAlgCBPVⱽ :
   MultCBPVCatⱽ (StateAlgCBPV { ℓ = ℓ } .fst)
     (ℓ-suc ℓ) ℓ
-StateAlgCBPVⱽ .fst = StateAlgCBPVᴰ _ _
+StateAlgCBPVⱽ .fst = TransportReind (StateAlgCBPVᴰ _ _)
 StateAlgCBPVⱽ .snd .fst = StateAlgCBPV-Uⱽ
 StateAlgCBPVⱽ .snd .snd = StateAlgCBPV-Fⱽ

@@ -47,8 +47,8 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     N = nerve Q
     Motive = NbEMotive Q
     module Motive = CartesianClosedCategoryᴰ Motive
-    module GL = ChosenReindNotation Motive.Cᴰ
-      ⦃ reindexReind (Codomain (PSH {C = R} ℓ)) N ⦄
+    module GL = ChosenReindNotation
+      (reindexChosenReind (CodomainReind (PSH {C = R} ℓ)) N)
 
   private
     module Cod = Categoryᴰ (Codomain (PSH {C = R} ℓ))

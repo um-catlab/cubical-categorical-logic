@@ -36,8 +36,6 @@ open import Cubical.Categories.Displayed.Functor.More
 open import Cubical.Categories.Displayed.Section renaming (Section to DisplayedSection)
 open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind public
-  using (TransportReindInst)
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
@@ -375,14 +373,14 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
 
     module Elim
       (D : AddCBPVCatᴰ AddCBPV ℓᴰ ℓᴰ')
-      (DModel : ModelEnrichmentᴰ T CBPVModel (D .fst .fst))
-      ⦃ cr : ChosenReind (D .fst .fst) ⦄
+      (DModel : ModelEnrichmentᴰ T CBPVModel
+        (D .fst .fst .ChosenReindCategoryᴰ.Cᴰ))
       where
       private
-        Dᴰ = D .fst .fst
+        module CR = ChosenReindNotation (D .fst .fst)
+        Dᴰ = CR.Cᴰ
         module Dᴰ = Fibers Dᴰ
         module Dᴰop = Fibers (Dᴰ ^opᴰᴰ)
-        module CR = ChosenReindNotation Dᴰ
 
         reind≡ : ∀ {x y} {f g : (∫C CBPV) [ x , y ]} {a b} (e : f ≡ g)
           (fᴰ : Dᴰ.Hom[ f ][ a , b ]) → CR.reind⟨ e ⟩ fᴰ ≡ Dᴰ.reind e fᴰ
@@ -759,23 +757,19 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
       (Cⱽ : AddCBPVCatⱽ C ℓCᴰ ℓCᴰ')
       (CModel : ModelEnrichment C T)
       (FModel : PreservesModelEnrichment T F CBPVModel CModel)
-      (CᴰModel : ModelEnrichmentᴰ T CModel (Cⱽ .fst .fst))
-      ⦃ cr : ChosenReind (Cⱽ .fst .fst) ⦄
+      (CᴰModel : ModelEnrichmentᴰ T CModel
+        (Cⱽ .fst .fst .ChosenReindCategoryᴰ.Cᴰ))
       where
       private
-        module Cᴰ = Fibers (Cⱽ .fst .fst)
-
-        instance
-          reindexedReind : ChosenReind (reindexChosenReind (Cⱽ .fst .fst) (∫F
-            F))
-          reindexedReind = reindexReind (Cⱽ .fst .fst) (∫F F)
+        module Cᴰ = ChosenReindNotation (Cⱽ .fst .fst)
 
         reindexed : AddCBPVCatᴰ AddCBPV ℓCᴰ ℓCᴰ'
         reindexed = AddCBPVCatⱽ→ᴰChosenReind (AddCBPVCatⱽReindexChosenReind Cⱽ
           F)
 
         reindexedModel :
-          ModelEnrichmentᴰ T CBPVModel (reindexed .fst .fst)
+          ModelEnrichmentᴰ T CBPVModel
+            (reindexed .fst .fst .ChosenReindCategoryᴰ.Cᴰ)
         reindexedModel = ModelEnrichmentᴰReindexChosenReind
           T F CBPVModel CModel FModel (Cⱽ .fst .fst) CᴰModel
 
@@ -790,7 +784,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
           (ı-hom : ∀ {k1 k2 Γ Δ} {k≤ : ≤Kind k1 k2} (M : Fun k≤ Γ Δ)
             → Cᴰ.Hom[ _ , F .Functorᴰ.F-homᴰ (gen M) ][
                 local-obᴰ Γ , local-obᴰ Δ ])
-          → DisplayedSection (∫F F) (Cⱽ .fst .fst)
+          → DisplayedSection (∫F F) (Cⱽ .fst .fst .ChosenReindCategoryᴰ.Cᴰ)
         localElim ı-hom =
           GlobalSectionReindex→SectionChosenReind (Cⱽ .fst .fst) (∫F F)
             (Elim.elim reindexed reindexedModel ı-ob ı-hom)
@@ -804,14 +798,15 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
             SynTotal : Type _
             SynTotal =
               Σ[ f ∈ ∫C (AddCBPV .fst .fst ^opᴰ) [ (𝒞 , [F] A) , (𝒱 , A) ] ]
-                Categoryᴰ.Hom[_][_,_] (reindexed .fst .fst ^opᴰᴰ) f
+                Categoryᴰ.Hom[_][_,_]
+                  (reindexed .fst .fst .ChosenReindCategoryᴰ.Cᴰ ^opᴰᴰ) f
                   (local-obᴰ ([F] A)) (local-obᴰ A)
 
             TgtTotal : Type _
             TgtTotal =
               Σ[ g ∈ ∫C (C ^opᴰ) [ (𝒞 , F .Functorᴰ.F-obᴰ ([F] A))
                                  , (𝒱 , F .Functorᴰ.F-obᴰ A) ] ]
-                Categoryᴰ.Hom[_][_,_] (Cⱽ .fst .fst ^opᴰᴰ) g
+                Categoryᴰ.Hom[_][_,_] (Cᴰ.Cᴰ ^opᴰᴰ) g
                   (local-obᴰ ([F] A)) (local-obᴰ A)
 
             pushF : SynTotal → TgtTotal
@@ -821,18 +816,18 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
 
             localElim-ret-syn : Path SynTotal
               (_ , localElim ı-hom .F-homᴰ (ı tt , [ret]))
-              (_ , CartesianLiftNotation.πⱽ (reindexed .fst .fst ^opᴰᴰ)
+              (_ , CartesianLiftNotation.πⱽ
+                (reindexed .fst .fst .ChosenReindCategoryᴰ.Cᴰ ^opᴰᴰ)
                 (reindexedFⱽ retⱽ (local-obᴰ A)))
             localElim-ret-syn =
               Elim.elim-ret reindexed reindexedModel ı-ob
-              ∙ sym (Liftsᴰ⁺ⱽ.Quadrableⱽ→ᴰChosenReind-πⱽ (KIND ^op) (CBPV ^opᴰ)
-                  (reindexed .fst .fst ^opᴰᴰ) (ı tt)
-                  ⦃ ChosenReind^opᴰᴰ (reindexed .fst .fst) ⦃ reindexedReind ⦄ ⦄
+              ∙ sym (Quadrableⱽ→ᴰChosenReind-πⱽ (KIND ^op) (CBPV ^opᴰ)
+                  (ChosenReind^opᴰᴰ (reindexed .fst .fst)) (ı tt)
                   (MultCBPV .snd .snd) (reindexedFⱽ retⱽ) (local-obᴰ A))
 
           localElim-ret : Path TgtTotal
             (_ , localElim ı-hom .F-homᴰ (ı tt , [ret]))
-            (_ , CartesianLiftNotation.πⱽ (Cⱽ .fst .fst ^opᴰᴰ)
+            (_ , CartesianLiftNotation.πⱽ (Cᴰ.Cᴰ ^opᴰᴰ)
               (Cⱽ .fst .snd .snd (F .Functorᴰ.F-homᴰ retⱽ) (local-obᴰ A)))
           localElim-ret =
             cong pushF localElim-ret-syn
@@ -840,7 +835,7 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
 
           localElim-retⱽ : Path TgtTotal
             (_ , localElim ı-hom .F-homᴰ (ı tt , retⱽ))
-            (_ , CartesianLiftNotation.πⱽ (Cⱽ .fst .fst ^opᴰᴰ)
+            (_ , CartesianLiftNotation.πⱽ (Cᴰ.Cᴰ ^opᴰᴰ)
               (Cⱽ .fst .snd .snd (F .Functorᴰ.F-homᴰ retⱽ) (local-obᴰ A)))
           localElim-retⱽ =
             (λ i → ∫F (F ^opFⱽ) ⟪ ı tt , retⱽ≡[ret] i ⟫
@@ -856,12 +851,12 @@ module CBPV (T : Theory ℓO ℓA ℓE ℓEA) (BaseTy : Kind → Type ℓ) where
             Rⱽ : AddCBPVCatⱽ CBPV ℓCᴰ ℓCᴰ'
             Rⱽ = AddCBPVCatⱽReindexChosenReind Cⱽ F
             Rᴰ : CBPVCatᴰ CBPV ℓCᴰ ℓCᴰ'
-            Rᴰ = reindexed .fst .fst
+            Rᴰ = reindexed .fst .fst .ChosenReindCategoryᴰ.Cᴰ
             Dᴰ : CBPVCatᴰ C ℓCᴰ ℓCᴰ'
-            Dᴰ = Cⱽ .fst .fst
+            Dᴰ = Cⱽ .fst .fst .ChosenReindCategoryᴰ.Cᴰ
             module RO = Fibers (Rᴰ ^opᴰᴰ)
             module DO = Fibers (Dᴰ ^opᴰᴰ)
-            module CR = ChosenReindNotation Dᴰ
+            module CR = ChosenReindNotation (Cⱽ .fst .fst)
 
             σ₁! : CartesianLift (Dᴰ ^opᴰ)
               (ı tt , F .Functorᴰ.F-homᴰ (σ₁ⱽ {A₁} {A₂}))

@@ -32,6 +32,7 @@ open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Presheaf.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
@@ -156,7 +157,7 @@ module _ {C : Category ℓC ℓC'} (⋆AssocC : ReprEqAssoc C)(Cᴰ : Category�
   EqFibration→Fibration isFib {x} xᴰ Γ f = EqCartesianLift→CartesianLift xᴰ Γ f (isFib f xᴰ)
 
   EqCCⱽ→CCⱽ : isCartesianⱽ ⋆AssocC Cᴰ → Path.CartesianCategoryⱽ C ℓCᴰ ℓCᴰ'
-  EqCCⱽ→CCⱽ cartⱽCᴰ .Path.CartesianCategoryⱽ.Cᴰ = Cᴰ
+  EqCCⱽ→CCⱽ cartⱽCᴰ .Path.CartesianCategoryⱽ.chosenReindCᴰ = TransportReind Cᴰ
   EqCCⱽ→CCⱽ cartⱽCᴰ .Path.CartesianCategoryⱽ.termⱽ = EqTerminalsⱽ→Terminalsⱽ (cartⱽCᴰ .fst)
   EqCCⱽ→CCⱽ cartⱽCᴰ .Path.CartesianCategoryⱽ.bpⱽ xᴰ yᴰ =
     EqBinProductsⱽ→BinProductsⱽ (cartⱽCᴰ .snd .fst) xᴰ yᴰ

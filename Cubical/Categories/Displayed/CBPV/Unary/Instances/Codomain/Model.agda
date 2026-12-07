@@ -41,21 +41,18 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
   ∫MC : Category (ℓ-suc L) L
   ∫MC = ∫C (ModelCBPV T .fst)
 
-  ModelCod : CBPVCatᴰ (ModelCBPV T .fst) (ℓ-suc L) L
+  ModelCod : ChosenReindCategoryᴰ (∫C (ModelCBPV T .fst)) (ℓ-suc L) L
   ModelCod = UCod U
 
-  ModelCodReind : ChosenReind ModelCod
-  ModelCodReind = UCodReind U
-
   private
-    module Tᴰ = Categoryᴰ ModelCod
+    module Tᴰ = ChosenReindNotation ModelCod
 
   ModelCodⱽ : MultCBPVCatⱽ (ModelCBPV T .fst) (ℓ-suc L) L
   ModelCodⱽ .fst = ModelCod
   ModelCodⱽ .snd .fst f Bᴰ = UCod-Uⱽ U f Bᴰ
   ModelCodⱽ .snd .snd f Aᴰ = UCod-Fⱽ U (MODELFree T) f Aᴰ
 
-  ModelCodModel : ModelEnrichmentᴰ T (ModelCBPVModel T) ModelCod
+  ModelCodModel : ModelEnrichmentᴰ T (ModelCBPVModel T) Tᴰ.Cᴰ
   ModelCodModel .fst {A} {B} Aᴰ Bᴰ = eff , effEq
     where
     BᴰModel = Bᴰ .fst

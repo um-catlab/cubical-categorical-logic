@@ -122,8 +122,8 @@ module Normalization (Q : Quiver ℓC ℓC') where
     module _ {o1} where
       private
         S : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
-        S = Free.elimLocal Q (Codomain (SET (ℓ-max ℓC ℓC')))
-          ⦃ CodomainReind (SET (ℓ-max ℓC ℓC')) ⦄ (FQ [ o1 ,-]) (record
+        S = Free.elimLocal Q (CodomainReind (SET (ℓ-max ℓC ℓC')))
+          (FQ [ o1 ,-]) (record
           { _$gᴰ_ = λ o →
             (Σ _ NormalForm , isSetΣ FQ.isSetHom (λ _ → isSetNormalForm)) , fst
           ; _<$g>ᴰ_ = λ m →
@@ -296,8 +296,8 @@ module Example2 where
       Canonicalize (tt , refl)
       where
       Canonicalize : Section (FQ [ ⊤ ,-]) (Codomain (SET ℓ-zero))
-      Canonicalize = Free.elimLocal QUIVER (Codomain (SET ℓ-zero))
-        ⦃ CodomainReind (SET ℓ-zero) ⦄ (FQ [ ⊤ ,-]) (record
+      Canonicalize = Free.elimLocal QUIVER (CodomainReind (SET ℓ-zero))
+        (FQ [ ⊤ ,-]) (record
         { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
         ; _<$g>ᴰ_ = λ
           { t → (λ _ → true) , funExt λ _ → sym (FQ .⋆IdL _)

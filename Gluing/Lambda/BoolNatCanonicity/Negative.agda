@@ -103,7 +103,7 @@ module _ where
     F-× : ∀ A → preservesProvidedBinProductsWith Pts (EXTENSION A)
     F-× A Γ = CorepCartesian-at LAMBDA (EXTENSION A Γ)
 
-  GLUE = F*Cᴰ SETCC Pts F-× SETCodCCCⱽ
+  GLUE = F*Cᴰ SETCC Pts F-× SETCodCCCⱽ .ChosenReindCategoryᴰ.Cᴰ
 
   ⟦_⟧ : ∀ Γ → Categoryᴰ.ob[ GLUE ] Γ
   ⟦_⟧ = elimCtx GLUE (F*Termᴰ SETCC Pts F-× SETCodCCCⱽ)
@@ -131,7 +131,7 @@ module _ where
   ıc (fl Eq.refl) = (λ _ → false) , funExt λ _ → canLem
   ıc (ze Eq.refl) = (λ _ → zero) , funExt λ _ → canLem
   ıc (su Eq.refl) =
-    ChosenReind.reind⟨_⟩ (F*cr SETCC Pts F-× SETCodCCCⱽ) (sym (⇒η [su]))
+    ChosenReindNotation.reind⟨_⟩ (F*Cᴰ SETCC Pts F-× SETCodCCCⱽ) (sym (⇒η [su]))
       (⇒ᴰ.λᴰ ⟦ x: (↑ nat) ⟧ ⟦ x: (↑ nat) ⟧ sucBody)
 
   CAN : Section Pts (Codomain (SET ℓ-zero))

@@ -30,15 +30,14 @@ open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Sets
 
 module _ (ℓ : Level) where
-  SetCBPVCod : CBPVCatᴰ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
-  SetCBPVCod = reindexChosenReind (Codomain (SET ℓ)) (weakenΠ KIND (SET ℓ))
-
-  SetCBPVCodReind : ChosenReind SetCBPVCod
-  SetCBPVCodReind = reindexReind (Codomain (SET ℓ)) (weakenΠ KIND (SET ℓ))
+  SetCBPVCod : ChosenReindCategoryᴰ (∫C (SetCBPV ℓ)) (ℓ-suc ℓ) ℓ
+  SetCBPVCod = reindexChosenReind (CodomainReind (SET ℓ)) (weakenΠ KIND (SET ℓ))
 
   private
+    module SetCBPVCod = ChosenReindNotation SetCBPVCod
+
     SETCodCCⱽ^op : CartesianCategoryⱽ (SET ℓ ^op) (ℓ-suc ℓ) ℓ
-    SETCodCCⱽ^op = cartesiancategoryⱽ (Codomain (SET ℓ) ^opᴰ)
+    SETCodCCⱽ^op = cartesiancategoryⱽ (ChosenReind^op (CodomainReind (SET ℓ)))
       (InitialsⱽCodomain InitialSET)
       (BinCoProductsⱽCodomain BinCoProductsSET) isOpfibrationCodomain
 
@@ -47,13 +46,14 @@ module _ (ℓ : Level) where
     module OpCart = CartesianCategoryⱽ
       (CartesianCategoryⱽReindexChosenReind SETCodCCⱽ^op (SetCBPVΠTotal^op ℓ))
 
-  SetCBPVCod-Uⱽ : hasUⱽ SetCBPVCod
+  SetCBPVCod-Uⱽ : hasUⱽ SetCBPVCod.Cᴰ
   SetCBPVCod-Uⱽ f Bᴰ =
-    reindexCartesianLiftChosenReind (Codomain (SET ℓ)) (weakenΠ KIND (SET ℓ))
+    reindexCartesianLiftChosenReind (CodomainReind (SET ℓ))
+      (weakenΠ KIND (SET ℓ))
       (_ , f) Bᴰ
       (isFibrationCodomain PullbacksSET Bᴰ _ f)
 
-  SetCBPVCod-Fⱽ : hasFⱽ SetCBPVCod
+  SetCBPVCod-Fⱽ : hasFⱽ SetCBPVCod.Cᴰ
   SetCBPVCod-Fⱽ f Aᴰ =
     f*Aᴰ .fst ,
     pshiso
@@ -62,7 +62,8 @@ module _ (ℓ : Level) where
         (λ c c' g p → f*Aᴰ .snd .PshIso.trans .PshHom.N-hom c c' g p))
       (f*Aᴰ .snd .PshIso.nIso)
     where
-    f*Aᴰ = reindexCartesianLiftChosenReind (Codomain (SET ℓ) ^opᴰ)
+    f*Aᴰ = reindexCartesianLiftChosenReind
+      (ChosenReind^op (CodomainReind (SET ℓ)))
       (SetCBPVΠ^op ℓ) (_ , f)
       Aᴰ
       (isOpfibrationCodomain Aᴰ _ f)
@@ -72,7 +73,7 @@ module _ (ℓ : Level) where
   SetCBPVCodⱽ .snd .fst = SetCBPVCod-Uⱽ
   SetCBPVCodⱽ .snd .snd = SetCBPVCod-Fⱽ
 
-  SetCBPVCod-Initialsⱽ : ValueInitialsⱽ SetCBPVCod
+  SetCBPVCod-Initialsⱽ : ValueInitialsⱽ SetCBPVCod.Cᴰ
   SetCBPVCod-Initialsⱽ A =
     init' .fst ,
     pshiso
@@ -83,7 +84,7 @@ module _ (ℓ : Level) where
     where
     init' = OpCart.termⱽ (𝓥 , A)
 
-  SetCBPVCod-BinCoProductsⱽ : ValueBinCoProductsⱽ SetCBPVCod
+  SetCBPVCod-BinCoProductsⱽ : ValueBinCoProductsⱽ SetCBPVCod.Cᴰ
   SetCBPVCod-BinCoProductsⱽ A₁ᴰ A₂ᴰ =
     bcp' .fst ,
     pshiso
@@ -94,7 +95,7 @@ module _ (ℓ : Level) where
     where
     bcp' = OpCart.bpⱽ A₁ᴰ A₂ᴰ
 
-  SetCBPVCod-OpcartesianLifts : hasVerticalOpcartesianLiftsAt SetCBPVCod 𝓥
+  SetCBPVCod-OpcartesianLifts : hasVerticalOpcartesianLiftsAt SetCBPVCod.Cᴰ 𝓥
   SetCBPVCod-OpcartesianLifts f Aᴰ =
     lift' .fst ,
     pshiso

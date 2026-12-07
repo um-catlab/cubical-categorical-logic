@@ -236,33 +236,32 @@ module _
   (swap : NatIso (G ∘F F) (F' ∘F G))
   (swapπ'≡Gπ : (∀ Γ → (swap .trans ⟦ Γ ⟧ ⋆⟨ D ⟩ π' ⟦ G ⟅ Γ ⟆ ⟧)
     ≡ G ⟪ πF ⟦ Γ ⟧ ⟫))
-  (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ')
-  (cartLifts : isFibration Dᴰ)
-  ⦃ cr : ChosenReind Dᴰ ⦄
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ')
+  (cartLifts : isFibration (ChosenReindCategoryᴰ.Cᴰ Dᴰ))
   where
 
   private
     module C = Category C
     module D = Category D
-    module Dᴰ = Fibers Dᴰ
     module CR = ChosenReindNotation Dᴰ
-    module cartLifts = FibrationNotation Dᴰ cartLifts
-    module R = Fibers (reindexChosenReind Dᴰ G)
-    π-Quad : QuadrableTrans F Id (reindexChosenReind Dᴰ G)
+    module Dᴰ = Fibers CR.Cᴰ
+    module cartLifts = FibrationNotation CR.Cᴰ cartLifts
+    module R = ChosenReindNotation (reindexChosenReind Dᴰ G)
+    π-Quad : QuadrableTrans F Id (R.Cᴰ)
     π-Quad = πF , (λ x yᴰ → reindexCartesianLiftChosenReind Dᴰ G (πF ⟦ x ⟧) yᴰ
                           (cartLifts yᴰ (G ⟅ F ⟅ x ⟆ ⟆) (G ⟪ πF ⟦ x ⟧ ⟫)))
-    π'-Quad : QuadrableTrans F' Id Dᴰ
+    π'-Quad : QuadrableTrans F' Id CR.Cᴰ
     π'-Quad = (π' , λ x yᴰ → cartLifts yᴰ (F' ⟅ x ⟆) (π' ⟦ x ⟧))
 
     module _ {w x y z} {f : D [ w , x ]} {g : D [ w , y ]} {h : D [ x , z ]}
       {k : D [ y , z ]} {yᴰ : Dᴰ.ob[ y ]} {zᴰ : Dᴰ.ob[ z ]}
-      (kᴰ : Dᴰ [ k ][ yᴰ , zᴰ ]) (commutes : g D.⋆ k ≡ f D.⋆ h) where
+      (kᴰ : CR.Cᴰ [ k ][ yᴰ , zᴰ ]) (commutes : g D.⋆ k ≡ f D.⋆ h) where
       private
-        module g*yᴰ = CartesianLiftNotation Dᴰ (cartLifts yᴰ w g)
-        module h*zᴰ = CartesianLiftNotation Dᴰ (cartLifts zᴰ x h)
+        module g*yᴰ = CartesianLiftNotation CR.Cᴰ (cartLifts yᴰ w g)
+        module h*zᴰ = CartesianLiftNotation CR.Cᴰ (cartLifts zᴰ x h)
         e = D.⟨ D.⋆IdL g ⟩⋆⟨ refl ⟩ ∙ commutes
 
-      sq-fillerᶜ : Dᴰ [ f ][ cartLifts yᴰ w g .fst , cartLifts zᴰ x h .fst ]
+      sq-fillerᶜ : CR.Cᴰ [ f ][ cartLifts yᴰ w g .fst , cartLifts zᴰ x h .fst ]
       sq-fillerᶜ = h*zᴰ.introᴰ (CR.reind⟨ e ⟩ (g*yᴰ.πⱽ Dᴰ.⋆ᴰ kᴰ))
 
       sq-fillerᶜ≡ : sq-fillerᶜ ≡ cartLifts.sq-filler kᴰ commutes
@@ -288,19 +287,20 @@ module _
 
       the-niᴰ :
         NatIsoᴰ the-ni
-          (Fstⱽ Dᴰ (Element (D [-, G ⟅ F ⟅ Γ ⟆ ⟆ ]))
+          (Fstⱽ CR.Cᴰ (Element (D [-, G ⟅ F ⟅ Γ ⟆ ⟆ ]))
           ∘Fⱽᴰ 𝟙ᴰ.recᴰ (compSectionFunctor Snd LHS-F))
-          (Fstⱽ Dᴰ (Element (D [-, G ⟅ F ⟅ Γ ⟆ ⟆ ]))
+          (Fstⱽ CR.Cᴰ (Element (D [-, G ⟅ F ⟅ Γ ⟆ ⟆ ]))
           ∘Fⱽᴰ 𝟙ᴰ.recᴰ (compSectionFunctor Snd RHS-F))
       the-niᴰ .NatIsoᴰ.transᴰ .NatTransᴰ.N-obᴰ {Δ , Δᴰ , _} _ =
-        sq-fillerᶜ Dᴰ.idᴰ (D.⋆IdR _ ∙ π'≡swap⁻Gπ F πF F' π' G swap swapπ'≡Gπ Dᴰ
-          cartLifts Δ)
+        sq-fillerᶜ Dᴰ.idᴰ
+          (D.⋆IdR _ ∙ π'≡swap⁻Gπ F πF F' π' G swap swapπ'≡Gπ CR.Cᴰ
+            cartLifts Δ)
       the-niᴰ .NatIsoᴰ.transᴰ .NatTransᴰ.N-homᴰ
           {x = (Θ , Θᴰ , _)}{y = (Δ , Δᴰ , _)}{f = (δ , δᴰ , _)} _ =
           Dᴰ.rectify $ Dᴰ.≡out $
             Dᴰ.⟨⟩⋆⟨ ΣPathP $ refl ,
               (sq-fillerᶜ≡ Dᴰ.idᴰ (D.⋆IdR _ ∙ π'≡swap⁻Gπ F πF F' π' G swap
-                swapπ'≡Gπ Dᴰ cartLifts Δ)) ⟩
+                swapπ'≡Gπ CR.Cᴰ cartLifts Δ)) ⟩
             ∙ cartLifts.sq-collapse _ _
             ∙ cartLifts.cong-introᴰ (symNatIso swap .trans .N-hom δ)
                 (Dᴰ.cong-reind _ _ Dᴰ.⟨⟩⋆⟨ Dᴰ.⋆IdR (_ , δᴰ)
@@ -308,14 +308,14 @@ module _
             ∙ sym (cartLifts.sq-collapse Dᴰ.idᴰ δᴰ)
             ∙ Dᴰ.⟨ sym (ΣPathP $ refl ,
                 (sq-fillerᶜ≡ Dᴰ.idᴰ (D.⋆IdR _ ∙ π'≡swap⁻Gπ F πF F' π' G swap
-                  swapπ'≡Gπ Dᴰ cartLifts Θ))) ⟩⋆⟨
+                  swapπ'≡Gπ CR.Cᴰ cartLifts Θ))) ⟩⋆⟨
                 cartLifts.cong-introᴰ refl
                   (sym (Dᴰ.reind-filler (D.⟨ D.⋆IdL _ ⟩⋆⟨ refl ⟩
                     ∙ sym ((G ∘ʳ πF) .N-hom δ)))
                   ∙ Dᴰ.⟨ sym cartLifts.⟨ CR.reind-∫≡ _ _ ⟩⋆πⱽ
                        ∙ sym (CR.reind-∫≡ _ _) ⟩⋆⟨⟩
                   ∙ sym (CR.reind-∫≡ _ _)
-                  ∙ cong (λ p → G ⟪ p .fst ⟫ , p .snd) (R.reind-filler _)
+                  ∙ cong (λ p → G ⟪ p .fst ⟫ , p .snd) (R.F.reind-filler _)
                   ∙ sym (CR.reind-∫≡ _ _)) ⟩
       the-niᴰ .NatIsoᴰ.nIsoᴰ {x = Δ , Δᴰ , γ} _ =
         isisoᴰ (sq-fillerᶜ Dᴰ.idᴰ (D.⋆IdR _ ∙ sym (swapπ'≡Gπ Δ)))
@@ -333,7 +333,8 @@ module _
             ∙ cartLifts.sq-id refl)
 
   module _ {Γ : C.ob} (Aᴰ : Dᴰ.ob[ G ⟅ F ⟅ Γ ⟆ ⟆ ])
-    (∀Aᴰ : ∀FOb {F = F'} {Cᴰ = Dᴰ} π'-Quad (swap .nIso Γ .inv cartLifts.* Aᴰ))
+    (∀Aᴰ : ∀FOb {F = F'} {Cᴰ = CR.Cᴰ} π'-Quad
+      (swap .nIso Γ .inv cartLifts.* Aᴰ))
     where
     reflects∀FsChosenReind : ∀FOb π-Quad Aᴰ
     reflects∀FsChosenReind .fst = ∀Aᴰ .fst
@@ -345,7 +346,7 @@ module _
           cartLifts Aᴰ (F' ⟅ G ⟅ Γ ⟆ ⟆) (swap .nIso Γ .inv) .snd)
         ⋆PshIsoⱽ reindPsh∘F≅ (wkF π'-Quad (G ⟅ Γ ⟆))
           (Idᴰ /Fⱽ yoRec (D [-, G ⟅ F ⟅ Γ ⟆ ⟆ ]) (swap .nIso Γ .inv))
-          (Dᴰ [-][-, Aᴰ ]))
+          (CR.Cᴰ [-][-, Aᴰ ]))
       ⋆PshIsoⱽ reindPsh-squareChosenReind Dᴰ
         (reindex-π-/ChosenReind Dᴰ G Γ)
         ((Idᴰ /Fⱽ yoRec (D [-, G ⟅ F ⟅ Γ ⟆ ⟆ ]) (swap .nIso Γ .inv))
@@ -358,13 +359,14 @@ module _
 module _
   {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   (G : Functor C D)
-  (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ')
-  (cartLifts : isFibration Dᴰ)
-  ⦃ cr : ChosenReind Dᴰ ⦄
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ')
+  (cartLifts : isFibration (ChosenReindCategoryᴰ.Cᴰ Dᴰ))
   where
   private
-    module Dᴰ = Fibers Dᴰ
-    module cartLifts = FibrationNotation Dᴰ cartLifts
+    module CR = ChosenReindNotation Dᴰ
+    module R = ChosenReindNotation (reindexChosenReind Dᴰ G)
+    module Dᴰ = Fibers CR.Cᴰ
+    module cartLifts = FibrationNotation CR.Cᴰ cartLifts
   module _
     {A : Category.ob C}
     (-×A : BinProductsWith C A)
@@ -378,10 +380,10 @@ module _
         G⟪-×A⟫≅G⟪-⟫×A
     reflectsUniversalQuantifiersChosenReind : ∀ {Γ} (Aᴰ : Dᴰ.ob[ G ⟅ Γ -×A.×a ⟆
       ])
-      (∀Aᴰ : UniversalQuantifier Dᴰ (G ⟅ A ⟆) -×GA
+      (∀Aᴰ : UniversalQuantifier CR.Cᴰ (G ⟅ A ⟆) -×GA
         (λ Δ γ → cartLifts γ (Δ -×GA.×a) -×GA.π₁)
         (swap .fst .nIso Γ .inv cartLifts.* Aᴰ))
-      → UniversalQuantifier (reindexChosenReind Dᴰ G) A -×A
+      → UniversalQuantifier (R.Cᴰ) A -×A
           (λ Δ Δᴰ → reindexCartesianLiftChosenReind Dᴰ G -×A.π₁ Δᴰ
             (cartLifts Δᴰ (F-ob G -×A.×ue.vertex) (F-hom G -×A.π₁)))
           Aᴰ
@@ -395,8 +397,8 @@ module _
     (G⟪×⟫≅G×G : preservesProvidedBinProducts G bpC)
     where
     hasUniversalQuantifiersReindexChosenReind :
-      UniversalQuantifiers Dᴰ bpD cartLifts
-      → UniversalQuantifiers (reindexChosenReind Dᴰ G) bpC
+      UniversalQuantifiers CR.Cᴰ bpD cartLifts
+      → UniversalQuantifiers (R.Cᴰ) bpC
           (isFibrationReindexChosenReind Dᴰ G cartLifts)
     hasUniversalQuantifiersReindexChosenReind ∀s {Γ} {A} Aᴰ =
       reflectsUniversalQuantifiersChosenReind

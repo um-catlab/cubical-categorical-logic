@@ -43,8 +43,6 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
 open import Cubical.Categories.Displayed.Instances.Reindex.CartesianClosed
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind
-  public using (TransportReindInst)
 open import Cubical.Categories.Displayed.Instances.Weaken.Base as Wk
 open import Cubical.Categories.Displayed.Instances.Weaken.UncurriedProperties
 
@@ -287,7 +285,6 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
     {D : CartesianCategory ℓD ℓD'}
     (F : CartesianFunctor (FreeBiCartesianClosedCategory .CCC .CC) (D .CartesianCategory.C))
     (BCCCⱽ : BiCartesianClosedCategoryⱽ D ℓCᴰ ℓCᴰ')
-    ⦃ cr : ChosenReind (BiCartesianClosedCategoryⱽ.Cᴰ BCCCⱽ) ⦄
     where
     private
       module BCCCⱽ' = BiCartesianClosedCategoryⱽ BCCCⱽ
@@ -301,13 +298,13 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
       F-op .F-seq f g = F .fst .F-seq g f
 
       opDⱽ : CartesianCategoryⱽ (D'.C ^op) _ _
-      opDⱽ .CartesianCategoryⱽ.Cᴰ = BCCCⱽ'.Cᴰ ^opᴰ
+      opDⱽ .CartesianCategoryⱽ.chosenReindCᴰ =
+        ChosenReind^op BCCCⱽ'.chosenReindCᴰ
       opDⱽ .CartesianCategoryⱽ.termⱽ = BCCCⱽ'.initⱽ
       opDⱽ .CartesianCategoryⱽ.bpⱽ = BCCCⱽ'.bcpⱽ
       opDⱽ .CartesianCategoryⱽ.cartesianLifts = BCCCⱽ'.opcartesianLifts
 
-      reindexedOpⱽ =
-        CartesianCategoryⱽReindexChosenReind opDⱽ F-op ⦃ ChosenReind^op ⦄
+      reindexedOpⱽ = CartesianCategoryⱽReindexChosenReind opDⱽ F-op
 
       reindexedBCCCⱽ : BiCartesianClosedCategoryⱽ FreeBCCC.CC _ _
       reindexedBCCCⱽ .BiCartesianClosedCategoryⱽ.CCCⱽ =
@@ -335,12 +332,12 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
     elimLocalMotive =
       BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind
       FreeBiCartesianClosedCategory reindexedBCCCⱽ
-      ⦃ reindexReind BCCCⱽ'.Cᴰ (F .fst) ⦄
 
     elimLocal : (ı : ElimInterpᴰ elimLocalMotive)
       → Section (F .fst) (BCCCⱽ'.Cᴰ)
     elimLocal ı =
-      GlobalSectionReindex→SectionChosenReind _ _ (elim elimLocalMotive ı)
+      GlobalSectionReindex→SectionChosenReind BCCCⱽ'.chosenReindCᴰ _
+        (elim elimLocalMotive ı)
 
   -- Recursion (non-dependent functors)
   module _ (BCCC : BiCartesianClosedCategory ℓC ℓC') where

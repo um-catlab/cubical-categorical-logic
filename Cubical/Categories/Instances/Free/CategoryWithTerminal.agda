@@ -21,8 +21,6 @@ open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Weaken as Wk
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind
-  public using (TransportReindInst)
 import Cubical.Categories.Displayed.Reasoning as Reasoning
 
 private
@@ -132,16 +130,16 @@ module _ (Ob : Type ℓg) where
     module _
       {D : Category ℓD ℓD'}
       (F : Functor FC D)
-      (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ')
-      ⦃ cr : ChosenReind Dᴰ ⦄
-      (term'ᴰ : Terminalⱽ Dᴰ (F ⟅ inr _ ⟆))
+      (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ')
+      (term'ᴰ : Terminalⱽ (ChosenReindCategoryᴰ.Cᴰ Dᴰ) (F ⟅ inr _ ⟆))
       where
       private
-        module Dᴰ = Categoryᴰ Dᴰ
+        module Dᴰ = ChosenReindNotation Dᴰ
         open TerminalⱽNotation _ _ term'ᴰ
         open UniversalElementⱽ
 
-        F*term'ᴰ : Terminalⱽ (reindexChosenReind Dᴰ F) (inr _)
+        F*term'ᴰ :
+          Terminalⱽ (reindexChosenReind Dᴰ F .ChosenReindCategoryᴰ.Cᴰ) (inr _)
         F*term'ᴰ .vertexⱽ = term'ᴰ .vertexⱽ
         F*term'ᴰ .elementⱽ = term'ᴰ .elementⱽ
         F*term'ᴰ .universalⱽ = term'ᴰ .universalⱽ
@@ -150,8 +148,8 @@ module _ (Ob : Type ℓg) where
           ϕ* : ∀ v → Dᴰ.ob[ F ⟅ v ⟆ ]
           ϕ* = Sum.elim ϕ λ _ → 𝟙ⱽ
         module _ (ψ : ∀ e → Dᴰ.Hom[ F ⟪ ↑ e ⟫ ][ ϕ* _ , ϕ* _ ]) where
-          elimLocal : Section F Dᴰ
-          elimLocal = GlobalSectionReindex→SectionChosenReind _ _
+          elimLocal : Section F Dᴰ.Cᴰ
+          elimLocal = GlobalSectionReindex→SectionChosenReind Dᴰ F
             (elim _ (Terminalⱽ→Terminalᴰ _ F*term'ᴰ) ϕ ψ)
 
     module _ (D : Category ℓD ℓD')

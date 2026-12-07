@@ -24,13 +24,21 @@ record ChosenReind {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓC�
       (fᴰ : Cᴰ.Hom[ f ][ a , b ])
       → PathP (λ i → Cᴰ.Hom[ e i ][ a , b ]) fᴰ (reind⟨ e ⟩ fᴰ)
 
-module ChosenReindNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
-  ⦃ cr : ChosenReind Cᴰ ⦄ where
+record ChosenReindCategoryᴰ (C : Category ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level)
+  : Type (ℓ-suc (ℓ-max (ℓ-max ℓC ℓC') (ℓ-max ℓCᴰ ℓCᴰ'))) where
+  no-eta-equality
+  field
+    Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'
+    chosenReind : ChosenReind Cᴰ
+
+module ChosenReindNotation {C : Category ℓC ℓC'}
+  (CRᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
+  open ChosenReindCategoryᴰ CRᴰ public
   module F = Fibers Cᴰ
   open Categoryᴰ Cᴰ public
-  open ChosenReind cr public
+  open ChosenReind chosenReind public
 
   private
     loop : ∀ {x} → C.id C.⋆ C.id ≡ C.id {x}
@@ -141,26 +149,26 @@ module ChosenReindNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓC�
     (gᴰ : Hom[ g ][ b , c ]) → comp⟨ e ⟩ fᴰ gᴰ ≡ F.reind e (fᴰ ⋆ᴰ gᴰ)
   comp≡Freind e = comp≡Freind' e e
 
-module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} where
-  open ChosenReind
+module _ {C : Category ℓC ℓC'} where
+  open ChosenReindCategoryᴰ
 
-  instance
-    ChosenReind^op : ⦃ cr : ChosenReind Cᴰ ⦄ → ChosenReind (Cᴰ ^opᴰ)
-    ChosenReind^op ⦃ cr ⦄ .reind⟨_⟩ = cr .reind⟨_⟩
-    ChosenReind^op ⦃ cr ⦄ .reind-filler = cr .reind-filler
+  ChosenReind^op : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'
+    → ChosenReindCategoryᴰ (C ^op) ℓCᴰ ℓCᴰ'
+  ChosenReind^op CRᴰ .Cᴰ = CRᴰ .Cᴰ ^opᴰ
+  ChosenReind^op CRᴰ .chosenReind .ChosenReind.reind⟨_⟩ =
+    CRᴰ .chosenReind .ChosenReind.reind⟨_⟩
+  ChosenReind^op CRᴰ .chosenReind .ChosenReind.reind-filler =
+    CRᴰ .chosenReind .ChosenReind.reind-filler
 
 module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
   open ChosenReind
+  open ChosenReindCategoryᴰ using (chosenReind)
 
   private
     module F = Fibers Cᴰ
 
-  TransportReind : ChosenReind Cᴰ
-  TransportReind .reind⟨_⟩ = F.reind
-  TransportReind .reind-filler e fᴰ = F.rectifyOut {e' = e} (F.reind-filler e)
-
-module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} where
-  instance
-    TransportReindInst : ChosenReind Cᴰ
-    TransportReindInst = TransportReind Cᴰ
-  {-# INCOHERENT TransportReindInst #-}
+  TransportReind : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'
+  TransportReind .ChosenReindCategoryᴰ.Cᴰ = Cᴰ
+  TransportReind .chosenReind .reind⟨_⟩ = F.reind
+  TransportReind .chosenReind .reind-filler e fᴰ =
+    F.rectifyOut {e' = e} (F.reind-filler e)

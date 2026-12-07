@@ -54,8 +54,6 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Exponential
 open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
 open import Cubical.Categories.Displayed.Instances.Reindex.UniversalQuantifier
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind
-  public using (TransportReindInst)
 open import Cubical.Categories.Displayed.Limits.CartesianV'
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.More
@@ -212,53 +210,54 @@ module Lambda⇒
     (F : Functor LAMBDA (D .CartesianCategory.C))
     (F-× : ∀ A → preservesProvidedBinProductsWith F (EXTENSION A))
     (CCCⱽ : CartesianClosedCategoryⱽ D ℓCᴰ ℓCᴰ')
-    ⦃ cr : ChosenReind (CartesianClosedCategoryⱽ.Cᴰ CCCⱽ) ⦄
     where
     private
       module CCCⱽ = CartesianClosedCategoryⱽ CCCⱽ
-    F*Cᴰ = reindexChosenReind CCCⱽ.Cᴰ F
-    F*cr = reindexReind CCCⱽ.Cᴰ F
+    F*Cᴰ = reindexChosenReind CCCⱽ.chosenReindCᴰ F
+    private
+      module F*Cᴰ = ChosenReindNotation F*Cᴰ
 
-    F*Termᴰ : Terminalᴰ F*Cᴰ TERMINALCTX
-    F*Termᴰ = Terminalⱽ→ᴰChosenReind F*Cᴰ _
-      (TerminalsⱽReindexChosenReind CCCⱽ.Cᴰ F CCCⱽ.termⱽ [])
+    F*Termᴰ : Terminalᴰ F*Cᴰ.Cᴰ TERMINALCTX
+    F*Termᴰ = Terminalⱽ→ᴰChosenReind F*Cᴰ.Cᴰ _
+      (TerminalsⱽReindexChosenReind CCCⱽ.chosenReindCᴰ F CCCⱽ.termⱽ [])
 
     F*BPᴰ : {A : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: A) ])
-      → BinProductsWithᴰ F*Cᴰ (EXTENSION A) Aᴰ
-    F*BPᴰ {A = A} Aᴰ Bᴰ = BinProductⱽ+π*→ᴰChosenReind F*Cᴰ ⦃ F*cr ⦄ _ Bᴰ Aᴰ
-      (reindexCartesianLiftChosenReind CCCⱽ.Cᴰ F wk  Bᴰ
+      → BinProductsWithᴰ F*Cᴰ.Cᴰ (EXTENSION A) Aᴰ
+    F*BPᴰ {A = A} Aᴰ Bᴰ = BinProductⱽ+π*→ᴰChosenReind F*Cᴰ _ Bᴰ Aᴰ
+      (reindexCartesianLiftChosenReind CCCⱽ.chosenReindCᴰ F wk  Bᴰ
         (CCCⱽ.cartesianLifts Bᴰ _ (F-hom F wk)))
-      (reindexCartesianLiftChosenReind CCCⱽ.Cᴰ F var Aᴰ
+      (reindexCartesianLiftChosenReind CCCⱽ.chosenReindCᴰ F var Aᴰ
         (CCCⱽ.cartesianLifts Aᴰ _ (F-hom F var)))
-      (BinProductsⱽReindexChosenReind CCCⱽ.Cᴰ F CCCⱽ.bpⱽ _ _)
+      (BinProductsⱽReindexChosenReind CCCⱽ.chosenReindCᴰ F CCCⱽ.bpⱽ _ _)
 
     F*Expᴰ : {A B : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: A) ])
       (Bᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: B) ]) →
-      Exponentialᴰ F*Cᴰ (x: A , EXTENSION A)
+      Exponentialᴰ F*Cᴰ.Cᴰ (x: A , EXTENSION A)
       (Aᴰ , F*BPᴰ Aᴰ) Bᴰ (EXPONENTIALS A B)
-    F*Expᴰ {A}{B} Aᴰ Bᴰ = ∀+Expⱽ+lifts⇒ExpᴰChosenReind
-      (reindexCartesianLiftChosenReind CCCⱽ.Cᴰ _ _ _ (CCCⱽ.cartesianLifts _ _
-        _))
-      (isLRⱽObᴰReindexChosenReind CCCⱽ.Cᴰ F _ (CCCⱽ.lrⱽ _))
-      (reindexCartesianLiftChosenReind CCCⱽ.Cᴰ _ _ _ (CCCⱽ.cartesianLifts _ _
-        _))
-      (reindexExponentialⱽChosenReind CCCⱽ.Cᴰ F _ _ (CCCⱽ.expⱽ _ _))
-      (λ _ _ → reindexCartesianLiftChosenReind CCCⱽ.Cᴰ _ _ _
+    F*Expᴰ {A}{B} Aᴰ Bᴰ = ∀+Expⱽ+lifts⇒ExpᴰChosenReind F*Cᴰ
+      (reindexCartesianLiftChosenReind CCCⱽ.chosenReindCᴰ _ _ _
         (CCCⱽ.cartesianLifts _ _ _))
-      (reflectsUniversalQuantifiersChosenReind _ _ CCCⱽ.cartesianLifts
+      (isLRⱽObᴰReindexChosenReind CCCⱽ.chosenReindCᴰ F _ (CCCⱽ.lrⱽ _))
+      (reindexCartesianLiftChosenReind CCCⱽ.chosenReindCᴰ _ _ _
+        (CCCⱽ.cartesianLifts _ _ _))
+      (reindexExponentialⱽChosenReind CCCⱽ.chosenReindCᴰ F _ _ (CCCⱽ.expⱽ _ _))
+      (λ _ _ → reindexCartesianLiftChosenReind CCCⱽ.chosenReindCᴰ _ _ _
+        (CCCⱽ.cartesianLifts _ _ _))
+      (reflectsUniversalQuantifiersChosenReind _ CCCⱽ.chosenReindCᴰ
+        CCCⱽ.cartesianLifts
         (EXTENSION A)
         (λ c → D .CartesianCategory.bp (c , F-ob F (x: A))) (F-× A) _
         (CCCⱽ.forallⱽ _))
-      ⦃ F*cr ⦄
 
     elimLocal :
       (ıOb : (A : Base) → CCCⱽ.Cᴰ.ob[ F  .F-ob (x: (↑ A)) ])
       → ({A : Ty} (f : Constant A) →
         CCCⱽ.Cᴰ.Hom[ F-hom F (gen f) ][ F*Termᴰ .fst ,
-        elimOb F*Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb A ])
+        elimOb F*Cᴰ.Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb A ])
       → Section F CCCⱽ.Cᴰ
-    elimLocal ıOb ıHom = GlobalSectionReindex→SectionChosenReind _ _
-      (elim F*Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb ıHom)
+    elimLocal ıOb ıHom =
+      GlobalSectionReindex→SectionChosenReind CCCⱽ.chosenReindCᴰ _
+        (elim F*Cᴰ.Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb ıHom)
 
 module Lambda⇒/≈
   (Base : Type ℓ)

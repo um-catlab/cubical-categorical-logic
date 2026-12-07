@@ -24,6 +24,7 @@ open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝒱; r to 𝒞; ≤Vertex to ≤Kind)
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Opposite
@@ -99,15 +100,14 @@ module BoolStateSyntax where
     StateAlgCBPVState
     G.ptsPreservesState
     (StateAlgCodState ℓ-zero)
-    ⦃ StateAlgCodReind ℓ-zero ⦄
 
   baseObject : ∀ {k} (X : BaseTy k)
-    → Categoryᴰ.ob[_] (StateAlgCod ℓ-zero)
+    → Categoryᴰ.ob[_] (ChosenReindCategoryᴰ.Cᴰ (StateAlgCod ℓ-zero))
         (k , G.pts .F-obᴰ (gen X))
   baseObject ()
 
   fundamentalLemma :
-    Section (∫F G.pts) (StateAlgCod ℓ-zero)
+    Section (∫F G.pts) (ChosenReindCategoryᴰ.Cᴰ (StateAlgCod ℓ-zero))
   fundamentalLemma =
     Fundamental.localElim baseObject λ ()
 

@@ -151,15 +151,13 @@ module Delayᴰ {V : Type ℓ}{X : Type ℓ'} (ret : V → X) (δ : X → X) (V�
 𝓖-guardedLogic = reindexGuardedLogicChosenReind Γ ωSETCod-Guarded
 
 𝓖 : Categoryᴰ EXP _ _
-𝓖 = reindexChosenReind (ωSETCod ℓ-zero) Γ
+𝓖 = GuardedLogic.Cᴰ 𝓖-guardedLogic
 
 private
-  𝓖Reind : ChosenReind 𝓖
-  𝓖Reind = reindexReind (ωSETCod ℓ-zero) Γ
-
   module 𝓖 where
-    open GuardedLogic 𝓖-guardedLogic hiding (module Cᴰ) public
-    open ChosenReindNotation 𝓖 ⦃ 𝓖Reind ⦄ public
+    open GuardedLogic 𝓖-guardedLogic hiding (module Cᴰ; Cᴰ) public
+    open ChosenReindNotation (GuardedLogic.chosenReindCᴰ 𝓖-guardedLogic)
+      public
 
 1ᴰ𝓖 : Terminalᴰ 𝓖 [1]-TERMINAL
 1ᴰ𝓖 = Terminalⱽ→ᴰChosenReind 𝓖 [1]-TERMINAL (𝓖.termⱽ [1])
@@ -212,7 +210,7 @@ GuardedCanonicitySection = elim 𝓖 1ᴰ𝓖
   (bool-gen false)
   (λ {B} → [δᴰ] B)
   λ {B} {M} Mᴰ → 𝓖.gfixⱽ→ᴰ [1] B ⟦ B ⟧ [δ] M ([θᴰ] B) Mᴰ
-    (Syn.guarded-fixed-points M) ⦃ 𝓖Reind ⦄
+    (Syn.guarded-fixed-points M)
 
 GuardedCanonicityFib : ∀ (M : Exp [1] [RetBool]) n
   → Σ[ w ∈ [RetBoolᴰ] .fst .fst .fst n ] w .fst ≡ idₑ ⋆ₑ M

@@ -22,8 +22,6 @@ open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind public
-  using (TransportReindInst)
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 
 private
@@ -111,18 +109,18 @@ module CBPV (Ob : Kind → Type ℓ) (Fun : ∀ {k1 k2} → ≤Kind k1 k2 → Ob
   module LocalElim
     {C : Categoryᴰ KIND ℓC ℓC'}
     (F : Functorⱽ CBPV C)
-    (Cᴰ : Categoryᴰ (∫C C) ℓCᴰ ℓCᴰ')
-    ⦃ cr : ChosenReind Cᴰ ⦄
+    (Cᴰ : ChosenReindCategoryᴰ (∫C C) ℓCᴰ ℓCᴰ')
     where
     private
-      module Cᴰ = Categoryᴰ Cᴰ
+      module Cᴰ = ChosenReindNotation Cᴰ
 
     localElim :
       (ı-ob : {k : Kind} (Γ : Ob k) → Cᴰ.ob[ k , Functorᴰ.F-obᴰ F Γ ])
       (ı-hom : {k1 k2 : Kind} {Γ : Ob k1} {Δ : Ob k2} {k≤ : ≤Kind k1 k2}
         (M : Fun k≤ Γ Δ) →
         Cᴰ.Hom[ _ , Functorᴰ.F-homᴰ F (gen M) ][ ı-ob Γ , ı-ob Δ ])
-      → Section (∫F F) Cᴰ
+      → Section (∫F F) Cᴰ.Cᴰ
     localElim ı-ob ı-hom =
       GlobalSectionReindex→SectionChosenReind Cᴰ (∫F F)
-        (Elim.elim (reindexChosenReind Cᴰ (∫F F)) ı-ob ı-hom)
+        (Elim.elim (reindexChosenReind Cᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
+          ı-ob ı-hom)

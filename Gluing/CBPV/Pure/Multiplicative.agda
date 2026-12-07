@@ -21,6 +21,7 @@ open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝓥; r to 𝓒; ≤Vertex to ≤Kind)
 
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
@@ -62,15 +63,16 @@ module MultiplicativeGluing
           (Tm {k1 = 𝓥} {k2 = k} tt (gen {k = 𝓥} 𝟙) (gen {k = k} X) , isSetTm))
     where
     LR : ∀ {k} (Γ : Ob k) → Categoryᴰ.ob[ Codomain (SET L) ] (_ , isSetTm)
-    LR = LocalElim.local-obᴰ pts (SetCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄ ı-Ob
+    LR = LocalElim.local-obᴰ pts (SetCBPVCodⱽ L) ı-Ob
 
     module _
       (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
-        → SetCBPVCod L [ ı k≤ , pts .F-homᴰ (gen f) ][ LR Γ , LR Δ ])
+        → ChosenReindCategoryᴰ.Cᴰ (SetCBPVCod L)
+            [ ı k≤ , pts .F-homᴰ (gen f) ][ LR Γ , LR Δ ])
       where
-      fund-lemma : Section (∫F pts) (SetCBPVCod L)
+      fund-lemma : Section (∫F pts) (ChosenReindCategoryᴰ.Cᴰ (SetCBPVCod L))
       fund-lemma =
-        LocalElim.localElim pts (SetCBPVCodⱽ L) ⦃ SetCBPVCodReind L ⦄ ı-Ob ı-Fun
+        LocalElim.localElim pts (SetCBPVCodⱽ L) ı-Ob ı-Fun
 
       canonical : ∀ (M : Tm tt (gen 𝟙) Γ)
         → fiber (LR (gen 𝟙) .snd) idS → fiber (LR Γ .snd) M

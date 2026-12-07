@@ -58,11 +58,14 @@ module _ (C : Category ℓC ℓC') where
     isProp→PathP (λ i → C.isSetHom (p i C.⋆ _) (_ C.⋆ q i)) (φ .snd) (ψ .snd) i
 
   open ChosenReind
+  open ChosenReindCategoryᴰ using (chosenReind)
 
-  CodomainReind : ChosenReind Codomain
-  CodomainReind .reind⟨_⟩ {a = a} e φ .fst = φ .fst
-  CodomainReind .reind⟨_⟩ {a = a} e φ .snd = φ .snd ∙ cong (a .snd C.⋆_) e
-  CodomainReind .reind-filler e φ = Codomain≡ e refl
+  CodomainReind : ChosenReindCategoryᴰ C (ℓ-max ℓC ℓC') (ℓ-max ℓC' ℓC')
+  CodomainReind .ChosenReindCategoryᴰ.Cᴰ = Codomain
+  CodomainReind .chosenReind .reind⟨_⟩ {a = a} e φ .fst = φ .fst
+  CodomainReind .chosenReind .reind⟨_⟩ {a = a} e φ .snd =
+    φ .snd ∙ cong (a .snd C.⋆_) e
+  CodomainReind .chosenReind .reind-filler e φ = Codomain≡ e refl
 
   private
     module CodomainFibers = Fibers Codomain
@@ -92,8 +95,3 @@ module _ (C : Category ℓC ℓC') where
   Δ .F-homᴰ h = h , C.⋆IdR h ∙ sym (C.⋆IdL h)
   Δ .F-idᴰ = Codomain≡ refl refl
   Δ .F-seqᴰ f g = Codomain≡ refl refl
-
-instance
-  CodomainReindInst : {C : Category ℓC ℓC'}
-    → ChosenReind (∫Cᴰ (weaken C C) (Slice∫wk C))
-  CodomainReindInst = CodomainReind _

@@ -25,7 +25,7 @@ private
 
 module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) where
   CartesianCategoryⱽCodomain : CartesianCategoryⱽ C _ _
-  CartesianCategoryⱽCodomain = cartesiancategoryⱽ (Codomain C)
+  CartesianCategoryⱽCodomain = cartesiancategoryⱽ (CodomainReind C)
     TerminalsⱽCodomain (BinProductsⱽCodomain pb) (isFibrationCodomain pb)
 
 module _ (CC : CartesianCategory ℓC ℓC')

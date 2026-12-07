@@ -135,7 +135,8 @@ private
   const g x = sym (FQ .⋆IdL _) ∙ cong₂ (seq' FQ) 𝟙extensionality refl
 
 Canonicalize : Section (FQ [ 𝟙 ,-]) (Codomain (SET ℓ-zero))
-Canonicalize = elimLocal _ _ _ _ (TerminalⱽCodomain (FQ [ 𝟙 , 𝟙 ] , FQ .isSetHom))
+Canonicalize = elimLocal _ _ _ (CodomainReind (SET ℓ-zero))
+  (TerminalⱽCodomain (FQ [ 𝟙 , 𝟙 ] , FQ .isSetHom))
   (λ o → CanonicalForm o , quoteCanonicalForm)
   λ { t → (λ _ → true) , funExt (const [t])
     ; f → (λ _ → false) , funExt (const [f])

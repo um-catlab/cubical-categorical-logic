@@ -34,8 +34,6 @@ open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section
 open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind public
-  using (TransportReindInst)
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
@@ -280,13 +278,12 @@ module CBPV (BaseTy : Kind → Type ℓ) where
       , value-initialⱽ , value-coproductⱽ
       , computation-terminalⱽ , computation-productⱽ
 
-    module Elim (D : AddCBPVCatᴰ AddCBPV ℓᴰ ℓᴰ')
-      ⦃ cr : ChosenReind (D .fst .fst) ⦄ where
+    module Elim (D : AddCBPVCatᴰ AddCBPV ℓᴰ ℓᴰ') where
       private
-        Dᴰ = D .fst .fst
+        module CR = ChosenReindNotation (D .fst .fst)
+        Dᴰ = CR.Cᴰ
         module Dᴰ = Fibers Dᴰ
         module Dᴰop = Fibers (Dᴰ ^opᴰᴰ)
-        module CR = ChosenReindNotation Dᴰ
 
         reind≡ : ∀ {x y} {f g : (∫C CBPV) [ x , y ]} {a b} (e : f ≡ g)
           (fᴰ : Dᴰ.Hom[ f ][ a , b ]) → CR.reind⟨ e ⟩ fᴰ ≡ Dᴰ.reind e fᴰ
@@ -506,15 +503,9 @@ module CBPV (BaseTy : Kind → Type ℓ) where
       {C : CBPVCat ℓD ℓD'}
       (F : Functorⱽ (AddCBPV .fst .fst) C)
       (Cⱽ : AddCBPVCatⱽ C ℓCᴰ ℓCᴰ')
-      ⦃ cr : ChosenReind (Cⱽ .fst .fst) ⦄
       where
       private
-        module Cᴰ = Fibers (Cⱽ .fst .fst)
-
-        instance
-          reindexedReind : ChosenReind (reindexChosenReind (Cⱽ .fst .fst) (∫F
-            F))
-          reindexedReind = reindexReind (Cⱽ .fst .fst) (∫F F)
+        module Cᴰ = Fibers (Cⱽ .fst .fst .ChosenReindCategoryᴰ.Cᴰ)
 
         reindexed : AddCBPVCatᴰ AddCBPV ℓCᴰ ℓCᴰ'
         reindexed = AddCBPVCatⱽ→ᴰChosenReind (AddCBPVCatⱽReindexChosenReind Cⱽ
@@ -531,7 +522,7 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           (ı-hom : ∀ {k1 k2 Γ Δ} {k≤ : ≤Kind k1 k2} (M : Fun k≤ Γ Δ)
             → Cᴰ.Hom[ _ , F .Functorᴰ.F-homᴰ (gen M) ][
                 local-obᴰ Γ , local-obᴰ Δ ])
-          → Section (∫F F) (Cⱽ .fst .fst)
+          → Section (∫F F) (Cⱽ .fst .fst .ChosenReindCategoryᴰ.Cᴰ)
         localElim ı-hom =
           GlobalSectionReindex→SectionChosenReind (Cⱽ .fst .fst) (∫F F)
             (Elim.elim reindexed ı-ob ı-hom)

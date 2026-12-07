@@ -106,16 +106,17 @@ module _
   (F : Functorⱽ C D)
   (CState : StateAlgEnrichment C) (DState : StateAlgEnrichment D)
   (FState : PreservesStateAlgEnrichment F CState DState)
-  (Dᴰ : CBPVCatᴰ D ℓCᴰ ℓCᴰ')
-  (DᴰState : StateAlgEnrichmentᴰ DState Dᴰ)
+  (Dᴰ : ChosenReindCategoryᴰ (∫C D) ℓCᴰ ℓCᴰ')
+  (DᴰState : StateAlgEnrichmentᴰ DState (ChosenReindCategoryᴰ.Cᴰ Dᴰ))
   where
   private
     module C = Fibers C
     module D = Fibers D
-    module Dᴰ = Fibers Dᴰ
+    module CR = ChosenReindNotation Dᴰ
+    module Dᴰ = Fibers CR.Cᴰ
     module F = Functorᴰ F
 
-    F*Cᴰ = reindex Dᴰ (∫F F)
+    F*Cᴰ = reindex CR.Cᴰ (∫F F)
     module F*Cᴰ = Fibers F*Cᴰ
 
     isSetDHom : ∀ {A : D.ob[ 𝒱 ]} {B : D.ob[ 𝒞 ]}
@@ -252,25 +253,23 @@ module _
       (DᴰState .snd .snd Sᴰ)
       (λ _ Mᴰ → state-plug-filler Mᴰ Sᴰ)
 
-  module _ ⦃ cr : ChosenReind Dᴰ ⦄ where
-    private
-      module CR = ChosenReindNotation Dᴰ
+  private
+    instance
+      homReindOver : ∀ {A B} {Aᴰ : Dᴰ.ob[ 𝒱 , A ]} {Bᴰ : Dᴰ.ob[ 𝒞 , B ]}
+        → ReindOver (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ])
+      homReindOver .ReindOver.reind⟨_⟩ e = CR.reind⟨ (λ i → _ , e i) ⟩
+      homReindOver .ReindOver.reind-filler e Mᴰ i =
+        e i , CR.reind-filler (λ j → _ , e j) Mᴰ i
 
-      instance
-        homReindOver : ∀ {A B} {Aᴰ : Dᴰ.ob[ 𝒱 , A ]} {Bᴰ : Dᴰ.ob[ 𝒞 , B ]}
-          → ReindOver (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ])
-        homReindOver .ReindOver.reind⟨_⟩ e = CR.reind⟨ (λ i → _ , e i) ⟩
-        homReindOver .ReindOver.reind-filler e Mᴰ i =
-          e i , CR.reind-filler (λ j → _ , e j) Mᴰ i
-
-    StateAlgEnrichmentᴰReindexChosenReind :
-      StateAlgEnrichmentᴰ CState (reindexChosenReind Dᴰ (∫F F))
-    StateAlgEnrichmentᴰReindexChosenReind .fst = StateAlgEffᴰReindex
-    StateAlgEnrichmentᴰReindexChosenReind .snd .fst Vᴰ =
-      reindexHomoᴰ
-        (DᴰState .snd .fst Vᴰ)
-        (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Vᴰ Mᴰ)
-    StateAlgEnrichmentᴰReindexChosenReind .snd .snd Sᴰ =
-      reindexHomoᴰ
-        (DᴰState .snd .snd Sᴰ)
-        (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Mᴰ Sᴰ)
+  StateAlgEnrichmentᴰReindexChosenReind :
+    StateAlgEnrichmentᴰ CState
+      (reindexChosenReind Dᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
+  StateAlgEnrichmentᴰReindexChosenReind .fst = StateAlgEffᴰReindex
+  StateAlgEnrichmentᴰReindexChosenReind .snd .fst Vᴰ =
+    reindexHomoᴰ
+      (DᴰState .snd .fst Vᴰ)
+      (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Vᴰ Mᴰ)
+  StateAlgEnrichmentᴰReindexChosenReind .snd .snd Sᴰ =
+    reindexHomoᴰ
+      (DᴰState .snd .snd Sᴰ)
+      (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Mᴰ Sᴰ)

@@ -38,6 +38,7 @@ open import Cubical.Categories.Instances.WalkingArrow
 open import Cubical.Categories.Presheaf.Representable.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
   renaming (Section to DisplayedSection)
@@ -121,13 +122,14 @@ module BoolModelSyntax
     (ModelCBPVModel T)
     G.ptsPreservesModel
     (ModelCodModel T)
-    ⦃ ModelCodReind T ⦄
 
   baseObject : ∀ {k} (X : BaseTy k)
-    → Categoryᴰ.ob[_] (ModelCod T) (k , G.pts .F-obᴰ (gen X))
+    → Categoryᴰ.ob[_] (ChosenReindCategoryᴰ.Cᴰ (ModelCod T))
+        (k , G.pts .F-obᴰ (gen X))
   baseObject ()
 
-  fundamentalLemma : DisplayedSection (∫F G.pts) (ModelCod T)
+  fundamentalLemma :
+    DisplayedSection (∫F G.pts) (ChosenReindCategoryᴰ.Cᴰ (ModelCod T))
   fundamentalLemma = Fundamental.localElim baseObject λ ()
 
   LRCarrier : ∀ {k} (Γ : Ob k) → Type L

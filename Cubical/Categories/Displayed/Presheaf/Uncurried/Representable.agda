@@ -77,38 +77,6 @@ module _ {C : Category ℓC ℓC'}{x : C .ob} (Cᴰ : Categoryᴰ C ℓCᴰ ℓC
       ∙ Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-filler _ ⟩
       ∙ Cᴰ.reind-filler _
 
-  module _ ⦃ cr : ChosenReind Cᴰ ⦄ where
-    private
-      module CR = ChosenReindNotation Cᴰ
-
-    ChosenRepr : Cᴰ.ob[ x ] → Presheafⱽ x Cᴰ ℓCᴰ'
-    ChosenRepr xᴰ .F-ob (Γ , Γᴰ , f) = ( Cᴰ [ f ][ Γᴰ , xᴰ ]) , Cᴰ.isSetHomᴰ
-    ChosenRepr xᴰ .F-hom (γ , γᴰ , γ⋆f≡g) fᴰ = CR.reind⟨ γ⋆f≡g ⟩ (γᴰ Cᴰ.⋆ᴰ fᴰ)
-    ChosenRepr xᴰ .F-id =
-      funExt λ fᴰ → Cᴰ.rectifyOut $ CR.reind-∫≡ _ _ ∙ Cᴰ.⋆IdL _
-    ChosenRepr xᴰ .F-seq (γ , γᴰ , _) (σ , σᴰ , _) =
-      funExt λ fᴰ → Cᴰ.rectifyOut $
-        CR.reind-∫≡ _ _
-        ∙ Cᴰ.⋆Assoc _ _ _
-        ∙ Cᴰ.⟨⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩
-        ∙ sym (CR.reind-∫≡ _ _)
-
-    Repr≅ChosenRepr : ∀ xᴰ → PshIsoⱽ (_[-][-,_] xᴰ) (ChosenRepr xᴰ)
-    Repr≅ChosenRepr xᴰ = Isos→PshIso (λ _ → idIso) λ _ _ _ fᴰ →
-      Cᴰ.rectifyOut (Cᴰ.reind-filler⁻ _ ∙ sym (CR.reind-∫≡ _ _))
-
-    reindPsh-squareChosenReind : ∀ {ℓ₁ ℓ₂ ℓ₃ ℓ₄ ℓ₅ ℓ₆}
-      {B : Category ℓ₁ ℓ₂} {C' : Category ℓ₃ ℓ₄} {D' : Category ℓ₅ ℓ₆}
-      (F : Functor B C') (G : Functor C' (Cᴰ / (C [-, x ])))
-      (H : Functor B D') (K : Functor D' (Cᴰ / (C [-, x ])))
-      (xᴰ : Cᴰ.ob[ x ]) (α : NatIso (G ∘F F) (K ∘F H))
-      → PshIso (reindPsh F (reindPsh G (_[-][-,_] xᴰ)))
-          (reindPsh H (reindPsh K (_[-][-,_] xᴰ)))
-    reindPsh-squareChosenReind F G H K xᴰ α =
-      reindPshIso F (reindPshIso G (Repr≅ChosenRepr xᴰ))
-      ⋆PshIso reindPsh-square F G H K (ChosenRepr xᴰ) α
-      ⋆PshIso reindPshIso H (reindPshIso K (invPshIso (Repr≅ChosenRepr xᴰ)))
-
   ∫Repr-iso : ∀ {xᴰ}
     → PshIso (PresheafᴰNotation.∫ Cᴰ (C [-, x ]) (_[-][-,_] xᴰ))
              ((∫C Cᴰ) [-, x , xᴰ ])
@@ -117,6 +85,39 @@ module _ {C : Category ℓC ℓC'}{x : C .ob} (Cᴰ : Categoryᴰ C ℓCᴰ ℓC
   ∫Repr-iso {xᴰ} .nIso (y , yᴰ) .fst (f , fᴰ) = f , fᴰ
   ∫Repr-iso {xᴰ} .nIso (y , yᴰ) .snd .fst _ = refl
   ∫Repr-iso {xᴰ} .nIso (y , yᴰ) .snd .snd _ = refl
+
+module _ {C : Category ℓC ℓC'}{x : C .ob}
+  (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
+  private
+    module Cᴰ = ChosenReindNotation Cᴰ
+
+  ChosenRepr : Cᴰ.ob[ x ] → Presheafⱽ x Cᴰ.Cᴰ ℓCᴰ'
+  ChosenRepr xᴰ .F-ob (Γ , Γᴰ , f) = ( Cᴰ.Cᴰ [ f ][ Γᴰ , xᴰ ]) , Cᴰ.isSetHomᴰ
+  ChosenRepr xᴰ .F-hom (γ , γᴰ , γ⋆f≡g) fᴰ = Cᴰ.reind⟨ γ⋆f≡g ⟩ (γᴰ Cᴰ.⋆ᴰ fᴰ)
+  ChosenRepr xᴰ .F-id =
+    funExt λ fᴰ → Cᴰ.rectifyOut $ Cᴰ.reind-∫≡ _ _ ∙ Cᴰ.⋆IdL _
+  ChosenRepr xᴰ .F-seq (γ , γᴰ , _) (σ , σᴰ , _) =
+    funExt λ fᴰ → Cᴰ.rectifyOut $
+      Cᴰ.reind-∫≡ _ _
+      ∙ Cᴰ.⋆Assoc _ _ _
+      ∙ Cᴰ.F.⟨⟩⋆⟨ sym (Cᴰ.reind-∫≡ _ _) ⟩
+      ∙ sym (Cᴰ.reind-∫≡ _ _)
+
+  Repr≅ChosenRepr : ∀ xᴰ → PshIsoⱽ (_[-][-,_] Cᴰ.Cᴰ xᴰ) (ChosenRepr xᴰ)
+  Repr≅ChosenRepr xᴰ = Isos→PshIso (λ _ → idIso) λ _ _ _ fᴰ →
+    Cᴰ.rectifyOut (Cᴰ.F.reind-filler⁻ _ ∙ sym (Cᴰ.reind-∫≡ _ _))
+
+  reindPsh-squareChosenReind : ∀ {ℓ₁ ℓ₂ ℓ₃ ℓ₄ ℓ₅ ℓ₆}
+    {B : Category ℓ₁ ℓ₂} {C' : Category ℓ₃ ℓ₄} {D' : Category ℓ₅ ℓ₆}
+    (F : Functor B C') (G : Functor C' (Cᴰ.Cᴰ / (C [-, x ])))
+    (H : Functor B D') (K : Functor D' (Cᴰ.Cᴰ / (C [-, x ])))
+    (xᴰ : Cᴰ.ob[ x ]) (α : NatIso (G ∘F F) (K ∘F H))
+    → PshIso (reindPsh F (reindPsh G (_[-][-,_] Cᴰ.Cᴰ xᴰ)))
+        (reindPsh H (reindPsh K (_[-][-,_] Cᴰ.Cᴰ xᴰ)))
+  reindPsh-squareChosenReind F G H K xᴰ α =
+    reindPshIso F (reindPshIso G (Repr≅ChosenRepr xᴰ))
+    ⋆PshIso reindPsh-square F G H K (ChosenRepr xᴰ) α
+    ⋆PshIso reindPshIso H (reindPshIso K (invPshIso (Repr≅ChosenRepr xᴰ)))
 
 module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} where
   private

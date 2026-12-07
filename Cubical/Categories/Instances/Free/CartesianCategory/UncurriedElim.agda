@@ -34,8 +34,6 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Base
 open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind
-  public using (TransportReindInst)
 open import Cubical.Categories.Displayed.Instances.Weaken.Base
 open import Cubical.Categories.Displayed.Instances.Weaken.UncurriedProperties
 
@@ -107,16 +105,15 @@ module _ (Q : ×Quiver ℓQ ℓQ') where
     where
     open CartesianCategoryⱽ CCⱽ
 
-    module _ ⦃ cr : ChosenReind Cᴰ ⦄ where
-      elimLocalMotive : CartesianCategoryᴰ (FreeCartesianCategory Q) ℓCᴰ ℓCᴰ'
-      elimLocalMotive =
-        CartesianCategoryⱽ→CartesianCategoryᴰChosenReind
-          (FreeCartesianCategory Q) (CartesianCategoryⱽReindexChosenReind CCⱽ F)
-          ⦃ reindexReind Cᴰ F ⦄
+    elimLocalMotive : CartesianCategoryᴰ (FreeCartesianCategory Q) ℓCᴰ ℓCᴰ'
+    elimLocalMotive =
+      CartesianCategoryⱽ→CartesianCategoryᴰChosenReind
+        (FreeCartesianCategory Q) (CartesianCategoryⱽReindexChosenReind CCⱽ F)
 
-      elimLocal : (ı : Interpᴰ elimLocalMotive) → Section F Cᴰ
-      elimLocal ı =
-        GlobalSectionReindex→SectionChosenReind Cᴰ F (elim elimLocalMotive ı)
+    elimLocal : (ı : Interpᴰ elimLocalMotive) → Section F Cᴰ
+    elimLocal ı =
+      GlobalSectionReindex→SectionChosenReind chosenReindCᴰ F
+        (elim elimLocalMotive ı)
 
   module _ (CC : CartesianCategory ℓC ℓC') where
     private

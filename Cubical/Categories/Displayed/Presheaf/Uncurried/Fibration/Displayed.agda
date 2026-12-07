@@ -190,41 +190,45 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
       ∙ ΣPathP (refl ,
           sym (reindPshᴰNatTrans-Path-refl-inv _ (Cᴰ [-][-, Bᴰ ]) _ _))
 
-  module _ ⦃ cr : ChosenReind Cᴰ ⦄ where
-    private
-      module CR = ChosenReindNotation Cᴰ
+module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
+  (CRᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰᴰ ℓᴰᴰ') {k1 k2} (≤ : K [ k1 , k2 ]) where
+  private
+    module C = Fibers C
+    module CR = ChosenReindNotation CRᴰ
+    module Cᴰ = Fibers CR.Cᴰ
+  open Liftsᴰ⁺ⱽ K C CR.Cᴰ ≤
 
-    module _ {B} (≤*B : Representableⱽ C k1 (≤*-Spec B))
-      (Bᴰ : Cᴰ.ob[ _ , B ]) where
-      ≤*ᴰ-Specⱽ≅ᴰChosenReind :
-        PshIso (≤*ᴰ-Specⱽ ≤*B Bᴰ)
-          (reindPshᴰNatTrans (half-≤*-π' ≤*B) (≤*ᴰ-Specᴰ Bᴰ))
-      ≤*ᴰ-Specⱽ≅ᴰChosenReind = Isos→PshIso
-        (λ (Γ , Γᴰ , f) → iso
-          (CR.reind⟨ e f ⟩)
-          (CR.reind⟨ sym (e f) ⟩)
-          (λ _ → Cᴰ.rectifyOut (CR.reind-∫≡ _ _ ∙ CR.reind-∫≡ _ _))
-          (λ _ → Cᴰ.rectifyOut (CR.reind-∫≡ _ _ ∙ CR.reind-∫≡ _ _)))
-        λ _ _ _ _ → Cᴰ.rectifyOut
-          (CR.reind-∫≡ _ _ ∙ Cᴰ.reind-filler⁻ _
-          ∙ Cᴰ.⟨⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩ ∙ Cᴰ.reind-filler _)
-        where
-        e : ∀ {Γ} f
-          → ≤*-π* ≤*B .N-ob Γ f ≡ π≤k B .N-ob Γ (half-≤*-π' ≤*B .N-ob Γ f)
-        e {Γ} f i = ≤*-π*≡≤*-π*' ≤*B i .N-ob Γ f
+  module _ {B} (≤*B : Representableⱽ C k1 (≤*-Spec B))
+    (Bᴰ : Cᴰ.ob[ _ , B ]) where
+    ≤*ᴰ-Specⱽ≅ᴰChosenReind :
+      PshIso (≤*ᴰ-Specⱽ ≤*B Bᴰ)
+        (reindPshᴰNatTrans (half-≤*-π' ≤*B) (≤*ᴰ-Specᴰ Bᴰ))
+    ≤*ᴰ-Specⱽ≅ᴰChosenReind = Isos→PshIso
+      (λ (Γ , Γᴰ , f) → iso
+        (CR.reind⟨ e f ⟩)
+        (CR.reind⟨ sym (e f) ⟩)
+        (λ _ → Cᴰ.rectifyOut (CR.reind-∫≡ _ _ ∙ CR.reind-∫≡ _ _))
+        (λ _ → Cᴰ.rectifyOut (CR.reind-∫≡ _ _ ∙ CR.reind-∫≡ _ _)))
+      λ _ _ _ _ → Cᴰ.rectifyOut
+        (CR.reind-∫≡ _ _ ∙ Cᴰ.reind-filler⁻ _
+        ∙ Cᴰ.⟨⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩ ∙ Cᴰ.reind-filler _)
+      where
+      e : ∀ {Γ} f
+        → ≤*-π* ≤*B .N-ob Γ f ≡ π≤k B .N-ob Γ (half-≤*-π' ≤*B .N-ob Γ f)
+      e {Γ} f i = ≤*-π*≡≤*-π*' ≤*B i .N-ob Γ f
 
-    module _ (≤* : Quadrable C ≤) where
-      Quadrableⱽ→ᴰChosenReind : Quadrableⱽ ≤* → Quadrableᴰ ≤*
-      Quadrableⱽ→ᴰChosenReind ≤*ⱽ Bᴰ .fst = ≤*ⱽ Bᴰ .fst
-      Quadrableⱽ→ᴰChosenReind ≤*ⱽ {B} Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ
-        ⦃ record
-          { reind⟨_⟩ = λ e → CR.reind⟨ cong (π≤k B .N-ob _) e ⟩
-          ; reind-filler = λ e q →
-              ΣPathP (e , CR.reind-filler (cong (π≤k B .N-ob _) e) q) } ⦄
-        (≤*ⱽ Bᴰ .snd ⋆PshIso ≤*ᴰ-Specⱽ≅ᴰChosenReind (≤* _) Bᴰ)
+  module _ (≤* : Quadrable C ≤) where
+    Quadrableⱽ→ᴰChosenReind : Quadrableⱽ ≤* → Quadrableᴰ ≤*
+    Quadrableⱽ→ᴰChosenReind ≤*ⱽ Bᴰ .fst = ≤*ⱽ Bᴰ .fst
+    Quadrableⱽ→ᴰChosenReind ≤*ⱽ {B} Bᴰ .snd = FiberwisePshIsoᴰ→PshIsoᴰ
+      ⦃ record
+        { reind⟨_⟩ = λ e → CR.reind⟨ cong (π≤k B .N-ob _) e ⟩
+        ; reind-filler = λ e q →
+            ΣPathP (e , CR.reind-filler (cong (π≤k B .N-ob _) e) q) } ⦄
+      (≤*ⱽ Bᴰ .snd ⋆PshIso ≤*ᴰ-Specⱽ≅ᴰChosenReind (≤* _) Bᴰ)
 
-      Quadrableⱽ→ᴰChosenReind-πⱽ : (≤*ⱽ : Quadrableⱽ ≤*) {B : C.ob[ k2 ]}
-        (Bᴰ : Cᴰ.ob[ _ , B ])
-        → CartesianLiftNotation.πⱽ Cᴰ (≤*ⱽ Bᴰ)
-          Cᴰ.∫≡ CartesianLiftᴰNotation.πⱽ ≤* (Quadrableⱽ→ᴰChosenReind ≤*ⱽ Bᴰ)
-      Quadrableⱽ→ᴰChosenReind-πⱽ ≤*ⱽ Bᴰ = sym (CR.reind-∫≡ _ _)
+    Quadrableⱽ→ᴰChosenReind-πⱽ : (≤*ⱽ : Quadrableⱽ ≤*) {B : C.ob[ k2 ]}
+      (Bᴰ : Cᴰ.ob[ _ , B ])
+      → CartesianLiftNotation.πⱽ CR.Cᴰ (≤*ⱽ Bᴰ)
+        Cᴰ.∫≡ CartesianLiftᴰNotation.πⱽ ≤* (Quadrableⱽ→ᴰChosenReind ≤*ⱽ Bᴰ)
+    Quadrableⱽ→ᴰChosenReind-πⱽ ≤*ⱽ Bᴰ = sym (CR.reind-∫≡ _ _)

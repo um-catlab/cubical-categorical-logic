@@ -45,14 +45,11 @@ module _ (ℓ : Level) where
   ΔF .F-id = refl
   ΔF .F-seq f g = refl
 
-  ωSETCod : Categoryᴰ (SET ℓ) (ℓ-suc ℓ) ℓ
-  ωSETCod = reindexChosenReind (Codomain (ωSET ℓ)) ΔF
-
-  ωSETCodReind : ChosenReind ωSETCod
-  ωSETCodReind = reindexReind (Codomain (ωSET ℓ)) ΔF
+  ωSETCod : ChosenReindCategoryᴰ (SET ℓ) (ℓ-suc ℓ) ℓ
+  ωSETCod = reindexChosenReind (CodomainReind (ωSET ℓ)) ΔF
 
   private
-    module ωSETCod = Categoryᴰ ωSETCod
+    module ωSETCod = ChosenReindNotation ωSETCod
 
   module _ {X : hSet ℓ} (P : ⟨ X ⟩ → ωSet ℓ) where
     ∫ωT : ωType ℓ
@@ -77,10 +74,6 @@ module _ (ℓ : Level) where
     mkω g .fst .fst n z = g .fst n z .fst
     mkω g .fst .snd = g .snd
     mkω g .snd = ωHom≡ {Y = ΔF ⟅ Y ⟆} λ i n z → g .fst n z .snd i
-
-instance
-  ωSETCodReindInst : ∀ {ℓ} → ChosenReind (ωSETCod ℓ)
-  ωSETCodReindInst = ωSETCodReind _
 
 module _ {ℓ : Level} where
   private
@@ -140,4 +133,3 @@ module _ {ℓ : Level} where
   ωSETCod-Guarded : GuardedLogic (SET ℓ) (ℓ-suc ℓ) ℓ
   ωSETCod-Guarded = reindexGuardedLogicChosenReind (ΔF ℓ)
     (GuardedLogicCodomain PullbacksωSET ▷F nextNT guarded-fixed-pointsⱽωSET)
-    ⦃ CodomainReind (ωSET ℓ) ⦄

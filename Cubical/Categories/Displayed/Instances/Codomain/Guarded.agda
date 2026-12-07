@@ -121,7 +121,7 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) (▷ : Functor C C)
     → fixed-pointⱽ (Codomain C) B (TerminalsⱽCodomain B .fst)
         (nextCodomainHom a Cod.⋆ⱽ f)) where
     GuardedLogicCodomain : GuardedLogic C (ℓ-max ℓC ℓC') (ℓ-max ℓC' ℓC')
-    GuardedLogicCodomain .GuardedLogic.Cᴰ = Codomain C
+    GuardedLogicCodomain .GuardedLogic.chosenReindCᴰ = CodomainReind C
     GuardedLogicCodomain .GuardedLogic.▷ⱽ = ▷ⱽCodomain
     GuardedLogicCodomain .GuardedLogic.next = nextCodomain
     GuardedLogicCodomain .GuardedLogic.isFibCᴰ = isFibrationCodomain pb

@@ -102,35 +102,36 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   ExponentialsⱽReindex allLRⱽ expsⱽ xᴰ yᴰ = reindexExponentialⱽ (xᴰ , allLRⱽ xᴰ) yᴰ (expsⱽ xᴰ yᴰ)
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
-  (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D) ⦃ cr : ChosenReind Dᴰ ⦄
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D)
   where
   private
     module C = Category C
     module D = Category D
     module Dᴰ = ChosenReindNotation Dᴰ
+    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ F)
 
-  reindexExponentialⱽChosenReind : ∀ {x} (Fxᴰ : LRⱽObᴰ Dᴰ (F ⟅ x ⟆))
+  reindexExponentialⱽChosenReind : ∀ {x} (Fxᴰ : LRⱽObᴰ Dᴰ.Cᴰ (F ⟅ x ⟆))
     (Fyᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → Exponentialⱽ Dᴰ Fxᴰ Fyᴰ
-    → Exponentialⱽ (reindexChosenReind Dᴰ F) (Fxᴰ .fst ,
+    → Exponentialⱽ Dᴰ.Cᴰ Fxᴰ Fyᴰ
+    → Exponentialⱽ (F*Dᴰ.Cᴰ) (Fxᴰ .fst ,
       isLRⱽObᴰReindexChosenReind Dᴰ F (Fxᴰ .fst) (Fxᴰ .snd))
         Fyᴰ
   reindexExponentialⱽChosenReind {x} Fxᴰ Fyᴰ Fxᴰ⇒ⱽFyᴰ = Fxᴰ⇒ⱽFyᴰ .fst
     , reindexRepresentableIsoⱽChosenReind Dᴰ F x (Fxᴰ⇒ⱽFyᴰ .fst)
     ⋆PshIsoⱽ reindPshIso (reindex-π-/ChosenReind Dᴰ F x) (Fxᴰ⇒ⱽFyᴰ .snd)
     ⋆PshIsoⱽ reindPsh-squareChosenReind Dᴰ (reindex-π-/ChosenReind Dᴰ F x)
-      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ))
-      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (reindexChosenReind Dᴰ F)
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ.Cᴰ Fxᴰ))
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (F*Dᴰ.Cᴰ)
         (Fxᴰ .fst , isLRⱽObᴰReindexChosenReind Dᴰ F (Fxᴰ .fst) (Fxᴰ .snd))))
       (reindex-π-/ChosenReind Dᴰ F x) Fyᴰ (reindex-×LRⱽObᴰ-commuteChosenReind Dᴰ
         F Fxᴰ)
-    ⋆PshIsoⱽ reindPshIso (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (reindexChosenReind Dᴰ F)
+    ⋆PshIsoⱽ reindPshIso (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (F*Dᴰ.Cᴰ)
         (Fxᴰ .fst , isLRⱽObᴰReindexChosenReind Dᴰ F (Fxᴰ .fst) (Fxᴰ .snd))))
       (invPshIso (reindexRepresentableIsoⱽChosenReind Dᴰ F x Fyᴰ))
 
-  ExponentialsⱽReindexChosenReind : ∀ (allLRⱽ : AllLRⱽ Dᴰ)
-    → Exponentialsⱽ Dᴰ allLRⱽ
-    → Exponentialsⱽ (reindexChosenReind Dᴰ F) (AllLRⱽReindexChosenReind Dᴰ F
+  ExponentialsⱽReindexChosenReind : ∀ (allLRⱽ : AllLRⱽ Dᴰ.Cᴰ)
+    → Exponentialsⱽ Dᴰ.Cᴰ allLRⱽ
+    → Exponentialsⱽ (F*Dᴰ.Cᴰ) (AllLRⱽReindexChosenReind Dᴰ F
       allLRⱽ)
   ExponentialsⱽReindexChosenReind allLRⱽ expsⱽ xᴰ yᴰ =
     reindexExponentialⱽChosenReind (xᴰ , allLRⱽ xᴰ) yᴰ (expsⱽ xᴰ yᴰ)

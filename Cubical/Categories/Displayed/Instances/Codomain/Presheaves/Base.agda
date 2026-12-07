@@ -20,7 +20,7 @@ open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Instances.Terminal.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Base public
-  using (Codomain; Codomain≡; CodomainReind; CodomainReindInst)
+  using (Codomain; Codomain≡; CodomainReind)
 open import Cubical.Categories.Displayed.Instances.Codomain.Cartesian
 
 private

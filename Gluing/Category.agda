@@ -20,6 +20,7 @@ open import Cubical.Categories.Category renaming (isIso to isIsoC)
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.Free.Category.Quiver as Free
 open import Cubical.Categories.Displayed.Section.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Codomain.Base
 open import Cubical.Categories.Displayed.Instances.Codomain.Sets
@@ -71,9 +72,10 @@ module Normalization (Q : Quiver ℓC ℓC') where
     where
     normalize : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
     normalize = GlobalSectionReindex→SectionChosenReind
-      (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
+      (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
       (Free.elim Q
-        (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-]))
+        (reindexChosenReind (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
+          .ChosenReindCategoryᴰ.Cᴰ)
       (record
         { _$gᴰ_ = λ o2 → (NormalForm' o1 o2 , isSetNF') , readBack
         ; _<$g>ᴰ_ = λ g → cons g , refl
@@ -161,9 +163,10 @@ module Normalization (Q : Quiver ℓC ℓC') where
       where
       S : Section (FQ [ o1 ,-]) (Codomain (SET (ℓ-max ℓC ℓC')))
       S = GlobalSectionReindex→SectionChosenReind
-        (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
+        (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
         (Free.elim Q
-          (reindexChosenReind (Codomain (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-]))
+          (reindexChosenReind (CodomainReind (SET (ℓ-max ℓC ℓC'))) (FQ [ o1 ,-])
+          .ChosenReindCategoryᴰ.Cᴰ)
         (record
           { _$gᴰ_ = λ o →
             (Σ _ NormalForm , isSetΣ FQ.isSetHom (λ _ → isSetNormalForm)) , fst
@@ -328,10 +331,11 @@ module Example2 where
       where
       Canonicalize : Section (FQ [ ⊤ ,-]) (Codomain (SET ℓ-zero))
       Canonicalize =
-        GlobalSectionReindex→SectionChosenReind (Codomain (SET ℓ-zero))
+        GlobalSectionReindex→SectionChosenReind (CodomainReind (SET ℓ-zero))
           (FQ [ ⊤ ,-])
         (Free.elim QUIVER
-          (reindexChosenReind (Codomain (SET ℓ-zero)) (FQ [ ⊤ ,-]))
+          (reindexChosenReind (CodomainReind (SET ℓ-zero)) (FQ [ ⊤ ,-])
+          .ChosenReindCategoryᴰ.Cᴰ)
         (record
           { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
           ; _<$g>ᴰ_ = λ

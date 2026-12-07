@@ -22,6 +22,7 @@ open import Cubical.Categories.Instances.WalkingArrow
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Instances.Reindex
@@ -241,7 +242,7 @@ SetCBPV-Fⱽ ℓ {A = A} {B = B} f Aᴰ =
       (SET-opfib ℓ Aᴰ _ f)
 
 SetCBPVⱽ : ∀ ℓ → MultCBPVCatⱽ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
-SetCBPVⱽ ℓ .fst = SetCBPVᴰ ℓ
+SetCBPVⱽ ℓ .fst = TransportReind (SetCBPVᴰ ℓ)
 SetCBPVⱽ ℓ .snd .fst = SetCBPV-Uⱽ ℓ
 SetCBPVⱽ ℓ .snd .snd = SetCBPV-Fⱽ ℓ
 

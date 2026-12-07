@@ -41,8 +41,16 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
   πᴰ^op .F-idᴰ = refl
   πᴰ^op .F-seqᴰ fᴰ gᴰ = refl
 
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ')
+  {X : Category.ob C → Type ℓX}
+  (F : ∀ {c} → X c → Categoryᴰ.ob[_] (ChosenReindCategoryᴰ.Cᴰ Cᴰ) c)
+  where
   open ChosenReind
+  open ChosenReindCategoryᴰ using (chosenReind)
 
-  ChangeOfObjectsReind : ChosenReind Cᴰ → ChosenReind ChangeOfObjectsᴰ
-  ChangeOfObjectsReind cr .reind⟨_⟩ = cr .reind⟨_⟩
-  ChangeOfObjectsReind cr .reind-filler = cr .reind-filler
+  ChangeOfObjectsReind : ChosenReindCategoryᴰ C ℓX ℓCᴰ'
+  ChangeOfObjectsReind .ChosenReindCategoryᴰ.Cᴰ =
+    ChangeOfObjectsᴰ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) F
+  ChangeOfObjectsReind .chosenReind .reind⟨_⟩ = Cᴰ .chosenReind .reind⟨_⟩
+  ChangeOfObjectsReind .chosenReind .reind-filler =
+    Cᴰ .chosenReind .reind-filler

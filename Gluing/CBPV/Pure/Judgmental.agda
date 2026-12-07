@@ -20,6 +20,7 @@ open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝓥; r to 𝓒; ≤Vertex to ≤Kind)
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.Base
@@ -59,12 +60,12 @@ module UnaryGluing
     (ı-Ob : ∀ {k} → (Γ : Ob k)
       → Categoryᴰ.ob[ Codomain (SET (ℓ-max ℓ ℓ')) ] (Tm tt 𝟙 Γ , isSetTm))
     (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
-      → SetCBPVCod (ℓ-max ℓ ℓ') [ ı k≤ , closed .F-homᴰ (gen f) ][
+      → ChosenReindCategoryᴰ.Cᴰ (SetCBPVCod (ℓ-max ℓ ℓ'))
+          [ ı k≤ , closed .F-homᴰ (gen f) ][
           ı-Ob Γ , ı-Ob Δ ])
     where
-    fund-lemma : Section _ (SetCBPVCod (ℓ-max ℓ ℓ'))
-    fund-lemma = LocalElim.localElim closed (SetCBPVCod (ℓ-max ℓ ℓ'))
-      ⦃ SetCBPVCodReind (ℓ-max ℓ ℓ') ⦄ ı-Ob ı-Fun
+    fund-lemma : Section _ (ChosenReindCategoryᴰ.Cᴰ (SetCBPVCod (ℓ-max ℓ ℓ')))
+    fund-lemma = LocalElim.localElim closed (SetCBPVCod (ℓ-max ℓ ℓ')) ı-Ob ı-Fun
 
     canonical : ∀ (M : Tm tt 𝟙 Γ)
       → fiber (ı-Ob 𝟙 .snd) idS → fiber (ı-Ob Γ .snd) M

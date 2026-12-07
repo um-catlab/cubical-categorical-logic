@@ -36,21 +36,19 @@ module _ (ℓ : Level) where
   private
     U = StateAlgForget {ℓ = ℓ}
 
-  StateAlgCod : CBPVCatᴰ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
+  StateAlgCod :
+    ChosenReindCategoryᴰ (∫C (StateAlgCBPV {ℓ = ℓ} .fst)) (ℓ-suc ℓ) ℓ
   StateAlgCod = UCod U
 
-  StateAlgCodReind : ChosenReind StateAlgCod
-  StateAlgCodReind = UCodReind U
-
   private
-    module Tᴰ = Categoryᴰ StateAlgCod
+    module Tᴰ = ChosenReindNotation StateAlgCod
 
   StateAlgCodⱽ : MultCBPVCatⱽ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
   StateAlgCodⱽ .fst = StateAlgCod
   StateAlgCodⱽ .snd .fst f Bᴰ = UCod-Uⱽ U f Bᴰ
   StateAlgCodⱽ .snd .snd f Aᴰ = UCod-Fⱽ U StateAlgFree f Aᴰ
 
-  StateAlgCodState : StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ}) StateAlgCod
+  StateAlgCodState : StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ}) Tᴰ.Cᴰ
   StateAlgCodState .fst {A} {B} Aᴰ Bᴰ = eff
     where
     module B = StateAlg (B .snd)

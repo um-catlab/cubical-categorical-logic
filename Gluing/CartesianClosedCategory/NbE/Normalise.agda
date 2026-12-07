@@ -54,8 +54,8 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     module RENCC = CartesianCategory (FreeCartesianCategory (RenQuiver Q))
     ctx = contextType Q
     Motive = NbEMotive Q
-    module GL = ChosenReindNotation (CartesianClosedCategoryᴰ.Cᴰ Motive)
-      ⦃ reindexReind (Codomain (PSH {C = REN Q} ℓ)) N ⦄
+    module GL = ChosenReindNotation
+      (reindexChosenReind (CodomainReind (PSH {C = REN Q} ℓ)) N)
 
   ı-hom : ∀ e → GL.Hom[ ↑ₑ e ][ Gl Q (Q.dom e)
     , Gl Q (Q.cod e) ]

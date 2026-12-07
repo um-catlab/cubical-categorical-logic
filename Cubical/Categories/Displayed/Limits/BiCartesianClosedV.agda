@@ -65,7 +65,7 @@ module _ (BCCC : BiCartesianClosedCategory ℓC ℓC')
 
     -- Build the "op" vertical cartesian structure from the BiCCC vertical data
     CCⱽ^op : CartesianCategoryⱽ (C ^op) ℓCᴰ ℓCᴰ'
-    CCⱽ^op .CartesianCategoryⱽ.Cᴰ = Cᴰ ^opᴰ
+    CCⱽ^op .CartesianCategoryⱽ.chosenReindCᴰ = ChosenReind^op chosenReindCᴰ
     CCⱽ^op .CartesianCategoryⱽ.termⱽ = initⱽ
     CCⱽ^op .CartesianCategoryⱽ.bpⱽ = bcpⱽ
     CCⱽ^op .CartesianCategoryⱽ.cartesianLifts = opcartesianLifts
@@ -85,14 +85,13 @@ module _ (BCCC : BiCartesianClosedCategory ℓC ℓC')
   BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰ .bcpᴰ =
     CCᴰ^op .CartesianCategoryᴰ.bpᴰ
 
-  module _ ⦃ cr : ChosenReind (BiCartesianClosedCategoryⱽ.Cᴰ BCCCⱽ) ⦄ where
-    BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind :
-      BiCartesianClosedCategoryᴰ BCCC ℓCᴰ ℓCᴰ'
-    BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .CCCᴰ =
-      CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind CCC CCCⱽ
-    BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .initᴰ =
-      CartesianCategoryⱽ→CartesianCategoryᴰChosenReind CC^op CCⱽ^op
-        ⦃ ChosenReind^op ⦄ .CartesianCategoryᴰ.termᴰ
-    BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .bcpᴰ =
-      CartesianCategoryⱽ→CartesianCategoryᴰChosenReind CC^op CCⱽ^op
-        ⦃ ChosenReind^op ⦄ .CartesianCategoryᴰ.bpᴰ
+  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind :
+    BiCartesianClosedCategoryᴰ BCCC ℓCᴰ ℓCᴰ'
+  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .CCCᴰ =
+    CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind CCC CCCⱽ
+  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .initᴰ =
+    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind CC^op CCⱽ^op
+      .CartesianCategoryᴰ.termᴰ
+  BiCartesianClosedCategoryⱽ→BiCartesianClosedCategoryᴰChosenReind .bcpᴰ =
+    CartesianCategoryⱽ→CartesianCategoryᴰChosenReind CC^op CCⱽ^op
+      .CartesianCategoryᴰ.bpᴰ

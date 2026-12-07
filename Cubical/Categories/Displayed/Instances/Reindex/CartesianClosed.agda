@@ -99,7 +99,6 @@ module _ {CC : CartesianCategory ℓC ℓC'} {CD : CartesianCategory ℓD ℓD'}
 module _ {CC : CartesianCategory ℓC ℓC'} {CD : CartesianCategory ℓD ℓD'}
   (Dᴰ : CartesianClosedCategoryⱽ CD ℓDᴰ ℓDᴰ')
   (F : CartesianFunctor CC (CartesianCategory.C CD))
-  ⦃ cr : ChosenReind (CartesianClosedCategoryⱽ.Cᴰ Dᴰ) ⦄
   where
   private
     module Dᴰ = CartesianClosedCategoryⱽ Dᴰ
@@ -108,9 +107,10 @@ module _ {CC : CartesianCategory ℓC ℓC'} {CD : CartesianCategory ℓD ℓD'}
   CCCⱽReindexChosenReind .CartesianClosedCategoryⱽ.CCⱽ =
     CartesianCategoryⱽReindexChosenReind Dᴰ.CCⱽ (F .fst)
   CCCⱽReindexChosenReind .CartesianClosedCategoryⱽ.lrⱽ =
-    AllLRⱽReindexChosenReind Dᴰ.Cᴰ (F .fst) Dᴰ.lrⱽ
+    AllLRⱽReindexChosenReind Dᴰ.chosenReindCᴰ (F .fst) Dᴰ.lrⱽ
   CCCⱽReindexChosenReind .CartesianClosedCategoryⱽ.expⱽ =
-    ExponentialsⱽReindexChosenReind Dᴰ.Cᴰ (F .fst) Dᴰ.lrⱽ Dᴰ.expⱽ
+    ExponentialsⱽReindexChosenReind Dᴰ.chosenReindCᴰ (F .fst) Dᴰ.lrⱽ Dᴰ.expⱽ
   CCCⱽReindexChosenReind .CartesianClosedCategoryⱽ.forallⱽ =
-    hasUniversalQuantifiersReindexChosenReind (F .fst) Dᴰ.Cᴰ Dᴰ.cartesianLifts
+    hasUniversalQuantifiersReindexChosenReind (F .fst) Dᴰ.chosenReindCᴰ
+      Dᴰ.cartesianLifts
       (CartesianCategory.bp CC) (CartesianCategory.bp CD) (F .snd) Dᴰ.forallⱽ

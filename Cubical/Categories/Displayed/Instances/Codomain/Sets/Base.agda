@@ -14,7 +14,7 @@ open import Cubical.Categories.Displayed.Limits.CartesianV'
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Limits.BiCartesianClosedV
 open import Cubical.Categories.Displayed.Instances.Codomain.Base public
-  using (Codomain; Codomain≡; CodomainReind; CodomainReindInst)
+  using (Codomain; Codomain≡; CodomainReind)
 open import Cubical.Categories.Displayed.Instances.Codomain.Cartesian
 
 module _ {ℓ : Level} where

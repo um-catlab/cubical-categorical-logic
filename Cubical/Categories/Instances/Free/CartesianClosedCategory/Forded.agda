@@ -41,8 +41,6 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
 open import Cubical.Categories.Displayed.Instances.Reindex.CartesianClosed
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.ChosenReind
-open import Cubical.Categories.Displayed.ChosenReind
-  public using (TransportReindInst)
 open import Cubical.Categories.Displayed.Instances.Weaken.Base as Wk
 open import Cubical.Categories.Displayed.Instances.Weaken.UncurriedProperties
 
@@ -224,18 +222,18 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
     (F : CartesianFunctor (FreeCartesianClosedCategory .CC) (D .C))
     (CCCⱽ : CartesianClosedCategoryⱽ D ℓCᴰ ℓCᴰ')
     where
-    module _ ⦃ cr : ChosenReind (CCCⱽ .CartesianClosedCategoryⱽ.Cᴰ) ⦄ where
-      elimLocalMotive : CartesianClosedCategoryᴰ FreeCartesianClosedCategory _ _
-      elimLocalMotive =
-        CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind
-        FreeCartesianClosedCategory
-        (CCCⱽReindexChosenReind CCCⱽ F)
-        ⦃ reindexReind (CCCⱽ .CartesianClosedCategoryⱽ.Cᴰ) (F .fst) ⦄
+    elimLocalMotive : CartesianClosedCategoryᴰ FreeCartesianClosedCategory _ _
+    elimLocalMotive =
+      CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰChosenReind
+      FreeCartesianClosedCategory
+      (CCCⱽReindexChosenReind CCCⱽ F)
 
-      elimLocal : (ı : ElimInterpᴰ elimLocalMotive) →
-        Section (F .fst) (CCCⱽ .CartesianClosedCategoryⱽ.Cᴰ)
-      elimLocal ı =
-        GlobalSectionReindex→SectionChosenReind _ _ (elim elimLocalMotive ı)
+    elimLocal : (ı : ElimInterpᴰ elimLocalMotive) →
+      Section (F .fst) (CCCⱽ .CartesianClosedCategoryⱽ.Cᴰ)
+    elimLocal ı =
+      GlobalSectionReindex→SectionChosenReind
+        (CCCⱽ .CartesianClosedCategoryⱽ.chosenReindCᴰ) _
+        (elim elimLocalMotive ı)
 
   -- Recursion (non-dependent functors)
   module _ (CCC : CartesianClosedCategory ℓC ℓC') where

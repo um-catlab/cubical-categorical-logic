@@ -149,7 +149,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
           (sym (F .F-id)))
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
-  (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D) ⦃ cr : ChosenReind Dᴰ ⦄
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D)
   where
   private
     module C = Category C
@@ -158,16 +158,16 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
 
   reindexCartesianLiftChosenReind : ∀ {x y} (f : C [ x , y ]) (Fyᴰ : Dᴰ.ob[ F ⟅
     y ⟆ ])
-    → CartesianLift Dᴰ (F ⟪ f ⟫) Fyᴰ
-    → CartesianLift (reindexChosenReind Dᴰ F) f Fyᴰ
+    → CartesianLift Dᴰ.Cᴰ (F ⟪ f ⟫) Fyᴰ
+    → CartesianLift (reindexChosenReind Dᴰ F .ChosenReindCategoryᴰ.Cᴰ) f Fyᴰ
   reindexCartesianLiftChosenReind {x} {y} f Fyᴰ L = L .fst ,
     improvePshIso
       (reindexRepresentableIsoⱽChosenReind Dᴰ F _ _
       ⋆PshIsoⱽ reindPshIso (reindex-π-/ChosenReind Dᴰ F x) (L .snd)
       ⋆PshIsoⱽ reindPsh-square (reindex-π-/ChosenReind Dᴰ F x)
         (Idᴰ /Fⱽ yoRec (D [-, F-ob F y ]) (F-hom F f))
-        (Idᴰ /Fⱽ yoRec (C [-, y ]) f) (reindex-π-/ChosenReind Dᴰ F y) (Dᴰ [-][-,
-          Fyᴰ ])
+        (Idᴰ /Fⱽ yoRec (C [-, y ]) f) (reindex-π-/ChosenReind Dᴰ F y)
+        (Dᴰ.Cᴰ [-][-, Fyᴰ ])
         (reindexRepresentable-seq (πChosenReind Dᴰ F))
       ⋆PshIsoⱽ reindPshIso (Idᴰ /Fⱽ yoRec (C [-, y ]) f)
         (invPshIsoⱽ (reindexRepresentableIsoⱽChosenReind Dᴰ F y Fyᴰ)))
@@ -181,9 +181,9 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
         (L.cong-introᴰ refl
           (sym (Dᴰ.F.reind-filler _) ∙ Dᴰ.⋆IdL _ ∙ sym (Dᴰ.reind-∫≡ _ _))))
     where
-      module L = CartesianLiftNotation Dᴰ L
+      module L = CartesianLiftNotation Dᴰ.Cᴰ L
 
-  isFibrationReindexChosenReind : isFibration Dᴰ → isFibration
-    (reindexChosenReind Dᴰ F)
+  isFibrationReindexChosenReind : isFibration Dᴰ.Cᴰ → isFibration
+    (reindexChosenReind Dᴰ F .ChosenReindCategoryᴰ.Cᴰ)
   isFibrationReindexChosenReind isFibDᴰ {y} Fyᴰ x f =
     reindexCartesianLiftChosenReind f Fyᴰ (isFibDᴰ Fyᴰ (F ⟅ x ⟆) (F ⟪ f ⟫))

@@ -161,27 +161,28 @@ module _
       (pshhom (λ _ _ → _) (λ _ _ _ _ → refl)) termC F-1))
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
-  (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D) ⦃ cr : ChosenReind Dᴰ ⦄
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D)
   where
   private
     module C = Category C
     module D = Category D
     module Dᴰ = ChosenReindNotation Dᴰ
+    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ F)
 
   reindex-π-/ChosenReind : (x : C.ob)
-    → Functor (reindexChosenReind Dᴰ F / (C [-, x ])) (Dᴰ / (D [-, F ⟅ x ⟆ ]))
+    → Functor (F*Dᴰ.Cᴰ / (C [-, x ])) (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ]))
   reindex-π-/ChosenReind x = πChosenReind Dᴰ F /Fᴰ Functor→PshHet F x
 
   reindexRepresentableIsoⱽChosenReind : ∀ (x : C.ob) (Fxᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → PshIsoⱽ (reindexChosenReind Dᴰ F [-][-, Fxᴰ ])
-        (reindPsh (reindex-π-/ChosenReind x) (Dᴰ [-][-, Fxᴰ ]))
-  reindexRepresentableIsoⱽChosenReind x Fxᴰ = FFFunctorᴰ→PshIsoᴰ (πChosenReind
-    Dᴰ F) Fxᴰ (π-FFᴰChosenReind Dᴰ F)
+    → PshIsoⱽ (F*Dᴰ.Cᴰ [-][-, Fxᴰ ])
+        (reindPsh (reindex-π-/ChosenReind x) (Dᴰ.Cᴰ [-][-, Fxᴰ ]))
+  reindexRepresentableIsoⱽChosenReind x Fxᴰ =
+    FFFunctorᴰ→PshIsoᴰ (πChosenReind Dᴰ F) Fxᴰ (π-FFᴰChosenReind Dᴰ F)
 
-  reindexReflectsUMPⱽChosenReind : (x : C.ob) (Qᴰ : Presheafⱽ (F ⟅ x ⟆) Dᴰ ℓQᴰ)
-    → Representableⱽ Dᴰ (F ⟅ x ⟆) Qᴰ
-    → Representableⱽ (reindexChosenReind Dᴰ F) x (reindPsh
-      (reindex-π-/ChosenReind x) Qᴰ)
+  reindexReflectsUMPⱽChosenReind : (x : C.ob)
+    (Qᴰ : Presheafⱽ (F ⟅ x ⟆) Dᴰ.Cᴰ ℓQᴰ)
+    → Representableⱽ Dᴰ.Cᴰ (F ⟅ x ⟆) Qᴰ
+    → Representableⱽ F*Dᴰ.Cᴰ x (reindPsh (reindex-π-/ChosenReind x) Qᴰ)
   reindexReflectsUMPⱽChosenReind x Qᴰ ueⱽ .fst = ueⱽ .fst
   reindexReflectsUMPⱽChosenReind x Qᴰ ueⱽ .snd =
     reindexRepresentableIsoⱽChosenReind x (ueⱽ .fst)

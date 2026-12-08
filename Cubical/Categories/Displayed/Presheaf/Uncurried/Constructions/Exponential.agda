@@ -399,3 +399,23 @@ module _ {C : Category ℓC ℓC'}(Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
 
   Exponentialsⱽ : AllLRⱽ → Type _
   Exponentialsⱽ lrⱽ = ∀ {x} (xᴰ yᴰ : Cᴰ.ob[ x ]) → Exponentialⱽ (xᴰ , lrⱽ xᴰ) yᴰ
+
+-- The action of ×LRⱽPshᴰ on a morphism, through its projections
+module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} {x}
+  (xᴰ : Categoryᴰ.ob[_] Cᴰ x) (lr : isLRⱽObᴰ Cᴰ xᴰ) where
+  private
+    module LR = LRⱽPresheafᴰNotation Cᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr))
+    module Pᴰ = PresheafᴰNotation Cᴰ (C [-, x ]) (Cᴰ [-][-, xᴰ ])
+    module Cᴰ = Fibers Cᴰ
+
+  module _ {Δ Γ} {Δᴰ : Cᴰ.ob[ Δ ]} {Γᴰ : Cᴰ.ob[ Γ ]}
+    {δ : C [ Δ , x ]} {γ : C [ Γ , x ]}
+    (m : (Cᴰ / (C [-, x ])) [ (Δ , Δᴰ , δ) , (Γ , Γᴰ , γ) ]) where
+    private
+      L = ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr)) .Functor.F-hom m .snd .fst
+
+    ×LRⱽPshᴰ-β₁ⱽ : (L LR.⋆π₁ⱽ) Cᴰ.∫≡ (LR.π₁ⱽ Cᴰ.⋆ᴰ m .snd .fst)
+    ×LRⱽPshᴰ-β₁ⱽ = LR.β₁ⱽ' _ _
+
+    ×LRⱽPshᴰ-β₂ⱽ : (L LR.⋆π₂ⱽ) Pᴰ.∫≡ LR.π₂ⱽ
+    ×LRⱽPshᴰ-β₂ⱽ = LR.β₂ⱽ' _ _ ∙ Cᴰ.reind-filler⁻ _ ∙ Cᴰ.reind-filler⁻ _

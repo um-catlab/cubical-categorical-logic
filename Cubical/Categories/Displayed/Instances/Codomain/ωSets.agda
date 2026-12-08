@@ -2,7 +2,6 @@
 module Cubical.Categories.Displayed.Instances.Codomain.ωSets where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Structure
 
 open import Cubical.Data.Sigma
@@ -47,33 +46,6 @@ module _ (ℓ : Level) where
 
   ωSETCod : ChosenReindCategoryᴰ (SET ℓ) (ℓ-suc ℓ) ℓ
   ωSETCod = reindexChosenReind (CodomainReind (ωSET ℓ)) ΔF
-
-  private
-    module ωSETCod = ChosenReindNotation ωSETCod
-
-  module _ {X : hSet ℓ} (P : ⟨ X ⟩ → ωSet ℓ) where
-    ∫ωT : ωType ℓ
-    ∫ωT .fst n = Σ[ x ∈ ⟨ X ⟩ ] P x .fst .fst n
-    ∫ωT .snd n z = z .fst , P (z .fst) .fst .snd n (z .snd)
-
-    Σω : ωSETCod.ob[ X ]
-    Σω .fst = ∫ωT , λ n → isSetΣ (X .snd) λ x → P x .snd n
-    Σω .snd .fst n = fst
-    Σω .snd .snd n z z' e = cong fst e
-
-  module _ {X Y : hSet ℓ} {h : ⟨ X ⟩ → ⟨ Y ⟩} {P : ωSETCod.ob[ X ]}
-    {Q : ωSETCod.ob[ Y ]} where
-    Pointwiseω : Type ℓ
-    Pointwiseω =
-      Σ[ g ∈ (∀ n (z : P .fst .fst .fst n)
-        → Σ[ w ∈ Q .fst .fst .fst n ] Q .snd .fst n w ≡ h (P .snd .fst n z)) ]
-        (∀ n z z' → P .fst .fst .snd n z ≡ z'
-          → Q .fst .fst .snd n (g (suc n) z .fst) ≡ g n z' .fst)
-
-    mkω : Pointwiseω → ωSETCod.Hom[ h ][ P , Q ]
-    mkω g .fst .fst n z = g .fst n z .fst
-    mkω g .fst .snd = g .snd
-    mkω g .snd = ωHom≡ {Y = ΔF ⟅ Y ⟆} λ i n z → g .fst n z .snd i
 
 module _ {ℓ : Level} where
   private

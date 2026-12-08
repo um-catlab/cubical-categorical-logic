@@ -124,7 +124,7 @@ module _ where
   canonicity-bool .Iso.sec false = refl
   canonicity-bool .Iso.sec true = refl
   canonicity-bool .Iso.ret e = can e .snd
-  
+
   canonicity-nat : Iso [nat] ℕ
   canonicity-nat .Iso.fun = eval
   canonicity-nat .Iso.inv = quoteCanonicalForm

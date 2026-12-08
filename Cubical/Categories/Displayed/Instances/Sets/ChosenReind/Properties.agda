@@ -5,6 +5,11 @@
   pointwise isomorphism, natural because reindexing a displayed hom is
   the chosen reindexing of its codomain.
 
+  Reindexing a function or a family of sections wraps it, so the
+  exponentials and universal quantifiers of the bundles are taken in
+  their co-Yoneda presentation: CoYoneda P is isomorphic to P, and its
+  reindexing only extends a path.
+
 -}
 {-# OPTIONS --lossy-unification #-}
 module Cubical.Categories.Displayed.Instances.Sets.ChosenReind.Properties where
@@ -88,16 +93,11 @@ _⊎CR_ : CRSetᴰ ℓ' X → CRSetᴰ ℓ' X → CRSetᴰ ℓ' X
   (λ { (inl p) → cong inl (reindCR-refl P p)
      ; (inr q) → cong inr (reindCR-refl Q q) })
 
--- The fibre of the exponential is Forded, so that reindexing a
--- function only extends a path and never wraps the function
-_⇒CR_ : {X : hSet ℓ} → CRSetᴰ ℓ X → CRSetᴰ ℓ X → CRSetᴰ ℓ X
-_⇒CR_ {X = X} P Q .fst x =
-  (Σ[ y ∈ ⟨ X ⟩ ] (y ≡ x) × (⟨ P .fst y ⟩ → ⟨ Q .fst y ⟩)) ,
-  isSetΣ (X .snd) λ y →
-    isSet× (isProp→isSet (X .snd _ _)) (isSet→ (Q .fst y .snd))
+_⇒CR_ : CRSetᴰ ℓ' X → CRSetᴰ ℓ' X → CRSetᴰ ℓ' X
+(P ⇒CR Q) .fst x = (⟨ P .fst x ⟩ → ⟨ Q .fst x ⟩) , isSet→ (Q .fst x .snd)
 (P ⇒CR Q) .snd = mkReindOver
-  (λ e (y , p , f) → y , p ∙ e , f)
-  (λ (y , p , f) → ΣPathP (refl , ΣPathP (sym (rUnit p) , refl)))
+  (λ e f p → reindCR Q e (f (reindCR P (sym e) p)))
+  (λ f → funExt λ p → reindCR-refl Q _ ∙ cong f (reindCR-refl P p))
 
 _*CR_ : (⟨ X ⟩ → ⟨ Y ⟩) → CRSetᴰ ℓ' Y → CRSetᴰ ℓ' X
 (f *CR Q) .fst x = Q .fst (f x)
@@ -112,17 +112,22 @@ _*CR_ : (⟨ X ⟩ → ⟨ Y ⟩) → CRSetᴰ ℓ' Y → CRSetᴰ ℓ' X
   (λ e (y , p , q) → y , p ∙ e , q)
   (λ (y , p , q) → ΣPathP (refl , ΣPathP (sym (rUnit p) , refl)))
 
--- Forded for the same reason
+-- co-Yoneda of P: P x :≡ Σ[ y ] (y ≡ x) × P y
+-- Practically this is useful because
+-- 1. It is equivalent to P
+-- 2. But its chosenreind is always cheap (compose with the path).
+CoYoneda : {X : hSet ℓ} → CRSetᴰ ℓ X → CRSetᴰ ℓ X
+CoYoneda = ΣCR (λ x → x)
+
 ∀CR : {X Y : hSet ℓ}
   → CRSetᴰ ℓ (BinProductsSET (Y , X) .UniversalElement.vertex)
   → CRSetᴰ ℓ Y
-∀CR {X = X} {Y = Y} P .fst y =
-  (Σ[ y' ∈ ⟨ Y ⟩ ] (y' ≡ y) × (∀ x → ⟨ P .fst (y' , x) ⟩)) ,
-  isSetΣ (Y .snd) λ y' →
-    isSet× (isProp→isSet (Y .snd _ _)) (isSetΠ λ x → P .fst (y' , x) .snd)
+∀CR P .fst y =
+  (∀ x → ⟨ P .fst (y , x) ⟩) , isSetΠ λ x → P .fst (y , x) .snd
 ∀CR P .snd = mkReindOver
-  (λ e (y' , p , f) → y' , p ∙ e , f)
-  (λ (y' , p , f) → ΣPathP (refl , ΣPathP (sym (rUnit p) , refl)))
+  (λ e f x → reindCR P (cong (_, x) e) (f x))
+  (λ f → funExt λ x → reindCR-refl P (f x))
+
 
 -- Reindexing a displayed hom is the chosen reindexing of its codomain
 module _ {ℓ ℓ' : Level} where
@@ -301,38 +306,26 @@ CRAllLRⱽ : AllLRⱽ (D ℓ ℓ')
 CRAllLRⱽ A C k = CRLRⱽ A C k
 
 -- Exponentials
-module _ {ℓ : Level} {X : hSet ℓ} (A B : CRSetᴰ ℓ X) where
+module _ {ℓ ℓ' : Level} {X : hSet ℓ} (A B : CRSetᴰ ℓ' X) where
   private
-    module D = Fibers (D ℓ ℓ)
-    LRa = LRⱽObᴰ→LRⱽ (D ℓ ℓ) (A , CRAllLRⱽ A)
+    module D = Fibers (D ℓ ℓ')
+    LRa = LRⱽObᴰ→LRⱽ (D ℓ ℓ') (A , CRAllLRⱽ A)
     ×LR = ×LRⱽPshᴰ LRa
-    Q = LRa ⇒ⱽPshSmall (D ℓ ℓ [-][-, B ])
+    Q = LRa ⇒ⱽPshSmall (D ℓ ℓ' [-][-, B ])
     module Q = PresheafNotation Q
     module Ax = hSetReasoning X (λ x → ⟨ A .fst x ⟩)
     module Bx = hSetReasoning X (λ x → ⟨ B .fst x ⟩)
 
-    appCR : ∀ {x} → ⟨ (A ⇒CR B) .fst x ⟩ → ⟨ A .fst x ⟩ → ⟨ B .fst x ⟩
-    appCR (y , p , φ) a = reindCR B p (φ (reindCR A (sym p) a))
-
-    ford-η : ∀ {x} (v : ⟨ (A ⇒CR B) .fst x ⟩) → (x , refl , appCR v) ≡ v
-    ford-η (y , p , φ) =
-      J (λ x p → Path ⟨ (A ⇒CR B) .fst x ⟩
-           (x , refl , appCR (y , p , φ)) (y , p , φ))
-        (λ i → y , refl , λ a →
-          (reindCR-refl B _ ∙ cong φ (reindCR-refl A a)) i)
-        p
-
-    isos : ∀ ((Γ , C , k) : (D ℓ ℓ / (SET ℓ [-, X ])) .ob)
+    isos : ∀ ((Γ , C , k) : (D ℓ ℓ' / (SET ℓ [-, X ])) .ob)
       → Iso (D.Hom[ k ][ C , A ⇒CR B ]) Q.p[ Γ , C , k ]
-    isos _ .fun h x (c , a) = appCR (h x c) a
-    isos (Γ , C , k) .inv g x c = k x , refl , λ a → g x (c , a)
-    isos _ .sec g = funExt λ x → funExt λ (c , a) →
-      reindCR-refl B _ ∙ cong (λ a' → g x (c , a')) (reindCR-refl A a)
-    isos _ .ret h = funExt λ x → funExt λ c → ford-η (h x c)
+    isos _ .fun h x (c , a) = h x c a
+    isos _ .inv g x c a = g x (c , a)
+    isos _ .sec _ = refl
+    isos _ .ret _ = refl
 
-    module _ {Δ Γ : hSet ℓ} {R : CRSetᴰ ℓ Δ} {C : CRSetᴰ ℓ Γ}
+    module _ {Δ Γ : hSet ℓ} {R : CRSetᴰ ℓ' Δ} {C : CRSetᴰ ℓ' Γ}
       {k' : ⟨ Δ ⟩ → ⟨ X ⟩} {k : ⟨ Γ ⟩ → ⟨ X ⟩}
-      (f : (D ℓ ℓ / (SET ℓ [-, X ])) [ (Δ , R , k') , (Γ , C , k) ])
+      (f : (D ℓ ℓ' / (SET ℓ [-, X ])) [ (Δ , R , k') , (Γ , C , k) ])
       (h : D.Hom[ k ][ C , A ⇒CR B ]) where
       private
         γ = f .fst
@@ -345,12 +338,6 @@ module _ {ℓ : Level} {X : hSet ℓ} (A B : CRSetᴰ ℓ X) where
         β₂ = ×LRⱽPshᴰ-β₂ⱽ A (CRAllLRⱽ A) f
 
         module _ (x : ⟨ Δ ⟩) (r : ⟨ R .fst x ⟩) (a : ⟨ A .fst (k' x) ⟩) where
-          private
-            ex = funExt⁻ e x
-            p = h (γ x) (γᴰ x r) .snd .fst
-            φ = h (γ x) (γᴰ x r) .snd .snd
-            a₁ = reindCR A (sym ex) a
-
           b₁ : Path (Σ[ g ∈ ⟨ Γ ⟩ ] ⟨ C .fst g ⟩)
             (γ' x , L x (r , a) .fst) (γ x , γᴰ x r)
           b₁ i = β₁ i .fst x , β₁ i .snd x (r , a)
@@ -360,33 +347,33 @@ module _ {ℓ : Level} {X : hSet ℓ} (A B : CRSetᴰ ℓ X) where
           b₂ i = β₂ i .fst x , β₂ i .snd x (r , a)
 
           t : Path (Σ[ g ∈ ⟨ Γ ⟩ ] ⟨ C .fst g ⟩ × ⟨ A .fst (k g) ⟩)
-            (γ x , γᴰ x r , a₁)
+            (γ x , γᴰ x r , reindCR A (sym (funExt⁻ e x)) a)
             (γ' x , L x (r , a) .fst , L x (r , a) .snd)
           t i = b₁ (~ i) .fst , b₁ (~ i) .snd
             , Ax.rectifyOut {e' = λ j → k (b₁ (~ j) .fst)}
-                (∫reind A (sym ex) a ∙ sym b₂) i
+                ( sym (ΣPathP (_ , reindCR-filler A (sym (funExt⁻ e x)) a))
+                ∙ sym b₂) i
 
-          pt : reindCR B (p ∙ ex) (φ (reindCR A (sym (p ∙ ex)) a))
+          pt : reindCR B (funExt⁻ e x)
+                 (h (γ x) (γᴰ x r) (reindCR A (sym (funExt⁻ e x)) a))
              ≡ reindCR B (funExt⁻ e' x)
-                 (appCR (h (γ' x) (L x (r , a) .fst)) (L x (r , a) .snd))
+                 (h (γ' x) (L x (r , a) .fst) (L x (r , a) .snd))
           pt = Bx.rectifyOut {e' = refl}
-            ( ∫reind B (p ∙ ex) _
-            ∙ cong (λ a' → _ , φ a') (sym (reindCR-comp A a))
-            ∙ sym (∫reind B p _)
-            ∙ cong (λ (g , c , a') → k g , appCR (h g c) a') t
-            ∙ sym (∫reind B (funExt⁻ e' x) _))
+            ( sym (ΣPathP (_ , reindCR-filler B (funExt⁻ e x) _))
+            ∙ cong (λ (g , c , a') → k g , h g c a') t
+            ∙ ΣPathP (_ , reindCR-filler B (funExt⁻ e' x) _))
 
-      nat : isos (Δ , R , k') .fun ((D ℓ ℓ [-][-, A ⇒CR B ]) .F-hom f h)
+      nat : isos (Δ , R , k') .fun ((D ℓ ℓ' [-][-, A ⇒CR B ]) .F-hom f h)
         ≡ Q .F-hom f (isos (Γ , C , k) .fun h)
       nat = cong (isos (Δ , R , k') .fun) (reindD≡ R (A ⇒CR B) _ _)
         ∙ funExt (λ x → funExt λ (r , a) → pt x r a)
         ∙ sym (reindD≡ (R ×CR (k' *CR A)) B _ _)
 
-  CRExponentialⱽ : Exponentialⱽ (D ℓ ℓ) (A , CRAllLRⱽ A) B
+  CRExponentialⱽ : Exponentialⱽ (D ℓ ℓ') (A , CRAllLRⱽ A) B
   CRExponentialⱽ .fst = A ⇒CR B
   CRExponentialⱽ .snd = Isos→PshIso isos λ _ _ f h → nat f h
 
-CRExponentialsⱽ : Exponentialsⱽ (D ℓ ℓ) CRAllLRⱽ
+CRExponentialsⱽ : Exponentialsⱽ (D ℓ ℓ') CRAllLRⱽ
 CRExponentialsⱽ = CRExponentialⱽ
 
 -- Universal quantifiers
@@ -404,22 +391,10 @@ module _ {ℓ : Level} {Y X : hSet ℓ}
 
     isos : ∀ ((Δ , R , γ) : (D ℓ ℓ / (SET ℓ [-, Y ])) .ob)
       → Iso (D.Hom[ γ ][ R , ∀CR {X = X} {Y = Y} P ]) ∀Spec.p[ Δ , R , γ ]
-    instCR : ∀ {y} → ⟨ ∀CR {X = X} {Y = Y} P .fst y ⟩ → ∀ a
-      → ⟨ P .fst (y , a) ⟩
-    instCR (y' , p , φ) a = reindCR P (cong (_, a) p) (φ a)
-
-    ford-η : ∀ {y} (v : ⟨ ∀CR {X = X} {Y = Y} P .fst y ⟩)
-      → (y , refl , instCR v) ≡ v
-    ford-η (y' , p , φ) =
-      J (λ y p → Path ⟨ ∀CR {X = X} {Y = Y} P .fst y ⟩
-           (y , refl , instCR (y' , p , φ)) (y' , p , φ))
-        (λ i → y' , refl , λ a → reindCR-refl P (φ a) i)
-        p
-
-    isos _ .fun h (z , a) r = instCR (h z r) a
-    isos (Δ , R , γ) .inv g z r = γ z , refl , λ a → g (z , a) r
-    isos _ .sec g = funExt λ (z , a) → funExt λ r → reindCR-refl P _
-    isos _ .ret h = funExt λ z → funExt λ r → ford-η (h z r)
+    isos _ .fun h (z , a) r = h z r a
+    isos _ .inv g z r a = g (z , a) r
+    isos _ .sec _ = refl
+    isos _ .ret _ = refl
 
     module _ {Δ' Δ : hSet ℓ} {R' : CRSetᴰ ℓ Δ'} {R : CRSetᴰ ℓ Δ}
       {γ' : ⟨ Δ' ⟩ → ⟨ Y ⟩} {γ : ⟨ Δ ⟩ → ⟨ Y ⟩}
@@ -444,9 +419,8 @@ module _ {ℓ : Level} {Y X : hSet ℓ}
       nat = cong (isos (Δ' , R' , γ') .fun)
           (reindD≡ R' (∀CR {X = X} {Y = Y} P) _ _)
         ∙ funExt (λ (z , a) → funExt λ r →
-            sym (reindCR-comp P _)
-            ∙ cong (λ m → reindCR P _ (instCR (h (δ z) m) a))
-                (sym (Mpt z a r)))
+            reindCR-irrel P _
+            ∙ cong (λ m → reindCR P _ (h (δ z) m a)) (sym (Mpt z a r)))
         ∙ sym (reindD≡ (fst *CR R') P _ _)
 
   CRUniversalQuantifier : UniversalQuantifier (D ℓ ℓ) X
@@ -457,6 +431,40 @@ module _ {ℓ : Level} {Y X : hSet ℓ}
 CRUniversalQuantifiers :
   UniversalQuantifiers (D ℓ ℓ) BinProductsSET CRisFibration
 CRUniversalQuantifiers = CRUniversalQuantifier
+
+-- CoYoneda P represents what P does
+module _ {ℓ : Level} {X : hSet ℓ} (P : CRSetᴰ ℓ X) where
+  private
+    module D = Fibers (D ℓ ℓ)
+
+    coYoneda-ε : ∀ {x} → ⟨ CoYoneda P .fst x ⟩ → ⟨ P .fst x ⟩
+    coYoneda-ε (y , p , q) = reindCR P p q
+
+    coYoneda-η : ∀ {x} (v : ⟨ CoYoneda P .fst x ⟩)
+      → (x , refl , coYoneda-ε v) ≡ v
+    coYoneda-η (y , p , q) =
+      J (λ x p → Path ⟨ CoYoneda P .fst x ⟩
+           (x , refl , reindCR P p q) (y , p , q))
+        (λ i → y , refl , reindCR-refl P q i)
+        p
+
+    isos : ∀ ((Γ , R , k) : (D ℓ ℓ / (SET ℓ [-, X ])) .ob)
+      → Iso (D.Hom[ k ][ R , CoYoneda P ]) (D.Hom[ k ][ R , P ])
+    isos _ .fun h x r = coYoneda-ε (h x r)
+    isos (Γ , R , k) .inv g x r = k x , refl , g x r
+    isos _ .sec g = funExt λ x → funExt λ r → reindCR-refl P (g x r)
+    isos _ .ret h = funExt λ x → funExt λ r → coYoneda-η (h x r)
+
+  CoYonedaPshIsoⱽ : PshIsoⱽ (D ℓ ℓ [-][-, CoYoneda P ]) (D ℓ ℓ [-][-, P ])
+  CoYonedaPshIsoⱽ = Isos→PshIso isos λ c@(_ , R , _) _ f h →
+    cong (isos c .fun) (reindD≡ R (CoYoneda P) _ _)
+    ∙ funExt (λ x → funExt λ r → sym (reindCR-comp P _))
+    ∙ sym (reindD≡ R P _ _)
+
+CoYonedaReprⱽ : ∀ {ℓP} {X : hSet ℓ} {Pⱽ : Presheafⱽ X (D ℓ ℓ) ℓP}
+  → Representableⱽ (D ℓ ℓ) X Pⱽ → Representableⱽ (D ℓ ℓ) X Pⱽ
+CoYonedaReprⱽ r .fst = CoYoneda (r .fst)
+CoYonedaReprⱽ r .snd = CoYonedaPshIsoⱽ (r .fst) ⋆PshIso r .snd
 
 -- The bundles
 module _ {ℓ : Level} where
@@ -473,8 +481,8 @@ module _ {ℓ : Level} where
   CRSETᴰCCCⱽ : CartesianClosedCategoryⱽ (SETCC {ℓ}) (ℓ-suc ℓ) ℓ
   CRSETᴰCCCⱽ .CCⱽ = CRSETᴰCCⱽ
   CRSETᴰCCCⱽ .lrⱽ = CRAllLRⱽ
-  CRSETᴰCCCⱽ .expⱽ = CRExponentialsⱽ
-  CRSETᴰCCCⱽ .forallⱽ = CRUniversalQuantifiers
+  CRSETᴰCCCⱽ .expⱽ A B = CoYonedaReprⱽ (CRExponentialⱽ A B)
+  CRSETᴰCCCⱽ .forallⱽ P = CoYonedaReprⱽ (CRUniversalQuantifier P)
 
   CRSETᴰBCCCⱽ : BiCartesianClosedCategoryⱽ (SETCC {ℓ}) (ℓ-suc ℓ) ℓ
   CRSETᴰBCCCⱽ .CCCⱽ = CRSETᴰCCCⱽ

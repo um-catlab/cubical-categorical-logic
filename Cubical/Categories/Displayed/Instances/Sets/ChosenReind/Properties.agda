@@ -5,10 +5,12 @@
   pointwise isomorphism, natural because reindexing a displayed hom is
   the chosen reindexing of its codomain.
 
-  Reindexing a function or a family of sections wraps it, so the
-  exponentials and universal quantifiers of the bundles are taken in
-  their co-Yoneda presentation: CoYoneda P is isomorphic to P, and its
-  reindexing only extends a path.
+  Reindexing a family of sections wraps it, so the universal
+  quantifiers of the bundles are taken in their co-Yoneda presentation:
+  CoYoneda P is isomorphic to P, and its reindexing only extends a
+  path. A displayed exponential is a universal quantifier over a
+  vertical one, so this also keeps reindexing of functions cheap and
+  the vertical exponentials can stay as they are.
 
 -}
 {-# OPTIONS --lossy-unification #-}
@@ -481,7 +483,7 @@ module _ {ℓ : Level} where
   CRSETᴰCCCⱽ : CartesianClosedCategoryⱽ (SETCC {ℓ}) (ℓ-suc ℓ) ℓ
   CRSETᴰCCCⱽ .CCⱽ = CRSETᴰCCⱽ
   CRSETᴰCCCⱽ .lrⱽ = CRAllLRⱽ
-  CRSETᴰCCCⱽ .expⱽ A B = CoYonedaReprⱽ (CRExponentialⱽ A B)
+  CRSETᴰCCCⱽ .expⱽ = CRExponentialsⱽ
   CRSETᴰCCCⱽ .forallⱽ P = CoYonedaReprⱽ (CRUniversalQuantifier P)
 
   CRSETᴰBCCCⱽ : BiCartesianClosedCategoryⱽ (SETCC {ℓ}) (ℓ-suc ℓ) ℓ

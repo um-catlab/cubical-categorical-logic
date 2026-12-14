@@ -12,7 +12,7 @@ open import Cubical.Categories.Monoidal.Enriched
 open import Cubical.Categories.Monoidal.Functor
 open import Cubical.Categories.Monoidal.NaturalTransformation.Base
   using (MonoidalNatTrans)
-open import Cubical.Categories.Monoidal.Guarded
+open import Cubical.Categories.Monoidal.GuardedTermModel
 open import Cubical.Categories.Reasoning.Core
 open import Cubical.Categories.Enriched.Enrichment.Base
 import Cubical.Categories.Enriched.Enrichment.Functor.Base as FE
@@ -31,10 +31,10 @@ private
   variable
     ℓV ℓV' ℓB ℓB' ℓC ℓC' ℓD ℓD' ℓE ℓE' : Level
 
-module _ {V : MonoidalCategory ℓV ℓV'} (G : GuardedModel V) where
+module _ {V : MonoidalCategory ℓV ℓV'} (G : GuardedTermModelStr V) where
   private
     module V = MonoidalCategory V
-    open GuardedModel G
+    open GuardedTermModelStr G
     module ▷L = LaxMonoidalFunctor ▷Lax
     module nextNT = MonoidalNatTrans next
   open Reasoning V.C

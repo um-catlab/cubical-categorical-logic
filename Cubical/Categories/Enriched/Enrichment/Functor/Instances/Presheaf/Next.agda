@@ -16,18 +16,17 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation using (NatTrans)
 open import Cubical.Categories.Monoidal.Base hiding (MonoidalStr)
-open import Cubical.Categories.Monoidal.Enriched
 open import Cubical.Categories.Monoidal.Functor
+open import Cubical.Categories.Enriched.Unbundled.Base
 open import Cubical.Categories.Monoidal.NaturalTransformation.Base
   using (MonoidalNatTrans)
 open import Cubical.Categories.Monoidal.Instances.Presheaf.StrictHom
 open import Cubical.Categories.Direct.Base
 open import Cubical.Categories.Reasoning.Core
 
-open import Cubical.Categories.Enriched.Enrichment.Base
-  renaming (Enrichment to VE)
-open import Cubical.Categories.Enriched.Enrichment.Functor.Base
-import Cubical.Categories.Enriched.BaseChange.Base as EnrBC
+open import Cubical.Categories.Enriched.Unbundled.Enrichment
+open import Cubical.Categories.Enriched.Unbundled.Enrichment.Functor
+import Cubical.Categories.Enriched.Unbundled.BaseChange as EnrBC
 open import Cubical.Categories.Enriched.Enrichment.Instances.Underlying
 
 module Cubical.Categories.Enriched.Enrichment.Functor.Instances.Presheaf.Next
@@ -35,7 +34,7 @@ module Cubical.Categories.Enriched.Enrichment.Functor.Instances.Presheaf.Next
   {A : Category ℓ ℓ'}
   {Wo : WFOrder ℓO ℓ'}
   {C : Category ℓC ℓC'}
-  (ℰC : VE C (PshMon.𝓟Mon A ℓ))
+  (ℰC : Enrichment C (PshMon.𝓟Mon A ℓ))
   (dir : DirectStr A Wo)
   where
 
@@ -48,7 +47,7 @@ open import Cubical.Categories.Monoidal.NaturalTransformation.Instances.Presheaf
 private
   V = PshMon.𝓟Mon A ℓ
   module V = MonoidalCategory V
-  module ℰC = VE ℰC
+  module ℰC = Enrichment ℰC
   module C = Category C
   module nextNT = MonoidalNatTrans nextNT-monoidal
 
@@ -58,19 +57,9 @@ private
 
 open Reasoning V.C
 
--- ▷ base-change of ℰC, viewed as an EnrichedCategory
-▷*ℰC-asEC : EnrichedCategory V ℓC
-▷*ℰC-asEC = EnrBC.BaseChange ▷-lax (toEnrichedCategory C V ℰC)
-
--- The underlying ordinary category of its Γ-base-change.
-Γ*▷*ℰC-Cat : Category ℓC _
-Γ*▷*ℰC-Cat = Γ*C-Cat ▷*ℰC-asEC
 
 open Category
 
--- The trivial Underlying enrichment on it: ⇄-agree = idIso.
-target-Enr : VE Γ*▷*ℰC-Cat V
-target-Enr = Underlying ▷*ℰC-asEC
 
 -- Key V-level coherence: `(next ⊗ next) ⋆ ▷*ℰC-asEC.seq ≡ ℰC.seq ⋆ next`.
 -- The core μ-law + nextNT-naturality fact at the heart of both

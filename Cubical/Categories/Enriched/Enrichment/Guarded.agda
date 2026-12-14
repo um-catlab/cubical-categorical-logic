@@ -10,20 +10,20 @@ open import Cubical.Categories.NaturalTransformation
 open import Cubical.Categories.Monoidal.Base
 open import Cubical.Categories.Monoidal.Functor
 open import Cubical.Categories.Monoidal.NaturalTransformation.Base
-open import Cubical.Categories.Monoidal.Guarded
+open import Cubical.Categories.Monoidal.GuardedTermModel
 open import Cubical.Categories.Enriched.Enrichment.Base
 
 private
   variable
     ℓV ℓV' ℓC ℓC' : Level
 
-module EnrichedLöb {V : MonoidalCategory ℓV ℓV'} (G : GuardedModel V)
+module EnrichedLöb {V : MonoidalCategory ℓV ℓV'} (G : GuardedTermModelStr V)
   {C : Category ℓC ℓC'} (ℰ : Enrichment C V) where
   private
     module V = MonoidalCategory V
     module C = Category C
     module ℰ = Enrichment ℰ
-    open GuardedModel G
+    open GuardedTermModelStr G
 
   module _ {X Y : C.ob} (φ : V.Hom[ ▷F ℰ.VE[ X , Y ] , ℰ.VE[ X , Y ] ]) where
     löb : C [ X , Y ]

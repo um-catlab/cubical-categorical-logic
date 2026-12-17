@@ -7,8 +7,8 @@ open import Cubical.Categories.Category
 module Cubical.Categories.Enriched.Unbundled.Enrichment.EnrichedLob
   {ℓV ℓV' : Level} (G : GuardedTermModel ℓV ℓV')
   (let open GuardedTermModel G)
-  {ℓC ℓC' : Level} {C : Category ℓC ℓC'} 
-  (ℰ : Enrichment V C) where
+  {ℓC ℓC' : Level} {C : Category ℓC ℓC'}
+  (C' : Enrichment V C) where
 
 open import Cubical.Categories.Monoidal.Base
 open import Cubical.Categories.Functor
@@ -22,19 +22,19 @@ open Functor
 private
   module V = MonoidalCategory V
   module C = Category C
-  module ℰ = Enrichment ℰ
+  module C' = Enrichment C'
 
-module _ {X Y : C.ob} (φ : V.Hom[ ▷F ℰ.Hom[ X , Y ] , ℰ.Hom[ X , Y ] ]) where
+module _ {X Y : C.ob} (φ : V.Hom[ ▷F C'.Hom[ X , Y ] , C'.Hom[ X , Y ] ]) where
   löb : C [ X , Y ]
-  löb = ℰ.⌞ fix φ ⌟
+  löb = C'.⌞ fix φ ⌟
 
-  löb-fix : ℰ.⌜ löb ⌝ ≡ (ℰ.⌜ löb ⌝ V.⋆ next⟦ ℰ.Hom[ X , Y ] ⟧) V.⋆ φ
+  löb-fix : C'.⌜ löb ⌝ ≡ (C'.⌜ löb ⌝ V.⋆ next⟦ C'.Hom[ X , Y ] ⟧) V.⋆ φ
   löb-fix =
-    ℰ.⇄-agree← (fix φ)
+    C'.⇄-agree← (fix φ)
     ∙ fix-fix φ
-    ∙ cong (λ u → (u V.⋆ next⟦ ℰ.Hom[ X , Y ] ⟧) V.⋆ φ) (sym (ℰ.⇄-agree← (fix φ)))
+    ∙ cong (λ u → (u V.⋆ next⟦ C'.Hom[ X , Y ] ⟧) V.⋆ φ) (sym (C'.⇄-agree← (fix φ)))
 
   löb-uniq : (h : C [ X , Y ])
-    → ℰ.⌜ h ⌝ ≡ (ℰ.⌜ h ⌝ V.⋆ next⟦ ℰ.Hom[ X , Y ] ⟧) V.⋆ φ
+    → C'.⌜ h ⌝ ≡ (C'.⌜ h ⌝ V.⋆ next⟦ C'.Hom[ X , Y ] ⟧) V.⋆ φ
     → h ≡ löb
-  löb-uniq h p = sym (ℰ.⇄-agree→ h) ∙ cong ℰ.⌞_⌟ (fix-uniq φ ℰ.⌜ h ⌝ p)
+  löb-uniq h p = sym (C'.⇄-agree→ h) ∙ cong C'.⌞_⌟ (fix-uniq φ C'.⌜ h ⌝ p)

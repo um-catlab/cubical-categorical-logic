@@ -159,8 +159,8 @@ module OnObjs
         (V.⋆Assoc _ _ _ ∙ C'.⋆Assoc x y z w)
 
   module _
-    {ℓobC : Level} {obC : Type ℓobC} (C' : EnrichedCategoryStr V obC)
-    {ℓobD : Level} {obD : Type ℓobD} (D' : EnrichedCategoryStr V obD)
+    {ℓobC : Level} {obC : Type ℓobC} {C' : EnrichedCategoryStr V obC}
+    {ℓobD : Level} {obD : Type ℓobD} {D' : EnrichedCategoryStr V obD}
     {F-ob : obC → obD} (F' : EnrichedFunctorStr V C' D' F-ob)    
     where
     open EnrichedFunctorStr

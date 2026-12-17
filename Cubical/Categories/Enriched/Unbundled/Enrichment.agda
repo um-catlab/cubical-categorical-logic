@@ -39,14 +39,14 @@ record Enrichment {ℓC ℓC' : Level}
 
   private
     --validating that enrichment requirement implies `C≅Γ*EC` (iso of cats)
-    --definitionally identity on objs in order to not talk abt equality
-    C→Γ*EC : Functor C (SET-Cat→Cat (Γ* enrcatstr))
-    C→Γ*EC .F-ob x = x
-    C→Γ*EC .F-hom = ⇄-agree .Iso.fun
-    C→Γ*EC .F-id = ⌜id⌝ ∙ sym (V.⋆IdL this.id)
-    C→Γ*EC .F-seq f g = ⌜⋆⌝ f g ∙ sym (V.⋆Assoc _ _ _)
+    --it is definitionally identity on objs in order to not talk abt equality
+    C→Γ*C' : Functor C (SET-Cat→Cat (Γ* enrcatstr))
+    C→Γ*C' .F-ob x = x
+    C→Γ*C' .F-hom = ⇄-agree .Iso.fun
+    C→Γ*C' .F-id = ⌜id⌝ ∙ sym (V.⋆IdL this.id)
+    C→Γ*C' .F-seq f g = ⌜⋆⌝ f g ∙ sym (V.⋆Assoc _ _ _)
 
-    C≅Γ*EC : isFullyFaithful C→Γ*EC
+    C≅Γ*EC : isFullyFaithful C→Γ*C'
     C≅Γ*EC x y = isoToIsEquiv ⇄-agree
 
   module _ {x y : C.ob} where

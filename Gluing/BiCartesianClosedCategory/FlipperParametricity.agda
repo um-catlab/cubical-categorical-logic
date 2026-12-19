@@ -1,7 +1,9 @@
+{-# OPTIONS --lossy-unification #-}
 module Gluing.BiCartesianClosedCategory.FlipperParametricity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Equiv using (fiber)
 
 open import Cubical.Data.Bool
 import Cubical.Data.Empty as Empty
@@ -18,8 +20,9 @@ open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.Sets.Properties
 open import Cubical.Categories.Limits.BiCartesianClosed.Base
+open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Displayed.Instances.Sets.Properties
+open import Cubical.Categories.Displayed.Instances.GenElt.Sets
 open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Forded as FreeBiCCC
   renaming ([_,_] to [_,+_])
 open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Quiver
@@ -58,7 +61,7 @@ module _ where
         (FreeBiCartesianClosedCategory FlipperQuiver)
 
   InterpBoolData :
-    Interpretation FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
+    Interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
   InterpBoolData =
     FreeBiCCC.mkElimInterpᴰ (λ{X → Bool , isSetBool})
         λ {init → λ _ → true
@@ -67,7 +70,7 @@ module _ where
 
   InterpBool : CartesianFunctor FREE.CC (SET _)
   InterpBool =
-    interpretation FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
+    interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpBoolData
 
   even : ℕ → Lift ℓ-zero Unit ⊎ Lift ℓ-zero Unit
@@ -84,7 +87,7 @@ module _ where
   evenb-suc (suc (suc n)) = evenb-suc n
 
   InterpNatData :
-    Interpretation FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
+    Interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
   InterpNatData =
     FreeBiCCC.mkElimInterpᴰ
       (λ {X  → ℕ , isSetℕ })
@@ -94,48 +97,41 @@ module _ where
 
   InterpNat : CartesianFunctor FREE.CC (SET _)
   InterpNat =
-    interpretation FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
+    interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpNatData
 
-  BoolNatRelationOb : ∀ o →
-    (pointwise FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
-      InterpBoolData InterpNatData) .fst .F-ob (↑ o) .fst →
-    hSet ℓ-zero
-  BoolNatRelationOb X (b , n) =
-    (evenb n ≡ b) , isProp→isSet (isSetBool _ _)
+  BoolNatPointwise : CartesianFunctor FREE.CC (SET ℓ-zero)
+  BoolNatPointwise =
+    pointwise FlipperQuiver SETBiCCC SETGenEltBCCCⱽ InterpBoolData InterpNatData
 
-  readRelation : ∀ b n → evenb n ≡ b →
-    ((FreeBiCCC.elimOb FlipperQuiver
-        (FreeBiCCC.elimLocalMotive FlipperQuiver
-          (pointwise FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
-            InterpBoolData InterpNatData)
-          EqSETᴰBCCCⱽ)
+  BoolNatRelationOb : ∀ o → Categoryᴰ.ob[ GENELT (SET ℓ-zero) ]
+    (BoolNatPointwise .fst .F-ob (↑ o))
+  BoolNatRelationOb X = (ℕ , isSetℕ) , λ n → evenb n , n
+
+  readRelation : ∀ n →
+    fiber
+      (FreeBiCCC.elimOb FlipperQuiver
+        (FreeBiCCC.elimLocalMotive FlipperQuiver BoolNatPointwise
+          SETGenEltBCCCⱽ)
         BoolNatRelationOb
-        (+×⇒Quiver.cod FlipperQuiver read))
-        ((pointwise FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
-          InterpBoolData InterpNatData) .fst .F-hom
-          (↑ₑ FlipperQuiver read) (b , n))) .fst
-  readRelation b zero p =
-    inl ((tt* , lift tt) ,
-      cong (λ b' → (if b' then inl tt* else inr tt*) , inl (lift tt)) p ,
-      tt*)
-  readRelation b (suc zero) p =
-    inr ((tt* , lift tt) ,
-      cong (λ b' → (if b' then inl tt* else inr tt*) , inr (lift tt)) p ,
-      tt*)
-  readRelation b (suc (suc n)) p = readRelation b n p
+        (+×⇒Quiver.cod FlipperQuiver read) .snd)
+      (BoolNatPointwise .fst .F-hom (↑ₑ FlipperQuiver read) (evenb n , n))
+  readRelation zero = inl (tt* , lift tt) , refl
+  readRelation (suc zero) = inr (tt* , lift tt) , refl
+  readRelation (suc (suc n)) = readRelation n
 
   BoolNatRelationGenerators :
-    LogicalRelationGenerators FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
+    LogicalRelationGenerators FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpBoolData InterpNatData
   BoolNatRelationGenerators =
     FreeBiCCC.mkElimInterpᴰ BoolNatRelationOb
-      λ { init _ _ → refl
-        ; flip (b , n) p → evenb-suc n ∙ cong not p
-        ; read (b , n) p → readRelation b n p }
+      λ { init → (λ _ → zero) , refl
+        ; flip → suc , funExt λ n → ΣPathP (evenb-suc n , refl)
+        ; read →
+          (λ n → readRelation n .fst) , funExt λ n → readRelation n .snd }
 
   FlipperLogicalRelation =
-    logicalRelation FlipperQuiver SETBiCCC EqSETᴰBCCCⱽ
+    logicalRelation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpBoolData InterpNatData BoolNatRelationGenerators
 
   infix 4 _≈_
@@ -161,3 +157,18 @@ module _ where
       identityExtensionHom FlipperQuiver
         InterpBoolData InterpNatData BoolNatRelationGenerators
         A B client x y p
+
+  private
+    module Examples where
+      client : Expr FlipperQuiver ⊤ (⊤ + ⊤)
+      client = (↑ₑ FlipperQuiver init ⋆ₑ ↑ₑ FlipperQuiver flip)
+        ⋆ₑ ↑ₑ FlipperQuiver read
+
+      _ : Sum.rec (λ _ → true) (λ _ → false)
+        (FlipperLogicalRelation .F-homᴰ client .fst (tt* , tt*))
+        ≡ false
+      _ = refl
+
+      _ : (i : I) → Sum.rec (λ _ → true) (λ _ → false)
+        (flipper-representation-independence ⊤ (⊤ + ⊤) client i tt*) ≡ false
+      _ = λ i → refl

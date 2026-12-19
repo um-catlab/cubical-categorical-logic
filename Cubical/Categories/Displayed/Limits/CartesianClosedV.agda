@@ -17,6 +17,7 @@ open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Presheaf.Representable
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor.More
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
@@ -63,10 +64,14 @@ module _ (CCC : CartesianClosedCategory ℓC ℓC') (CCCⱽ : CartesianClosedCat
   open CartesianClosedCategoryⱽ CCCⱽ
   open CartesianClosedCategoryᴰ hiding (Cᴰ)
   open CartesianClosedCategory CCC
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ : CartesianClosedCategoryᴰ CCC ℓCᴰ ℓCᴰ'
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .CCᴰ = CartesianCategoryⱽ→CartesianCategoryᴰ (CartesianClosedCategory.CC CCC) CCⱽ
-  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .expᴰ {A} Aᴰ {B} Bᴰ =
-    ∀+Expⱽ+lifts⇒Expᴰ
+  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ :
+    CartesianClosedCategoryᴰ CCC ℓCᴰ ℓCᴰ'
+  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .CCᴰ =
+    CartesianCategoryⱽ→CartesianCategoryᴰ
+      (CartesianClosedCategory.CC CCC) CCⱽ
+  CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ .expᴰ {A} Aᴰ
+    {B} Bᴰ =
+    ∀+Expⱽ+lifts⇒Expᴰ chosenReindCᴰ
       (cartesianLifts Aᴰ ((A ⇒ B) × A) π₂)
       (lrⱽ _)
       (cartesianLifts Bᴰ ((A ⇒ B) × A) app)

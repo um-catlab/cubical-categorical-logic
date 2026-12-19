@@ -4,6 +4,7 @@ module Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.Isomorphism
+open import Cubical.Foundations.Equiv.Dependent.More
 open import Cubical.Foundations.More
 
 open import Cubical.Data.Sigma
@@ -29,6 +30,7 @@ open import Cubical.Categories.Presheaf.StrictHom hiding (π₁; π₂)
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
 open import Cubical.Categories.Displayed.Instances.Opposite
@@ -71,7 +73,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
   module TerminalᴰNotation {term : Terminal' C} (termᴰ : Terminalᴰ term) = UniversalElementᴰNotation Cᴰ _ _ termᴰ
 
   Terminalⱽ→ᴰ : ∀ (term : Terminal' C) → Terminalⱽ (term .vertex) → Terminalᴰ term
-  Terminalⱽ→ᴰ term termⱽ = Representableⱽ→UniversalElementᴰ Cᴰ UnitPsh UnitPshᴰ term
+  Terminalⱽ→ᴰ term termⱽ =
+    Representableⱽ→UniversalElementᴰ Cᴰ UnitPsh UnitPshᴰ constReindOver term
     (termⱽ .fst , termⱽ .snd ⋆PshIso (invPshIso $ reindPsh-Unit _))
 
   BinProductⱽSpec : ∀ {x} → (xᴰ yᴰ : Cᴰ.ob[ x ]) → Presheafⱽ x Cᴰ (ℓ-max ℓCᴰ' ℓCᴰ')
@@ -160,22 +163,6 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
       ΣPathP ( Cᴰ.rectifyOut (Cᴰ.reind-filler⁻ _ ∙ Cᴰ.reind-filler _)
              , Cᴰ.rectifyOut (Cᴰ.reind-filler⁻ _ ∙ Cᴰ.reind-filler _))
 
-  BinProductⱽ→ᴰ : ∀ {A B} (bp : BinProduct C (A , B)) (Aᴰ : Cᴰ.ob[ A ]) (Bᴰ : Cᴰ.ob[ B ])
-    → BinProductᴰ' bp Aᴰ Bᴰ
-    → BinProductᴰ bp Aᴰ Bᴰ
-  BinProductⱽ→ᴰ bp Aᴰ Bᴰ (Aᴰ×ᴰBᴰ , repr) =
-    Representableⱽ→UniversalElementᴰ Cᴰ ((C [-, _ ]) ×Psh (C [-, _ ]))
-      ((Cᴰ [-][-, Aᴰ ]) ×ᴰPshStrict (Cᴰ [-][-, Bᴰ ])) bp
-      (Aᴰ×ᴰBᴰ , repr ⋆PshIsoⱽ BinProductᴰ'Spec≅BinProductᴰSpec bp Aᴰ Bᴰ)
-
-  BinProductⱽ+π*→ᴰ : ∀ {A B} (bp : BinProduct C (A , B)) (Aᴰ : Cᴰ.ob[ A ]) (Bᴰ : Cᴰ.ob[ B ])
-    → (π₁*Aᴰ : CartesianLift Cᴰ (BinProductNotation.π₁ bp) Aᴰ)
-    → (π₂*Bᴰ : CartesianLift Cᴰ (BinProductNotation.π₂ bp) Bᴰ)
-    → BinProductⱽ (π₁*Aᴰ .fst) (π₂*Bᴰ .fst)
-    → BinProductᴰ bp Aᴰ Bᴰ
-  BinProductⱽ+π*→ᴰ bp Aᴰ Bᴰ π₁*Aᴰ π₂*Bᴰ bpᴰ = BinProductⱽ→ᴰ _ Aᴰ Bᴰ
-    (bpᴰ ◁PshIsoⱽ ×PshIso (π₁*Aᴰ .snd) (π₂*Bᴰ .snd))
-
   module BinProductᴰNotation {A B Aᴰ Bᴰ} (A×B : BinProduct C (A , B)) (Aᴰ×ᴰBᴰ : BinProductᴰ A×B Aᴰ Bᴰ) where
     private
       module A×B = UniversalElementNotation A×B
@@ -225,6 +212,31 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
         = BinProductᴰNotation (bp (A , B)) (bpᴰ Aᴰ Bᴰ)
     open BPNotation public
 
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
+  private
+    module Cᴰ = ChosenReindNotation Cᴰ
+
+  BinProductⱽ→ᴰ : ∀ {A B} (bp : BinProduct C (A , B))
+    (Aᴰ : Cᴰ.ob[ A ]) (Bᴰ : Cᴰ.ob[ B ])
+    → BinProductᴰ' Cᴰ.Cᴰ bp Aᴰ Bᴰ
+    → BinProductᴰ Cᴰ.Cᴰ bp Aᴰ Bᴰ
+  BinProductⱽ→ᴰ bp Aᴰ Bᴰ (Aᴰ×ᴰBᴰ , repr) =
+    Representableⱽ→UniversalElementᴰ Cᴰ.Cᴰ ((C [-, _ ]) ×Psh (C [-, _ ]))
+      ((Cᴰ.Cᴰ [-][-, Aᴰ ]) ×ᴰPshStrict (Cᴰ.Cᴰ [-][-, Bᴰ ]))
+      (Cᴰ.homPairReindOver fst snd)
+      bp
+      (Aᴰ×ᴰBᴰ , repr ⋆PshIsoⱽ BinProductᴰ'Spec≅BinProductᴰSpec Cᴰ.Cᴰ bp Aᴰ Bᴰ)
+
+  BinProductⱽ+π*→ᴰ : ∀ {A B} (bp : BinProduct C (A , B))
+    (Aᴰ : Cᴰ.ob[ A ]) (Bᴰ : Cᴰ.ob[ B ])
+    → (π₁*Aᴰ : CartesianLift Cᴰ.Cᴰ (BinProductNotation.π₁ bp) Aᴰ)
+    → (π₂*Bᴰ : CartesianLift Cᴰ.Cᴰ (BinProductNotation.π₂ bp) Bᴰ)
+    → BinProductⱽ Cᴰ.Cᴰ (π₁*Aᴰ .fst) (π₂*Bᴰ .fst)
+    → BinProductᴰ Cᴰ.Cᴰ bp Aᴰ Bᴰ
+  BinProductⱽ+π*→ᴰ bp Aᴰ Bᴰ π₁*Aᴰ π₂*Bᴰ bpᴰ =
+    BinProductⱽ→ᴰ _ Aᴰ Bᴰ
+      (bpᴰ ◁PshIsoⱽ ×PshIso (π₁*Aᴰ .snd) (π₂*Bᴰ .snd))
+
 module _ {C : Category ℓC ℓC'}
   {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
   (Cᴰᴰ : Categoryᴰ (∫C Cᴰ) ℓCᴰᴰ ℓCᴰᴰ') where
@@ -244,7 +256,7 @@ module _ {C : Category ℓC ℓC'}
     → Terminalⱽᴰ termⱽ
   Terminalⱽ→ⱽᴰ termⱽ termⱽⱽ .fst = termⱽⱽ .fst
   Terminalⱽ→ⱽᴰ termⱽ termⱽⱽ .snd =
-    FiberwisePshIsoᴰ→PshIsoᴰ
+    FiberwisePshIsoᴰ→PshIsoᴰ substReindOver
       (termⱽⱽ .snd ⋆PshIso
         invPshIso (reindPsh-Unit (Idᴰ /Fⱽ
           (∫Representableⱽ Cᴰ _ UnitPshᴰ termⱽ .snd .trans))))
@@ -329,42 +341,6 @@ module _ {C : Category ℓC ℓC'}
       ∙ cong (λ (g , ab) → g , ab .snd)
           (sym (RepresentableⱽNotation.⋆elementⱽ≡⋆ᴰelementⱽ
             Cᴰ x (BinProductⱽSpec Cᴰ Aᴰ Bᴰ) bpⱽ hᴰ))
-
-  BinProductⱽᴰ'Spec≅BinProductⱽᴰSpec : ∀ {x}
-    {Aᴰ Bᴰ : Cᴰ.ob[ x ]} (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
-    (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
-    → PshIsoⱽ (BinProductⱽᴰ'Spec bpⱽ Aᴰᴰ Bᴰᴰ)
-        (reindPshᴰNatTrans
-          (∫Representableⱽ Cᴰ _ _ bpⱽ .snd .trans)
-          (BinProductⱽᴰSpec bpⱽ Aᴰᴰ Bᴰᴰ))
-  BinProductⱽᴰ'Spec≅BinProductⱽᴰSpec {x = x} {Aᴰ = Aᴰ} {Bᴰ = Bᴰ}
-    bpⱽ Aᴰᴰ Bᴰᴰ =
-    ×PshIso
-      (reindPshᴰNatTrans-factorStrict _ _ _ _ _
-        (makePshHomPath $ funExt λ (Γ , Γᴰ) →
-          funExt λ (f , hᴰ) → BinProductⱽ-π₁-natural bpⱽ hᴰ))
-      (reindPshᴰNatTrans-factorStrict _ _ _ _ _
-        (makePshHomPath $ funExt λ (Γ , Γᴰ) →
-          funExt λ (f , hᴰ) → BinProductⱽ-π₂-natural bpⱽ hᴰ))
-    ⋆PshIso invPshIso (reindPsh× _ _ _)
-
-  BinProductⱽ+π*→ⱽᴰ : ∀ {x} {Aᴰ Bᴰ : Cᴰ.ob[ x ]}
-    (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
-    (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
-    → (π₁*Aᴰᴰ : CartesianLift Cᴰᴰ
-        (C.id , BinProductⱽNotation.π₁ Cᴰ bpⱽ) Aᴰᴰ)
-    → (π₂*Bᴰᴰ : CartesianLift Cᴰᴰ
-        (C.id , BinProductⱽNotation.π₂ Cᴰ bpⱽ) Bᴰᴰ)
-    → BinProductⱽ Cᴰᴰ (π₁*Aᴰᴰ .fst) (π₂*Bᴰᴰ .fst)
-    → BinProductⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ
-  BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ .fst =
-    bpⱽⱽ .fst
-  BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ .snd =
-    FiberwisePshIsoᴰ→PshIsoᴰ
-      (bpⱽⱽ .snd ⋆PshIso
-        ×PshIso (π₁*Aᴰᴰ .snd) (π₂*Bᴰᴰ .snd)
-      ⋆PshIso BinProductⱽᴰ'Spec≅BinProductⱽᴰSpec bpⱽ Aᴰᴰ Bᴰᴰ)
-
   module BinProductⱽᴰNotation {x} {Aᴰ Bᴰ : Cᴰ.ob[ x ]}
     (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
     {Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]} {Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ]}
@@ -435,139 +411,147 @@ module _ {C : Category ℓC ℓC'}
             ∙ ×ⱽᴰPsh-∫≡ Aᴰᴰ-spec Bᴰᴰ-spec
                 (Cᴰᴰ.reind-filler⁻ _) (Cᴰᴰ.reind-filler⁻ _))
 
-      ×βⱽᴰ₁-on : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {Γᴰᴰ : Cᴰᴰ.ob[ Γ , Γᴰ ]}
-        {f : C [ Γ , x ]}
-        {fᴰ : Cᴰ [ f ][ Γᴰ , Aᴰ ]} {gᴰ : Cᴰ [ f ][ Γᴰ , Bᴰ ]}
-        {π' : ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Aᴰ) ]}
-        (π≡π' : Path ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Aᴰ) ]
-          (C.id , bpⱽ.π₁) π')
-        (β' : Path ∫Cᴰ.Hom[ (Γ , Γᴰ) , (x , Aᴰ) ]
-          ((f , fᴰ bpⱽ.,ⱽ gᴰ) ∫Cᴰ.⋆ π') (f , fᴰ))
-        (fᴰᴰ : Cᴰᴰ [ f , fᴰ ][ Γᴰᴰ , Aᴰᴰ ])
-        (gᴰᴰ : Cᴰᴰ [ f , gᴰ ][ Γᴰᴰ , Bᴰᴰ ])
-        → PathP (λ i → Cᴰᴰ [ β' i ][ Γᴰᴰ , Aᴰᴰ ])
-            ((fᴰᴰ ,ⱽᴰ gᴰᴰ) Cᴰᴰ.⋆ᴰ Cᴰᴰ.reind π≡π' πᴰ₁) fᴰᴰ
-      ×βⱽᴰ₁-on π≡π' β' fᴰᴰ gᴰᴰ = Cᴰᴰ.rectify {e' = β'} $ Cᴰᴰ.≡out $
-        Cᴰᴰ.⟨⟩⋆⟨ Cᴰᴰ.reind-filler⁻ π≡π' ⟩ ∙ ×βⱽᴰ₁ fᴰᴰ gᴰᴰ
+    module _ (CR : ChosenReind Cᴰᴰ) where
+      private
+        module CR = ChosenReind CR
 
-      ×βⱽᴰ₂-on : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {Γᴰᴰ : Cᴰᴰ.ob[ Γ , Γᴰ ]}
-        {f : C [ Γ , x ]}
-        {fᴰ : Cᴰ [ f ][ Γᴰ , Aᴰ ]} {gᴰ : Cᴰ [ f ][ Γᴰ , Bᴰ ]}
-        {π' : ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Bᴰ) ]}
-        (π≡π' : Path ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Bᴰ) ]
-          (C.id , bpⱽ.π₂) π')
-        (β' : Path ∫Cᴰ.Hom[ (Γ , Γᴰ) , (x , Bᴰ) ]
-          ((f , fᴰ bpⱽ.,ⱽ gᴰ) ∫Cᴰ.⋆ π') (f , gᴰ))
-        (fᴰᴰ : Cᴰᴰ [ f , fᴰ ][ Γᴰᴰ , Aᴰᴰ ])
-        (gᴰᴰ : Cᴰᴰ [ f , gᴰ ][ Γᴰᴰ , Bᴰᴰ ])
-        → PathP (λ i → Cᴰᴰ [ β' i ][ Γᴰᴰ , Bᴰᴰ ])
-            ((fᴰᴰ ,ⱽᴰ gᴰᴰ) Cᴰᴰ.⋆ᴰ Cᴰᴰ.reind π≡π' πᴰ₂) gᴰᴰ
-      ×βⱽᴰ₂-on π≡π' β' fᴰᴰ gᴰᴰ = Cᴰᴰ.rectify {e' = β'} $ Cᴰᴰ.≡out $
-        Cᴰᴰ.⟨⟩⋆⟨ Cᴰᴰ.reind-filler⁻ π≡π' ⟩ ∙ ×βⱽᴰ₂ fᴰᴰ gᴰᴰ
+      opaque
+        ×βⱽᴰ₁-on : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {Γᴰᴰ : Cᴰᴰ.ob[ Γ , Γᴰ ]}
+          {f : C [ Γ , x ]}
+          {fᴰ : Cᴰ [ f ][ Γᴰ , Aᴰ ]} {gᴰ : Cᴰ [ f ][ Γᴰ , Bᴰ ]}
+          {π' : ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Aᴰ) ]}
+          (π≡π' : Path ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Aᴰ) ]
+            (C.id , bpⱽ.π₁) π')
+          (β' : Path ∫Cᴰ.Hom[ (Γ , Γᴰ) , (x , Aᴰ) ]
+            ((f , fᴰ bpⱽ.,ⱽ gᴰ) ∫Cᴰ.⋆ π') (f , fᴰ))
+          (fᴰᴰ : Cᴰᴰ [ f , fᴰ ][ Γᴰᴰ , Aᴰᴰ ])
+          (gᴰᴰ : Cᴰᴰ [ f , gᴰ ][ Γᴰᴰ , Bᴰᴰ ])
+          → PathP (λ i → Cᴰᴰ [ β' i ][ Γᴰᴰ , Aᴰᴰ ])
+              ((fᴰᴰ ,ⱽᴰ gᴰᴰ) Cᴰᴰ.⋆ᴰ CR.reind⟨ π≡π' ⟩ πᴰ₁) fᴰᴰ
+        ×βⱽᴰ₁-on π≡π' β' fᴰᴰ gᴰᴰ = Cᴰᴰ.rectify {e' = β'} $ Cᴰᴰ.≡out $
+          Cᴰᴰ.⟨⟩⋆⟨ sym (ΣPathP (π≡π' , CR.reind-filler π≡π' _)) ⟩
+          ∙ ×βⱽᴰ₁ fᴰᴰ gᴰᴰ
 
-      ×ηⱽᴰ-on : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {Γᴰᴰ : Cᴰᴰ.ob[ Γ , Γᴰ ]}
-        {f : C [ Γ , x ]} {hᴰ : Cᴰ [ f ][ Γᴰ , bpⱽ.vert ]}
-        {π₁' : Cᴰ [ C.id ][ bpⱽ.vert , Aᴰ ]}
-        {π₂' : Cᴰ [ C.id ][ bpⱽ.vert , Bᴰ ]}
-        (π₁≡π₁' : bpⱽ.π₁ ≡ π₁')
-        (π₂≡π₂' : bpⱽ.π₂ ≡ π₂')
-        (η' : Path ∫Cᴰ.Hom[ (Γ , Γᴰ) , (x , bpⱽ.vert) ]
-          (f , hᴰ)
-          (f C.⋆ C.id , (hᴰ Cᴰ.⋆ᴰ π₁') bpⱽ.,ⱽ (hᴰ Cᴰ.⋆ᴰ π₂')))
-        (hᴰᴰ : Cᴰᴰ [ f , hᴰ ][ Γᴰᴰ , vertexᴰ ])
-        → PathP (λ i → Cᴰᴰ [ η' i ][ Γᴰᴰ , vertexᴰ ]) hᴰᴰ
-            ((hᴰᴰ Cᴰᴰ.⋆ᴰ Cᴰᴰ.reind (ΣPathP (refl , π₁≡π₁')) πᴰ₁) ,ⱽᴰ
-             (hᴰᴰ Cᴰᴰ.⋆ᴰ Cᴰᴰ.reind (ΣPathP (refl , π₂≡π₂')) πᴰ₂))
-      ×ηⱽᴰ-on π₁≡π₁' π₂≡π₂' η' hᴰᴰ = Cᴰᴰ.rectify {e' = η'} $ Cᴰᴰ.≡out $
-        ×ηⱽᴰ hᴰᴰ
-        ∙ R.cong-introᴰ (×ⱽᴰPsh-∫≡ Aᴰᴰ-spec Bᴰᴰ-spec
-            Cᴰᴰ.⟨⟩⋆⟨ Cᴰᴰ.reind-filler (ΣPathP (refl , π₁≡π₁')) ⟩
-            Cᴰᴰ.⟨⟩⋆⟨ Cᴰᴰ.reind-filler (ΣPathP (refl , π₂≡π₂')) ⟩)
+        ×βⱽᴰ₂-on : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {Γᴰᴰ : Cᴰᴰ.ob[ Γ , Γᴰ ]}
+          {f : C [ Γ , x ]}
+          {fᴰ : Cᴰ [ f ][ Γᴰ , Aᴰ ]} {gᴰ : Cᴰ [ f ][ Γᴰ , Bᴰ ]}
+          {π' : ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Bᴰ) ]}
+          (π≡π' : Path ∫Cᴰ.Hom[ (x , bpⱽ.vert) , (x , Bᴰ) ]
+            (C.id , bpⱽ.π₂) π')
+          (β' : Path ∫Cᴰ.Hom[ (Γ , Γᴰ) , (x , Bᴰ) ]
+            ((f , fᴰ bpⱽ.,ⱽ gᴰ) ∫Cᴰ.⋆ π') (f , gᴰ))
+          (fᴰᴰ : Cᴰᴰ [ f , fᴰ ][ Γᴰᴰ , Aᴰᴰ ])
+          (gᴰᴰ : Cᴰᴰ [ f , gᴰ ][ Γᴰᴰ , Bᴰᴰ ])
+          → PathP (λ i → Cᴰᴰ [ β' i ][ Γᴰᴰ , Bᴰᴰ ])
+              ((fᴰᴰ ,ⱽᴰ gᴰᴰ) Cᴰᴰ.⋆ᴰ CR.reind⟨ π≡π' ⟩ πᴰ₂) gᴰᴰ
+        ×βⱽᴰ₂-on π≡π' β' fᴰᴰ gᴰᴰ = Cᴰᴰ.rectify {e' = β'} $ Cᴰᴰ.≡out $
+          Cᴰᴰ.⟨⟩⋆⟨ sym (ΣPathP (π≡π' , CR.reind-filler π≡π' _)) ⟩
+          ∙ ×βⱽᴰ₂ fᴰᴰ gᴰᴰ
 
-  opaque
-    BinProductⱽ+π*→ⱽᴰ-π₁ : ∀ {x} {Aᴰ Bᴰ : Cᴰ.ob[ x ]}
-      (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
-      (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
-      (π₁*Aᴰᴰ : CartesianLift Cᴰᴰ
+        ×ηⱽᴰ-on : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {Γᴰᴰ : Cᴰᴰ.ob[ Γ , Γᴰ ]}
+          {f : C [ Γ , x ]} {hᴰ : Cᴰ [ f ][ Γᴰ , bpⱽ.vert ]}
+          {π₁' : Cᴰ [ C.id ][ bpⱽ.vert , Aᴰ ]}
+          {π₂' : Cᴰ [ C.id ][ bpⱽ.vert , Bᴰ ]}
+          (π₁≡π₁' : bpⱽ.π₁ ≡ π₁')
+          (π₂≡π₂' : bpⱽ.π₂ ≡ π₂')
+          (η' : Path ∫Cᴰ.Hom[ (Γ , Γᴰ) , (x , bpⱽ.vert) ]
+            (f , hᴰ)
+            (f C.⋆ C.id , (hᴰ Cᴰ.⋆ᴰ π₁') bpⱽ.,ⱽ (hᴰ Cᴰ.⋆ᴰ π₂')))
+          (hᴰᴰ : Cᴰᴰ [ f , hᴰ ][ Γᴰᴰ , vertexᴰ ])
+          → PathP (λ i → Cᴰᴰ [ η' i ][ Γᴰᴰ , vertexᴰ ]) hᴰᴰ
+              ((hᴰᴰ Cᴰᴰ.⋆ᴰ CR.reind⟨ ΣPathP (refl , π₁≡π₁') ⟩ πᴰ₁) ,ⱽᴰ
+               (hᴰᴰ Cᴰᴰ.⋆ᴰ CR.reind⟨ ΣPathP (refl , π₂≡π₂') ⟩ πᴰ₂))
+        ×ηⱽᴰ-on π₁≡π₁' π₂≡π₂' η' hᴰᴰ = Cᴰᴰ.rectify {e' = η'} $ Cᴰᴰ.≡out $
+          ×ηⱽᴰ hᴰᴰ
+          ∙ R.cong-introᴰ (×ⱽᴰPsh-∫≡ Aᴰᴰ-spec Bᴰᴰ-spec
+              Cᴰᴰ.⟨⟩⋆⟨ ΣPathP (_ , CR.reind-filler _ _) ⟩
+              Cᴰᴰ.⟨⟩⋆⟨ ΣPathP (_ , CR.reind-filler _ _) ⟩)
+
+module _ {C : Category ℓC ℓC'}
+  {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
+  (Cᴰᴰ : ChosenReindCategoryᴰ (∫C Cᴰ) ℓCᴰᴰ ℓCᴰᴰ') where
+  private
+    module C = Category C
+    module Cᴰ = Fibers Cᴰ
+    module Cᴰᴰ = ChosenReindNotation Cᴰᴰ
+
+  BinProductⱽᴰ'Spec≅BinProductⱽᴰSpec : ∀ {x}
+    {Aᴰ Bᴰ : Cᴰ.ob[ x ]} (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
+    (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
+    → PshIsoⱽ (BinProductⱽᴰ'Spec Cᴰᴰ.Cᴰ bpⱽ Aᴰᴰ Bᴰᴰ)
+        (reindPshᴰNatTrans
+          (∫Representableⱽ Cᴰ _ _ bpⱽ .snd .trans)
+          (BinProductⱽᴰSpec Cᴰᴰ.Cᴰ bpⱽ Aᴰᴰ Bᴰᴰ))
+  BinProductⱽᴰ'Spec≅BinProductⱽᴰSpec bpⱽ Aᴰᴰ Bᴰᴰ = Isos→PshIso
+    (λ (_ , _ , (f , hᴰ)) → iso
+      (λ ab → Cᴰᴰ.reind⟨ BinProductⱽ-π₁-natural Cᴰᴰ.Cᴰ bpⱽ hᴰ ⟩ (ab .fst)
+        , Cᴰᴰ.reind⟨ BinProductⱽ-π₂-natural Cᴰᴰ.Cᴰ bpⱽ hᴰ ⟩ (ab .snd))
+      (λ ab → Cᴰᴰ.reind⟨ sym (BinProductⱽ-π₁-natural Cᴰᴰ.Cᴰ bpⱽ hᴰ) ⟩ (ab .fst)
+        , Cᴰᴰ.reind⟨ sym (BinProductⱽ-π₂-natural Cᴰᴰ.Cᴰ bpⱽ hᴰ) ⟩ (ab .snd))
+      (λ _ → ΣPathP
+        ( Cᴰᴰ.rectifyOut (Cᴰᴰ.reind-∫≡ _ _ ∙ Cᴰᴰ.reind-∫≡ _ _)
+        , Cᴰᴰ.rectifyOut (Cᴰᴰ.reind-∫≡ _ _ ∙ Cᴰᴰ.reind-∫≡ _ _)))
+      (λ _ → ΣPathP
+        ( Cᴰᴰ.rectifyOut (Cᴰᴰ.reind-∫≡ _ _ ∙ Cᴰᴰ.reind-∫≡ _ _)
+        , Cᴰᴰ.rectifyOut (Cᴰᴰ.reind-∫≡ _ _ ∙ Cᴰᴰ.reind-∫≡ _ _))))
+    λ _ _ _ _ → ΣPathP
+      ( Cᴰᴰ.rectifyOut (Cᴰᴰ.reind-∫≡ _ _ ∙ Cᴰᴰ.F.reind-filler⁻ _
+          ∙ Cᴰᴰ.F.⟨⟩⋆⟨ sym (Cᴰᴰ.reind-∫≡ _ _) ⟩ ∙ Cᴰᴰ.F.reind-filler _)
+      , Cᴰᴰ.rectifyOut (Cᴰᴰ.reind-∫≡ _ _ ∙ Cᴰᴰ.F.reind-filler⁻ _
+          ∙ Cᴰᴰ.F.⟨⟩⋆⟨ sym (Cᴰᴰ.reind-∫≡ _ _) ⟩ ∙ Cᴰᴰ.F.reind-filler _))
+
+  BinProductⱽ+π*→ⱽᴰ : ∀ {x} {Aᴰ Bᴰ : Cᴰ.ob[ x ]}
+    (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
+    (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
+    → (π₁*Aᴰᴰ : CartesianLift Cᴰᴰ.Cᴰ
         (C.id , BinProductⱽNotation.π₁ Cᴰ bpⱽ) Aᴰᴰ)
-      (π₂*Bᴰᴰ : CartesianLift Cᴰᴰ
+    → (π₂*Bᴰᴰ : CartesianLift Cᴰᴰ.Cᴰ
         (C.id , BinProductⱽNotation.π₂ Cᴰ bpⱽ) Bᴰᴰ)
-      (bpⱽⱽ : BinProductⱽ Cᴰᴰ (π₁*Aᴰᴰ .fst) (π₂*Bᴰᴰ .fst))
-      → (BinProductⱽNotation.π₁ Cᴰᴰ bpⱽⱽ Cᴰᴰ.⋆ᴰ
-          CartesianLiftNotation.πⱽ Cᴰᴰ π₁*Aᴰᴰ)
-        Cᴰᴰ.∫≡ BinProductⱽᴰNotation.πᴰ₁ bpⱽ
-          (BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ)
-    BinProductⱽ+π*→ⱽᴰ-π₁ {x} {Aᴰ} {Bᴰ} bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ =
-      sym (CartesianLiftNotation.⋆πⱽ≡⋆ᴰπⱽ Cᴰᴰ π₁*Aᴰᴰ
-        (BinProductⱽNotation.π₁ Cᴰᴰ bpⱽⱽ))
-      ∙ (λ i → π₁-factor i .N-ob (x , bpⱽ .fst) ∫Cᴰ.id ,
-          reindPshᴰNatTrans-factorStrict-N-ob
-            (∫Representableⱽ Cᴰ _ _ bpⱽ .snd .trans)
-            (∫×ⱽπ₁Strict
-              (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-                (Cᴰᴰ [-][-, Aᴰᴰ ]))
-              (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-                (Cᴰᴰ [-][-, Bᴰᴰ ])))
-            (∫Repr-iso Cᴰ .trans)
-            (yoRec _ (C.id , BinProductⱽNotation.π₁ Cᴰ bpⱽ))
-            (Cᴰᴰ [-][-, Aᴰᴰ ])
-            π₁-factor
-            ((x , bpⱽ .fst) , bpⱽⱽ .fst , ∫Cᴰ.id)
-            (π₁*Aᴰᴰ .snd .trans .N-ob _
-              (BinProductⱽNotation.π₁ Cᴰᴰ bpⱽⱽ)) i)
-      where
-      π₁-factor : yoRec (∫C Cᴰ [-, x , Aᴰ ])
-        (C.id , BinProductⱽNotation.π₁ Cᴰ bpⱽ) ≡
-        (∫Representableⱽ Cᴰ _ _ bpⱽ .snd .trans) ⋆PshHom
-          (PshHomStrict→PshHom (∫×ⱽπ₁Strict
-            (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-              (Cᴰᴰ [-][-, Aᴰᴰ ]))
-            (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-              (Cᴰᴰ [-][-, Bᴰᴰ ]))) ⋆PshHom ∫Repr-iso Cᴰ .trans)
-      π₁-factor = makePshHomPath $ funExt λ (Γ , Γᴰ) →
-        funExt λ (f , hᴰ) → BinProductⱽ-π₁-natural bpⱽ hᴰ
+    → BinProductⱽ Cᴰᴰ.Cᴰ (π₁*Aᴰᴰ .fst) (π₂*Bᴰᴰ .fst)
+    → BinProductⱽᴰ Cᴰᴰ.Cᴰ bpⱽ Aᴰᴰ Bᴰᴰ
+  BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ .fst =
+    bpⱽⱽ .fst
+  BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ .snd =
+    FiberwisePshIsoᴰ→PshIsoᴰ
+      (Cᴰᴰ.homPairReindOver (λ t → t .fst , t .snd .fst)
+        (λ t → t .fst , t .snd .snd))
+      (bpⱽⱽ .snd ⋆PshIso
+        ×PshIso (π₁*Aᴰᴰ .snd) (π₂*Bᴰᴰ .snd)
+      ⋆PshIso BinProductⱽᴰ'Spec≅BinProductⱽᴰSpec bpⱽ Aᴰᴰ Bᴰᴰ)
 
-    BinProductⱽ+π*→ⱽᴰ-π₂ : ∀ {x} {Aᴰ Bᴰ : Cᴰ.ob[ x ]}
-      (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
-      (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
-      (π₁*Aᴰᴰ : CartesianLift Cᴰᴰ
-        (C.id , BinProductⱽNotation.π₁ Cᴰ bpⱽ) Aᴰᴰ)
-      (π₂*Bᴰᴰ : CartesianLift Cᴰᴰ
-        (C.id , BinProductⱽNotation.π₂ Cᴰ bpⱽ) Bᴰᴰ)
-      (bpⱽⱽ : BinProductⱽ Cᴰᴰ (π₁*Aᴰᴰ .fst) (π₂*Bᴰᴰ .fst))
-      → (BinProductⱽNotation.π₂ Cᴰᴰ bpⱽⱽ Cᴰᴰ.⋆ᴰ
-          CartesianLiftNotation.πⱽ Cᴰᴰ π₂*Bᴰᴰ)
-        Cᴰᴰ.∫≡ BinProductⱽᴰNotation.πᴰ₂ bpⱽ
-          (BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ)
-    BinProductⱽ+π*→ⱽᴰ-π₂ {x} {Aᴰ} {Bᴰ} bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ =
-      sym (CartesianLiftNotation.⋆πⱽ≡⋆ᴰπⱽ Cᴰᴰ π₂*Bᴰᴰ
-        (BinProductⱽNotation.π₂ Cᴰᴰ bpⱽⱽ))
-      ∙ (λ i → π₂-factor i .N-ob (x , bpⱽ .fst) ∫Cᴰ.id ,
-          reindPshᴰNatTrans-factorStrict-N-ob
-            (∫Representableⱽ Cᴰ _ _ bpⱽ .snd .trans)
-            (∫×ⱽπ₂Strict
-              (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-                (Cᴰᴰ [-][-, Aᴰᴰ ]))
-              (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-                (Cᴰᴰ [-][-, Bᴰᴰ ])))
-            (∫Repr-iso Cᴰ .trans)
-            (yoRec _ (C.id , BinProductⱽNotation.π₂ Cᴰ bpⱽ))
-            (Cᴰᴰ [-][-, Bᴰᴰ ])
-            π₂-factor
-            ((x , bpⱽ .fst) , bpⱽⱽ .fst , ∫Cᴰ.id)
-            (π₂*Bᴰᴰ .snd .trans .N-ob _
-              (BinProductⱽNotation.π₂ Cᴰᴰ bpⱽⱽ)) i)
-      where
-      π₂-factor : yoRec (∫C Cᴰ [-, x , Bᴰ ])
-        (C.id , BinProductⱽNotation.π₂ Cᴰ bpⱽ) ≡
-        (∫Representableⱽ Cᴰ _ _ bpⱽ .snd .trans) ⋆PshHom
-          (PshHomStrict→PshHom (∫×ⱽπ₂Strict
-            (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-              (Cᴰᴰ [-][-, Aᴰᴰ ]))
-            (reindPshᴰNatTrans (∫Repr-iso Cᴰ .trans)
-              (Cᴰᴰ [-][-, Bᴰᴰ ]))) ⋆PshHom ∫Repr-iso Cᴰ .trans)
-      π₂-factor = makePshHomPath $ funExt λ (Γ , Γᴰ) →
-        funExt λ (f , hᴰ) → BinProductⱽ-π₂-natural bpⱽ hᴰ
+  BinProductⱽ+π*→ⱽᴰ-π₁ : ∀ {x} {Aᴰ Bᴰ : Cᴰ.ob[ x ]}
+    (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
+    (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
+    (π₁*Aᴰᴰ : CartesianLift Cᴰᴰ.Cᴰ
+      (C.id , BinProductⱽNotation.π₁ Cᴰ bpⱽ) Aᴰᴰ)
+    (π₂*Bᴰᴰ : CartesianLift Cᴰᴰ.Cᴰ
+      (C.id , BinProductⱽNotation.π₂ Cᴰ bpⱽ) Bᴰᴰ)
+    (bpⱽⱽ : BinProductⱽ Cᴰᴰ.Cᴰ (π₁*Aᴰᴰ .fst) (π₂*Bᴰᴰ .fst))
+    → (BinProductⱽNotation.π₁ Cᴰᴰ.Cᴰ bpⱽⱽ Cᴰᴰ.⋆ᴰ
+        CartesianLiftNotation.πⱽ Cᴰᴰ.Cᴰ π₁*Aᴰᴰ)
+      Cᴰᴰ.∫≡ BinProductⱽᴰNotation.πᴰ₁ Cᴰᴰ.Cᴰ bpⱽ
+        (BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ)
+  BinProductⱽ+π*→ⱽᴰ-π₁ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ =
+    sym (CartesianLiftNotation.⋆πⱽ≡⋆ᴰπⱽ Cᴰᴰ.Cᴰ π₁*Aᴰᴰ
+      (BinProductⱽNotation.π₁ Cᴰᴰ.Cᴰ bpⱽⱽ))
+    ∙ sym (Cᴰᴰ.reind-∫≡ _ _)
+
+  BinProductⱽ+π*→ⱽᴰ-π₂ : ∀ {x} {Aᴰ Bᴰ : Cᴰ.ob[ x ]}
+    (bpⱽ : BinProductⱽ Cᴰ Aᴰ Bᴰ)
+    (Aᴰᴰ : Cᴰᴰ.ob[ x , Aᴰ ]) (Bᴰᴰ : Cᴰᴰ.ob[ x , Bᴰ ])
+    (π₁*Aᴰᴰ : CartesianLift Cᴰᴰ.Cᴰ
+      (C.id , BinProductⱽNotation.π₁ Cᴰ bpⱽ) Aᴰᴰ)
+    (π₂*Bᴰᴰ : CartesianLift Cᴰᴰ.Cᴰ
+      (C.id , BinProductⱽNotation.π₂ Cᴰ bpⱽ) Bᴰᴰ)
+    (bpⱽⱽ : BinProductⱽ Cᴰᴰ.Cᴰ (π₁*Aᴰᴰ .fst) (π₂*Bᴰᴰ .fst))
+    → (BinProductⱽNotation.π₂ Cᴰᴰ.Cᴰ bpⱽⱽ Cᴰᴰ.⋆ᴰ
+        CartesianLiftNotation.πⱽ Cᴰᴰ.Cᴰ π₂*Bᴰᴰ)
+      Cᴰᴰ.∫≡ BinProductⱽᴰNotation.πᴰ₂ Cᴰᴰ.Cᴰ bpⱽ
+        (BinProductⱽ+π*→ⱽᴰ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ)
+  BinProductⱽ+π*→ⱽᴰ-π₂ bpⱽ Aᴰᴰ Bᴰᴰ π₁*Aᴰᴰ π₂*Bᴰᴰ bpⱽⱽ =
+    sym (CartesianLiftNotation.⋆πⱽ≡⋆ᴰπⱽ Cᴰᴰ.Cᴰ π₂*Bᴰᴰ
+      (BinProductⱽNotation.π₂ Cᴰᴰ.Cᴰ bpⱽⱽ))
+    ∙ sym (Cᴰᴰ.reind-∫≡ _ _)
 
 module _ {C : Category ℓC ℓC'}
   {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
@@ -673,7 +657,7 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     (Aᴰ : Cᴰ.ob[ A ]) (Bᴰ : Cᴰ.ob[ B ])
     → BinCoProductᴰ' bcp Aᴰ Bᴰ
     → BinCoProductᴰ bcp Aᴰ Bᴰ
-  BinCoproductⱽ→ᴰ = BinProductⱽ→ᴰ Cᴰop
+  BinCoproductⱽ→ᴰ = BinProductⱽ→ᴰ (TransportReind Cᴰop)
 
   module BinCoProductᴰNotation {A B Aᴰ Bᴰ} (A+B : BinCoProduct C (A , B))
     (Aᴰ+ᴰBᴰ : BinCoProductᴰ A+B Aᴰ Bᴰ) =

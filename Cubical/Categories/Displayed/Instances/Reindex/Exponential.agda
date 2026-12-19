@@ -34,15 +34,15 @@ open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.FunctorComprehension.Base
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
 open import Cubical.Categories.Displayed.BinProduct
 open import Cubical.Categories.Displayed.Instances.BinProduct.More
 open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
-open import Cubical.Categories.Displayed.Instances.Reindex.Base
+open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Reindex.Cartesian
 open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
-open import Cubical.Categories.Displayed.Instances.Reindex.Properties
 
 open import Cubical.Categories.Displayed.Instances.Reindex.UniversalProperties
 open import Cubical.Categories.Displayed.HLevels
@@ -68,33 +68,31 @@ open PshHom
 open PshIso
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
-  {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'}
-  (F : Functor C D) where
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D)
+  where
   private
     module C = Category C
     module D = Category D
-    module Dᴰ = Fibers Dᴰ
-    module F*Dᴰ = Fibers (reindex Dᴰ F)
+    module Dᴰ = ChosenReindNotation Dᴰ
+    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ F)
 
-  -- Note: this proof does not appear to generalize to the large definition of the exponential.
-  reindexExponentialⱽ : ∀ {x} (Fxᴰ : LRⱽObᴰ Dᴰ (F ⟅ x ⟆)) (Fyᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → Exponentialⱽ Dᴰ Fxᴰ Fyᴰ
-    → Exponentialⱽ (reindex Dᴰ F) (LRⱽObᴰReindex F Fxᴰ) Fyᴰ
+  reindexExponentialⱽ : ∀ {x} (Fxᴰ : LRⱽObᴰ Dᴰ.Cᴰ (F ⟅ x ⟆))
+    (Fyᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
+    → Exponentialⱽ Dᴰ.Cᴰ Fxᴰ Fyᴰ
+    → Exponentialⱽ F*Dᴰ.Cᴰ (LRⱽObᴰReindex Dᴰ F Fxᴰ) Fyᴰ
   reindexExponentialⱽ {x} Fxᴰ Fyᴰ Fxᴰ⇒ⱽFyᴰ = Fxᴰ⇒ⱽFyᴰ .fst
-    -- reindex Dᴰ F [-][-, Fxᴰ ⇒ⱽ Fyᴰ ]
     , reindexRepresentableIsoⱽ Dᴰ F x (Fxᴰ⇒ⱽFyᴰ .fst)
-    -- reindPsh (reindex-π-/ Dᴰ F x) $ Dᴰ [-][-, Fxᴰ ⇒ⱽ Fyᴰ ]
     ⋆PshIsoⱽ reindPshIso (reindex-π-/ Dᴰ F x) (Fxᴰ⇒ⱽFyᴰ .snd)
-    -- reindPsh (reindex-π-/ Dᴰ F x) $ reindPsh (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ)) $ Dᴰ [-][-, Fyᴰ ]
-    ⋆PshIsoⱽ reindPsh-square (reindex-π-/ Dᴰ F x) (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ)) (×LRⱽPshᴰ (LRⱽReindex F (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ))) (reindex-π-/ Dᴰ F x) (Dᴰ [-][-, Fyᴰ ]) (reindex-×LRⱽPshᴰ-commute F (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ))
-    -- reindPsh ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (reindex Dᴰ F) (LRⱽReindex Fxᴰ)) $ reindPsh (reindex-π-/ Dᴰ F x) $ Dᴰ [-][-, Fyᴰ ]
-    ⋆PshIsoⱽ reindPshIso (×LRⱽPshᴰ (LRⱽReindex F (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ))) (invPshIso (reindexRepresentableIsoⱽ Dᴰ F x Fyᴰ))
-    -- reindPsh ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (reindex Dᴰ F) (LRⱽReindex Fxᴰ)) $ reindex Dᴰ F [-][-, Fyᴰ ]
-    ⋆PshIsoⱽ reindNatIsoPsh (×LRⱽPshᴰ-Iso (LRⱽReindex F (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ)) (LRⱽObᴰ→LRⱽ (reindex Dᴰ F) (LRⱽObᴰReindex F Fxᴰ)) (invPshIso (reindexRepresentableIsoⱽ Dᴰ F x (LRⱽObᴰReindex F Fxᴰ .fst)))) (reindex Dᴰ F [-][-, Fyᴰ ])
-    -- reindPsh ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (reindex Dᴰ F) (LRⱽReindex Fxᴰ)) $ (reindex Dᴰ F [-][-, Fyᴰ ])
+    ⋆PshIsoⱽ reindRepresentable-square Dᴰ (reindex-π-/ Dᴰ F x)
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ.Cᴰ Fxᴰ))
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ F*Dᴰ.Cᴰ (LRⱽObᴰReindex Dᴰ F Fxᴰ)))
+      (reindex-π-/ Dᴰ F x) Fyᴰ (reindex-×LRⱽObᴰ-commute Dᴰ F Fxᴰ)
+    ⋆PshIsoⱽ reindPshIso
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ F*Dᴰ.Cᴰ (LRⱽObᴰReindex Dᴰ F Fxᴰ)))
+      (invPshIso (reindexRepresentableIsoⱽ Dᴰ F x Fyᴰ))
 
-  ExponentialsⱽReindex :
-    ∀ (allLRⱽ : AllLRⱽ Dᴰ)
-    → Exponentialsⱽ Dᴰ allLRⱽ
-    → Exponentialsⱽ (reindex Dᴰ F) (AllLRⱽReindex F allLRⱽ)
-  ExponentialsⱽReindex allLRⱽ expsⱽ xᴰ yᴰ = reindexExponentialⱽ (xᴰ , allLRⱽ xᴰ) yᴰ (expsⱽ xᴰ yᴰ)
+  ExponentialsⱽReindex : ∀ (allLRⱽ : AllLRⱽ Dᴰ.Cᴰ)
+    → Exponentialsⱽ Dᴰ.Cᴰ allLRⱽ
+    → Exponentialsⱽ F*Dᴰ.Cᴰ (AllLRⱽReindex Dᴰ F allLRⱽ)
+  ExponentialsⱽReindex allLRⱽ expsⱽ xᴰ yᴰ =
+    reindexExponentialⱽ (xᴰ , allLRⱽ xᴰ) yᴰ (expsⱽ xᴰ yᴰ)

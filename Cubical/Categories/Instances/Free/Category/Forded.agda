@@ -22,7 +22,12 @@ open import Cubical.Categories.Instances.BinProduct as BP
 open import Cubical.Categories.UnderlyingGraph hiding (Interp)
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Instances.Path
-open import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
+open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
+open import Cubical.Categories.Displayed.ChosenReind
+open import Cubical.Categories.Displayed.Functor
+open import Cubical.Categories.Displayed.Instances.Comma.Base using (Commaᴰ)
+open import Cubical.Categories.Displayed.Instances.Comma.Properties using (CommaLegπ)
+open import Cubical.Categories.Displayed.Instances.SimpleTotalCategoryL using (∫Cᴰsl)
 open import Cubical.Categories.Displayed.Instances.Weaken.Base as Wk
 
 open import Cubical.Categories.Displayed.Section.Base as Cat
@@ -30,7 +35,7 @@ open import Cubical.Categories.Displayed.Section.Base as Cat
 private
   variable
     ℓc ℓc' ℓd ℓd' ℓg ℓg' ℓh ℓh' ℓj ℓ : Level
-    ℓC ℓC' ℓCᴰ ℓCᴰ' : Level
+    ℓC ℓC' ℓCᴰ ℓCᴰ' ℓD ℓD' ℓDᴰ ℓDᴰ' : Level
 
 open Category
 open Functor
@@ -104,23 +109,36 @@ module _ (Q : Quiver ℓg ℓg') where
     elim .F-idᴰ = refl
     elim .F-seqᴰ _ _ = refl
 
+  module _ (Cᴰ : Categoryᴰ FreeCat ℓCᴰ ℓCᴰ')
+    {D : Category ℓD ℓD'} {F : Functor FreeCat D} {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'}
+    (πᴰ : Functorᴰ F Cᴰ Dᴰ) where
+    elimAlong : Interpᴰ η Cᴰ → Section F Dᴰ
+    elimAlong ıᴰ = compFunctorᴰGlobalSection πᴰ (elim Cᴰ ıᴰ)
+
+  module _ {C : Category ℓC ℓC'} {E : Category ℓD ℓD'}
+    (F : Functor C E) (G : Functor FreeCat E) where
+    elimLocalComma : Interpᴰ η (∫Cᴰsl (Commaᴰ F G))
+      → Section G (∫Cᴰsl (Commaᴰ F Id))
+    elimLocalComma = elimAlong (∫Cᴰsl (Commaᴰ F G)) (CommaLegπ F G)
+
   -- The elimination principle for global sections implies an
   -- elimination principle for local sections, this requires reindex
   -- so caveat utilitor
   module _ {C : Category ℓC ℓC'}
-           (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
+           (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ')
            (F : Functor FreeCat C)
-           (ıᴰ : Interpᴰ (compGrHomHetQG (Functor→GraphHom F) η) Cᴰ)
+           (ıᴰ : Interpᴰ (compGrHomHetQG (Functor→GraphHom F) η)
+             (ChosenReindCategoryᴰ.Cᴰ Cᴰ))
            where
     private
       open HetSection
-      F*Cᴰ = Reindex.reindex Cᴰ F
-      ıᴰ' : Interpᴰ η F*Cᴰ
+      module F*Cᴰ = ChosenReindNotation (reindexChosenReind Cᴰ F)
+      ıᴰ' : Interpᴰ η F*Cᴰ.Cᴰ
       ıᴰ' ._$gᴰ_ = ıᴰ $gᴰ_
       ıᴰ' ._<$g>ᴰ_ = ıᴰ <$g>ᴰ_
 
-    elimLocal : Section F Cᴰ
-    elimLocal = GlobalSectionReindex→Section Cᴰ F (elim F*Cᴰ ıᴰ')
+    elimLocal : Section F (ChosenReindCategoryᴰ.Cᴰ Cᴰ)
+    elimLocal = elimAlong F*Cᴰ.Cᴰ (π Cᴰ F) ıᴰ'
 
   -- Elimination principle implies the recursion principle, which
   -- allows for non-dependent functors to be defined
@@ -142,4 +160,5 @@ module _ (Q : Quiver ℓg ℓg') where
     (agree-on-gen : Interpᴰ (compGrHomHetQG (Functor→GraphHom (F BP.,F G)) η) (PathC C))
     where
     FreeCatFunctor≡ : F ≡ G
-    FreeCatFunctor≡ = PathReflection (elimLocal (PathC C) _ agree-on-gen)
+    FreeCatFunctor≡ =
+      PathReflection (elimLocal (TransportReind (PathC C)) _ agree-on-gen)

@@ -9,6 +9,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝒱; r to 𝒞)
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Additive
@@ -29,15 +30,18 @@ forgetMultAddEq C .snd = hasAddEq→hasAdd (C .fst .fst) (C .snd)
 
 MultAddCBPVCatᴰ : ∀ (C : MultAddCBPVCat ℓ ℓ') ℓᴰ ℓᴰ' → Type _
 MultAddCBPVCatᴰ C ℓᴰ ℓᴰ' =
-  Σ[ Cᴰ ∈ MultCBPVCatᴰ (C .fst) ℓᴰ ℓᴰ' ] hasAddᴰ (Cᴰ .fst) (C .snd)
+  Σ[ Cᴰ ∈ MultCBPVCatᴰ (C .fst) ℓᴰ ℓᴰ' ]
+    hasAddᴰ (ChosenReindCategoryᴰ.Cᴰ (Cᴰ .fst)) (C .snd)
 
 module MultAddCBPVCatᴰNotation
   (C : MultAddCBPVCat ℓ ℓ') (Cᴰ : MultAddCBPVCatᴰ C ℓᴰ ℓᴰ') where
-  open hasAddᴰNotation (Cᴰ .fst .fst) (C .snd) (Cᴰ .snd) public
+  open hasAddᴰNotation (ChosenReindCategoryᴰ.Cᴰ (Cᴰ .fst .fst)) (C .snd)
+    (Cᴰ .snd) public
 
 MultAddCBPVCatⱽ : ∀ (C : CBPVCat ℓ ℓ') ℓᴰ ℓᴰ' → Type _
 MultAddCBPVCatⱽ C ℓᴰ ℓᴰ' =
-  Σ[ Cⱽ ∈ MultCBPVCatⱽ C ℓᴰ ℓᴰ' ] hasAddⱽ (Cⱽ .fst)
+  Σ[ Cⱽ ∈ MultCBPVCatⱽ C ℓᴰ ℓᴰ' ]
+    hasAddⱽ (ChosenReindCategoryᴰ.Cᴰ (Cⱽ .fst))
 
 MultAddCBPVCatⱽ→ᴰ : {C : MultAddCBPVCat ℓ ℓ'}
   → MultAddCBPVCatⱽ (C .fst .fst) ℓᴰ ℓᴰ'
@@ -49,8 +53,9 @@ MultAddCBPVCatⱽ→ᴰ {C = C} Cⱽ .snd =
 module _ {C : MultAddCBPVCat ℓ ℓ'}
   (Cⱽ : MultAddCBPVCatⱽ (C .fst .fst) ℓᴰ ℓᴰ')
   {A₁ A₂ : ValueOb (C .fst .fst)}
-  (A₁ᴰ : Categoryᴰ.ob[_] (Cⱽ .fst .fst) (𝒱 , A₁))
-  (A₂ᴰ : Categoryᴰ.ob[_] (Cⱽ .fst .fst) (𝒱 , A₂)) where
+  (A₁ᴰ : Categoryᴰ.ob[_] (ChosenReindCategoryᴰ.Cᴰ (Cⱽ .fst .fst)) (𝒱 , A₁))
+  (A₂ᴰ : Categoryᴰ.ob[_] (ChosenReindCategoryᴰ.Cᴰ (Cⱽ .fst .fst)) (𝒱 , A₂))
+  where
 
   MultAddCBPVCatⱽ→ᴰ-σ₁ =
     hasAddⱽ→ᴰ-σ₁ (Cⱽ .fst .fst) (C .snd) (Cⱽ .snd) A₁ᴰ A₂ᴰ

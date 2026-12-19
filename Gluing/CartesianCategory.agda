@@ -2,6 +2,8 @@
 module Gluing.CartesianCategory where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Relation.Nullary hiding (⟪_⟫)
 open import Cubical.Data.Nat
 open import Cubical.Data.Nat.Properties
@@ -18,14 +20,15 @@ open import
 open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Limits.BinProduct.More
-open import Cubical.Categories.Instances.Sets
+open import Cubical.Categories.Instances.Sets hiding (PullbacksSET)
+open import Cubical.Categories.Adjoint.Identity
 open import Cubical.Categories.Instances.Sets.More
 open import Cubical.Categories.Instances.Sets.Properties
 
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Displayed.Instances.Sets.Base
-open import Cubical.Categories.Displayed.Instances.Sets.Properties
-open import Cubical.Categories.Displayed.Instances.Reindex.Properties
+open import Cubical.Categories.Displayed.Instances.GenElt.Base
+open import Cubical.Categories.Displayed.Instances.GenElt.Sets
+open import Gluing.Canonicity
 
 open import Cubical.Tactics.CategorySolver.Reflection
 
@@ -99,34 +102,36 @@ module _ where
     n : FREECC.C [ 𝟙 , [ans] ] → Bool
     n e = (sem ⟪ e ⟫) tt*
 
-  CanonicalForm : FREECC.C [ 𝟙 , [ans] ] → Type ℓ-zero
-  CanonicalForm e = ([t] ≡ e) ⊎ ([f] ≡ e)
+  quoteBool : Bool → FREECC.C [ 𝟙 , [ans] ]
+  quoteBool = if_then [t] else [f]
 
-  isSetCanonicalForm : ∀ {e} → isSet (CanonicalForm e)
-  isSetCanonicalForm {e = e} = isSet⊎
-    (isProp→isSet (FREECC.C .isSetHom [t] e))
-    (isProp→isSet (FREECC.C .isSetHom [f] e))
+  private
+    const : ∀ {o} (g : FREECC.C [ 𝟙 , o ]) (e : FREECC.C [ 𝟙 , 𝟙 ])
+      → g ≡ e ⋆⟨ FREECC.C ⟩ g
+    const g e =
+      sym (FREECC.C .⋆IdL _) ∙ cong₂ (seq' FREECC.C) 𝟙extensionality refl
 
-  canonicity : ∀ e → CanonicalForm e
-  canonicity e = fixup (Canonicalize .F-homᴰ e _ _)
-    where
-    pts = FREECC.C [ 𝟙 ,-]
-    Canonicalize : Section pts (SETᴰ _ _)
-    Canonicalize = elimLocal QUIVER pts EqSETᴰCCⱽ
-      (mkInterpᴰ
-        (λ { ans global-ans → CanonicalForm global-ans , isSetCanonicalForm })
-        (λ { t,f ⟨⟩ (lift tt) →
-          (inl (sym (FREECC.C .⋆IdL _)
-               ∙ cong₂ (seq' (FREECC.C)) 𝟙extensionality refl
-               ∙ sym (FREECC.C .⋆Assoc _ _ _)))
-          , inr (sym (FREECC.C .⋆IdL _)
-               ∙ cong₂ (seq' (FREECC.C)) 𝟙extensionality refl
-               ∙ sym (FREECC.C .⋆Assoc _ _ _))
-        }))
-    fixup : ∀{e'} →
-      ([t] ≡ FREECC.C .id ⋆⟨ FREECC.C ⟩ e') ⊎
-      ([f] ≡ FREECC.C .id ⋆⟨ FREECC.C ⟩ e') →
-      CanonicalForm e'
-    fixup {e'} = Sum.elim
-      (λ p → inl (p ∙ FREECC.C .⋆IdL e'))
-      (λ p → inr (p ∙ FREECC.C .⋆IdL e'))
+  Canonicalize : Section (FREECC.C [ 𝟙 ,-]) (GENELT (SET ℓ-zero))
+  Canonicalize = elimLocalComma QUIVER Id (FREECC.C [ 𝟙 ,-]) IdentityAdjunction
+    PullbacksSET
+    (mkInterpᴰ (λ { ans → (Bool , isSetBool) , quoteBool })
+    (λ { t,f → (λ z → let p = z ⋆⟨ FREECC.C ⟩ ↑ₑ t,f in
+      ((((true , p) , const [t] z ∙ sym (FREECC.C .⋆Assoc _ _ _))
+      , ((false , p) , const [f] z ∙ sym (FREECC.C .⋆Assoc _ _ _)))
+      , refl))
+      , refl }))
+
+  canonicity : ∀ e → fiber quoteBool e
+  canonicity = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FREECC.C} 𝟙
+    Canonicalize (FREECC.C .id , refl)
+
+  decide : FREECC.C [ 𝟙 , [ans] ] → Bool
+  decide e = canonicity e .fst
+
+  private
+    module Examples where
+      _ : decide ((⟨ [f] , [t] ⟩ ⋆ₑ Exp.π₂) ⋆ₑ idₑ) ≡ true
+      _ = refl
+
+      _ : decide (⟨ [f] , [t] ⟩ ⋆ₑ Exp.π₁) ≡ false
+      _ = refl

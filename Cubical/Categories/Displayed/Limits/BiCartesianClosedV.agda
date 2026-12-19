@@ -12,6 +12,7 @@ open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Presheaf.Representable
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Limits.CartesianV'
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
@@ -64,7 +65,7 @@ module _ (BCCC : BiCartesianClosedCategory ℓC ℓC')
 
     -- Build the "op" vertical cartesian structure from the BiCCC vertical data
     CCⱽ^op : CartesianCategoryⱽ (C ^op) ℓCᴰ ℓCᴰ'
-    CCⱽ^op .CartesianCategoryⱽ.Cᴰ = Cᴰ ^opᴰ
+    CCⱽ^op .CartesianCategoryⱽ.chosenReindCᴰ = ChosenReind^op chosenReindCᴰ
     CCⱽ^op .CartesianCategoryⱽ.termⱽ = initⱽ
     CCⱽ^op .CartesianCategoryⱽ.bpⱽ = bcpⱽ
     CCⱽ^op .CartesianCategoryⱽ.cartesianLifts = opcartesianLifts

@@ -19,10 +19,11 @@ open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝒱; r to 𝒞; ≤Vertex to ≤Kind)
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.Instances.Algebra.Model
-open import Cubical.Categories.Displayed.Instances.Reindex
+open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 
 open import Cubical.Algebra.Theory.Base
 
@@ -106,18 +107,18 @@ module _
   (F : Functorⱽ C D)
   (CModel : ModelEnrichment C T) (DModel : ModelEnrichment D T)
   (FModel : PreservesModelEnrichment T F CModel DModel)
-  (Dᴰ : CBPVCatᴰ D ℓCᴰ ℓCᴰ')
-  (DᴰModel : ModelEnrichmentᴰ T DModel Dᴰ)
+  (Dᴰ : ChosenReindCategoryᴰ (∫C D) ℓCᴰ ℓCᴰ')
+  (DᴰModel : ModelEnrichmentᴰ T DModel (ChosenReindCategoryᴰ.Cᴰ Dᴰ))
   where
   open Theory T
   private
     module C = Fibers C
     module D = Fibers D
-    module Dᴰ = Fibers Dᴰ
+    module CR = ChosenReindNotation Dᴰ
+    module Dᴰ = Fibers CR.Cᴰ
     module F = Functorᴰ F
 
-    F*Cᴰ = reindex Dᴰ (∫F F)
-    module F*Cᴰ = Fibers F*Cᴰ
+    module F*Cᴰ = ChosenReindNotation (reindexChosenReind Dᴰ (∫F F))
 
     FModelHomo : ∀ A B → Homo
       (Model→Algebra (ModelEnrichmentModel C T CModel A B))
@@ -130,7 +131,7 @@ module _
       (Aᴰ : Dᴰ.ob[ _ , A ]) (Bᴰ : Dᴰ.ob[ _ , B ])
       → Modelᴰ (ModelEnrichmentModel D T DModel A B) ℓCᴰ'
     DᴰModelAt Aᴰ Bᴰ .fst M =
-      Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ] , Categoryᴰ.isSetHomᴰ Dᴰ
+      Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ] , Categoryᴰ.isSetHomᴰ CR.Cᴰ
     DᴰModelAt Aᴰ Bᴰ .snd = DᴰModel .fst Aᴰ Bᴰ
 
     PulledModel : ∀ {A : C.ob[ 𝒱 ]} {B : C.ob[ 𝒞 ]}
@@ -155,44 +156,6 @@ module _
         DᴰModel .fst Aᴰ Bᴰ .fst op (F.F-homᴰ ∘ γ) γᴰ
           (F.F-homᴰ op⟨γ⟩)
           (FModel A B op γ op⟨γ⟩ op∘γ≡op⟨γ⟩)
-
-    reindex-subst-filler : ∀
-      {A A' : C.ob[ 𝒱 ]} {B : C.ob[ 𝒞 ]}
-      {Aᴰ : Dᴰ.ob[ _ , F.F-obᴰ A ]} {Aᴰ' : Dᴰ.ob[ _ , F.F-obᴰ A' ]}
-      {Bᴰ : Dᴰ.ob[ _ , F.F-obᴰ B ]}
-      {V : C.Hom[ _ ][ A , A' ]} {M : C.Hom[ _ ][ A' , B ]}
-      (Vᴰ : Dᴰ.Hom[ _ , F.F-homᴰ V ][ Aᴰ , Aᴰ' ])
-      (Mᴰ : Dᴰ.Hom[ _ , F.F-homᴰ M ][ Aᴰ' , Bᴰ ])
-      → Path
-          (Σ[ N ∈ D.Hom[ _ ][ F.F-obᴰ A , F.F-obᴰ B ] ]
-            Dᴰ.Hom[ _ , N ][ Aᴰ , Bᴰ ])
-          (F.F-homᴰ (V C.⋆ᴰ M) , Vᴰ F*Cᴰ.⋆ᴰ Mᴰ)
-          (F.F-homᴰ V D.⋆ᴰ F.F-homᴰ M , Vᴰ Dᴰ.⋆ᴰ Mᴰ)
-    reindex-subst-filler {V = V} {M = M} Vᴰ Mᴰ i .fst =
-      sym (Dᴰ.reind-revealed-filler {p = Vᴰ Dᴰ.⋆ᴰ Mᴰ}
-        (sym (Functor.F-seq (∫F F) (_ , V) (_ , M)))) i .fst .snd
-    reindex-subst-filler {V = V} {M = M} Vᴰ Mᴰ i .snd =
-      sym (Dᴰ.reind-revealed-filler {p = Vᴰ Dᴰ.⋆ᴰ Mᴰ}
-        (sym (Functor.F-seq (∫F F) (_ , V) (_ , M)))) i .snd
-
-    reindex-plug-filler : ∀
-      {A : C.ob[ 𝒱 ]} {B B' : C.ob[ 𝒞 ]}
-      {Aᴰ : Dᴰ.ob[ _ , F.F-obᴰ A ]} {Bᴰ : Dᴰ.ob[ _ , F.F-obᴰ B ]}
-      {Bᴰ' : Dᴰ.ob[ _ , F.F-obᴰ B' ]}
-      {M : C.Hom[ _ ][ A , B ]} {S : C.Hom[ _ ][ B , B' ]}
-      (Mᴰ : Dᴰ.Hom[ _ , F.F-homᴰ M ][ Aᴰ , Bᴰ ])
-      (Sᴰ : Dᴰ.Hom[ _ , F.F-homᴰ S ][ Bᴰ , Bᴰ' ])
-      → Path
-          (Σ[ N ∈ D.Hom[ _ ][ F.F-obᴰ A , F.F-obᴰ B' ] ]
-            Dᴰ.Hom[ _ , N ][ Aᴰ , Bᴰ' ])
-          (F.F-homᴰ (M C.⋆ᴰ S) , Mᴰ F*Cᴰ.⋆ᴰ Sᴰ)
-          (F.F-homᴰ M D.⋆ᴰ F.F-homᴰ S , Mᴰ Dᴰ.⋆ᴰ Sᴰ)
-    reindex-plug-filler {M = M} {S = S} Mᴰ Sᴰ i .fst =
-      sym (Dᴰ.reind-revealed-filler {p = Mᴰ Dᴰ.⋆ᴰ Sᴰ}
-        (sym (Functor.F-seq (∫F F) (_ , M) (_ , S)))) i .fst .snd
-    reindex-plug-filler {M = M} {S = S} Mᴰ Sᴰ i .snd =
-      sym (Dᴰ.reind-revealed-filler {p = Mᴰ Dᴰ.⋆ᴰ Sᴰ}
-        (sym (Functor.F-seq (∫F F) (_ , M) (_ , S)))) i .snd
 
     module _
       {A₀ A₁ : C.ob[ 𝒱 ]} {B₀ B₁ : C.ob[ 𝒞 ]}
@@ -259,21 +222,21 @@ module _
               (ψ .fst op⟨γ⟩)
               (ψ .snd op γ op⟨γ⟩ op∘γ≡op⟨γ⟩))
 
-  ModelEnrichmentᴰReindex : ModelEnrichmentᴰ T CModel F*Cᴰ
+  ModelEnrichmentᴰReindex :
+    ModelEnrichmentᴰ T CModel
+      (reindexChosenReind Dᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
   ModelEnrichmentᴰReindex .fst = ModelEffᴰReindex
-  ModelEnrichmentᴰReindex .snd .fst
-    {A} {A'} {B} {V = V} Vᴰ =
-      reindexHomoᴰ
-        {ψ = (λ M → V C.⋆ᴰ M) , CModel .snd .fst V B}
-        {ψ' = (λ M → F.F-homᴰ V D.⋆ᴰ M) ,
-          DModel .snd .fst (F.F-homᴰ V) (F.F-obᴰ B)}
-        ((λ _ Mᴰ → Vᴰ Dᴰ.⋆ᴰ Mᴰ) , DᴰModel .snd .fst Vᴰ)
-        (λ _ Mᴰ → reindex-subst-filler Vᴰ Mᴰ) .snd
-  ModelEnrichmentᴰReindex .snd .snd
-    {A} {B} {B'} {S = S} Sᴰ =
-      reindexHomoᴰ
-        {ψ = (λ M → M C.⋆ᴰ S) , CModel .snd .snd S A}
-        {ψ' = (λ M → M D.⋆ᴰ F.F-homᴰ S) ,
-          DModel .snd .snd (F.F-homᴰ S) (F.F-obᴰ A)}
-        ((λ _ Mᴰ → Mᴰ Dᴰ.⋆ᴰ Sᴰ) , DᴰModel .snd .snd Sᴰ)
-        (λ _ Mᴰ → reindex-plug-filler Mᴰ Sᴰ) .snd
+  ModelEnrichmentᴰReindex .snd .fst {B = B} {V = V} Vᴰ =
+    reindexHomoᴰ
+      {ψ = (λ M → V C.⋆ᴰ M) , CModel .snd .fst V B}
+      {ψ' = (λ M → F.F-homᴰ V D.⋆ᴰ M) ,
+        DModel .snd .fst (F.F-homᴰ V) (F.F-obᴰ B)}
+      ((λ _ Mᴰ → Vᴰ Dᴰ.⋆ᴰ Mᴰ) , DᴰModel .snd .fst Vᴰ)
+      (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Vᴰ Mᴰ) .snd
+  ModelEnrichmentᴰReindex .snd .snd {A = A} {S = S} Sᴰ =
+    reindexHomoᴰ
+      {ψ = (λ M → M C.⋆ᴰ S) , CModel .snd .snd S A}
+      {ψ' = (λ M → M D.⋆ᴰ F.F-homᴰ S) ,
+        DModel .snd .snd (F.F-homᴰ S) (F.F-obᴰ A)}
+      ((λ _ Mᴰ → Mᴰ Dᴰ.⋆ᴰ Sᴰ) , DᴰModel .snd .snd Sᴰ)
+      (λ _ Mᴰ → reindexChosenReind-seq-filler F Dᴰ Mᴰ Sᴰ) .snd

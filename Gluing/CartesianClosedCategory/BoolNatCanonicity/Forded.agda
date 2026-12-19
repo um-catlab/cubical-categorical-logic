@@ -17,7 +17,7 @@ import Cubical.Data.Equality as Eq
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
-open import Cubical.Categories.Instances.Sets
+open import Cubical.Categories.Instances.Sets hiding (PullbacksSET)
 open import Cubical.Categories.Instances.Sets.Properties
 open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Limits.CartesianClosed.Base
@@ -25,7 +25,11 @@ open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Limits.BinProduct.More
 
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Displayed.Instances.Sets.Base
+open import Cubical.Categories.Adjoint.Identity
+open import Cubical.Categories.Limits.LocallyCartesianClosed
+  using (SliceExponentials→DependentProducts)
+open import Cubical.Categories.Displayed.Instances.GenElt.Base
+open import Cubical.Categories.Displayed.Instances.GenElt.Sets
 open import Cubical.Categories.Displayed.Instances.Sets.Properties
 
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver as FreeCCC
@@ -81,52 +85,70 @@ module _ where
   ＂ zero ＂ = [ze]
   ＂ suc n ＂ = ＂ n ＂ ⋆ₑ [su]
 
-  CanonicalFormBool : [bool] → hSet ℓ-zero
-  CanonicalFormBool e =
-    ((e ≡ [t]) ⊎ (e ≡ [f])) ,
-    isSet⊎ (isProp→isSet (FREECCC.isSetHom _ _))
-           (isProp→isSet (FREECCC.isSetHom _ _))
+  CanonicalForm : OB → hSet ℓ-zero
+  CanonicalForm bool = Bool , isSetBool
+  CanonicalForm nat = ℕ , isSetℕ
 
-  CanonicalFormNat : [nat] → hSet ℓ-zero
-  CanonicalFormNat e =
-    fiber ＂_＂ e ,
-    isSetΣ isSetℕ (λ _ → isProp→isSet (FREECCC.isSetHom _ _))
+  quoteCanonicalForm : ∀ {o} → CanonicalForm o .fst → FREECCC.Hom[ ⊤ , ↑ o ]
+  quoteCanonicalForm {bool} true = [t]
+  quoteCanonicalForm {bool} false = [f]
+  quoteCanonicalForm {nat} n = ＂ n ＂
 
   private
-    S : Section (FREECCC.C [ ⊤ ,-]) (SETᴰ ℓ-zero ℓ-zero)
-    S = FreeCCC.elimLocal ×⇒QUIVER
-      (CorepCartesian FREECCC.CC ⊤)
-      EqSETᴰCCCⱽ (mkElimInterpᴰ
-      (λ { bool e → CanonicalFormBool e ; nat e → CanonicalFormNat e })
-      λ { tr e _ → inl (cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl
-                        ∙ FREECCC.⋆IdL _)
-        ; fl e _ → inr (cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl
-                        ∙ FREECCC.⋆IdL _)
-        ; ze e _ → 0 , (sym (cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl
-                             ∙ FREECCC.⋆IdL _))
-        ; su e (n , fib) → (suc n) , cong₂ _⋆ₑ_ fib refl
-        })
+    constOnTop : ∀ {o} (e : FREECCC.Hom[ ⊤ , ⊤ ]) (g : FREECCC.Hom[ ⊤ , o ])
+      → e ⋆ₑ g ≡ g
+    constOnTop e g =
+      cong₂ _⋆ₑ_ (⊤→⊤IsId FREECCC.term e) refl ∙ FREECCC.⋆IdL _
 
-  ⟦-⟧SET : Functor FREECCC.C (SET ℓ-zero)
-  ⟦-⟧SET = FreeCCC.rec ×⇒QUIVER SETCCC (mkElimInterpᴰ
-    (λ { bool → Bool , isSetBool ; nat → ℕ , isSetℕ })
-    λ { tr → λ _ → true ; fl → λ _ → false
-      ; ze → λ _ → 0 ; su → suc })
+  S : Section (FREECCC.C [ ⊤ ,-]) (GENELT (SET ℓ-zero))
+  S = FreeCCC.elimLocalComma ×⇒QUIVER SETCC Id (CorepCartesian FREECCC.CC ⊤)
+    IdentityAdjunction PullbacksSET SliceExponentialsSET
+    (SliceExponentials→DependentProducts (SET ℓ-zero) PullbacksSET SliceExponentialsSET)
+    (mkElimInterpᴰ
+    (λ o → CanonicalForm o , quoteCanonicalForm)
+    λ { tr → (λ _ → true) , funExt λ z → sym (constOnTop z [t])
+      ; fl → (λ _ → false) , funExt λ z → sym (constOnTop z [f])
+      ; ze → (λ _ → 0) , funExt λ z → sym (constOnTop z [ze])
+      ; su → suc , refl
+      })
 
-  evalBool : [bool] → Bool
-  evalBool e = ⟦-⟧SET .F-hom e tt*
+  can : ∀ {o} (e : FREECCC.Hom[ ⊤ , ↑ o ]) → fiber quoteCanonicalForm e
+  can = canonicalize ⊤ S (_ , refl)
 
-  evalNat : [nat] → ℕ
-  evalNat e = ⟦-⟧SET .F-hom e tt*
-
-  evalNat-＂_＂ : ∀ n → evalNat ＂ n ＂ ≡ n
+  evalNat-＂_＂ : ∀ n → can ＂ n ＂ .fst ≡ n
   evalNat-＂_＂ zero = refl
   evalNat-＂_＂ (suc n) = cong suc (evalNat-＂_＂ n)
 
   canonicity-bool : Iso [bool] Bool
-  canonicity-bool = BoolIso.canonicity-bool [t] [f] evalBool refl refl
-    (λ e → canonicalize ⊤ S _ e)
+  canonicity-bool .Iso.fun e = can e .fst
+  canonicity-bool .Iso.inv = quoteCanonicalForm
+  canonicity-bool .Iso.sec false = refl
+  canonicity-bool .Iso.sec true = refl
+  canonicity-bool .Iso.ret e = can e .snd
 
   canonicity-nat : Iso [nat] ℕ
-  canonicity-nat = NatIso.canonicity-nat ＂_＂ evalNat evalNat-＂_＂
-    (λ e → canonicalize ⊤ S _ e)
+  canonicity-nat .Iso.fun e = can e .fst
+  canonicity-nat .Iso.inv = quoteCanonicalForm
+  canonicity-nat .Iso.sec = evalNat-＂_＂
+  canonicity-nat .Iso.ret e = can e .snd
+
+  private
+    module Examples where
+      app : ∀ {Γ A B} → Expr ×⇒QUIVER Γ (A ⇒ B) → Expr ×⇒QUIVER Γ A
+        → Expr ×⇒QUIVER Γ B
+      app f a = ⟨ f , a ⟩ Eq.refl ⋆ₑ eval Eq.refl Eq.refl
+
+      sucF : Expr ×⇒QUIVER ⊤ ((↑ nat) ⇒ (↑ nat))
+      sucF = lam (π₂ Eq.refl Eq.refl ⋆ₑ [su]) Eq.refl
+
+      twice : ∀ {Γ}
+        → Expr ×⇒QUIVER Γ (((↑ nat) ⇒ (↑ nat)) ⇒ ((↑ nat) ⇒ (↑ nat)))
+      twice = lam (lam (app (π₁ Eq.refl Eq.refl ⋆ₑ π₂ Eq.refl Eq.refl)
+        (app (π₁ Eq.refl Eq.refl ⋆ₑ π₂ Eq.refl Eq.refl) (π₂ Eq.refl Eq.refl)))
+        Eq.refl) Eq.refl
+
+      _ : can (app sucF (＂ 2 ＂)) .fst ≡ 3
+      _ = refl
+
+      _ : can (app (app twice sucF) (＂ 0 ＂)) .fst ≡ 2
+      _ = refl

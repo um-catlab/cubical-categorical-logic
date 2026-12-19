@@ -23,6 +23,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.Fiber
 open import Cubical.Categories.Instances.TotalCategory hiding (elim)
+open import Cubical.Categories.Instances.TotalCategory.More
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝓥; r to 𝓒; ≤Vertex to ≤Kind)
@@ -30,9 +31,10 @@ open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.Representable.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
-open import Cubical.Categories.Displayed.Instances.Reindex.Base
+open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 import Cubical.Categories.Displayed.Reasoning as HomᴰReasoning
 open import Cubical.Categories.Displayed.Instances.Reindex.Fibration
 open import Cubical.Categories.Displayed.Instances.Opposite
@@ -176,38 +178,46 @@ module _ {C : CBPVCat ℓ ℓ'}(Cᴰ : CBPVCatᴰ C ℓᴰ ℓᴰ') where
       → Cᴰ.Hom[ ı tt , QuadrableNotation.introᴰ C hasUC M ][ Aᴰ , hasUᴰC Bᴰ .fst ]
     thunkᴰ M Mᴰ = Uᴰ.introᴰ Mᴰ
 
-    Uβᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
-      {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
-      {force : C [ ı tt ][ hasUC B .fst , B ]}
-      (U-force≡force : Path ∫Ccat.Hom[ _ , _ ] (_ , U-force) (_ , force))
-      (M : C [ ı tt ][ A , B ])
-      (Uβ : Path ∫Ccat.Hom[ _ , _ ]
-        (ı tt , U-thunk M C.⋆ᴰ force) (ı tt , M))
-      (Mᴰ : Cᴰ.Hom[ ı tt , M ][ Aᴰ , Bᴰ ])
-      → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Uβ i) Aᴰ Bᴰ)
-          (thunkᴰ M Mᴰ Cᴰ.⋆ᴰ Cᴰ.reind U-force≡force forceᴰ)
-          Mᴰ
-    Uβᴰ U-force≡force M Uβ Mᴰ = Cᴰ.rectify {e' = Uβ} $ Cᴰ.≡out $
-      Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-filler⁻ U-force≡force ⟩ ∙ Uᴰ.βᴰ' Mᴰ
+    module _ (CR : ChosenReind Cᴰ) where
+      private
+        module CR = ChosenReind CR
 
-    Uηᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
-      {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
-      {force : C [ ı tt ][ hasUC B .fst , B ]}
-      (U-force≡force : Path ∫Ccat.Hom[ _ , _ ] (_ , U-force) (_ , force))
-      (V : C [ Category.id KIND ][ A , hasUC B .fst ])
-      (Uη : Path ∫Ccat.Hom[ _ , _ ]
-        (Category.id KIND , V)
-        (Category.id KIND , U-thunk (V C.⋆ᴰ force)))
-      (Vᴰ : Cᴰ.Hom[ Category.id KIND , V ][ Aᴰ , hasUᴰC Bᴰ .fst ])
-      → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Uη i)
-          Aᴰ (hasUᴰC Bᴰ .fst))
-          Vᴰ
-          (thunkᴰ (V C.⋆ᴰ force)
-            (Vᴰ Cᴰ.⋆ᴰ Cᴰ.reind U-force≡force forceᴰ))
-    Uηᴰ U-force≡force V Uη Vᴰ = Cᴰ.rectify {e' = Uη} $ Cᴰ.≡out $
-      Uᴰ.ηᴰ Vᴰ
-      ∙ Uᴰ.cong-introᴰ
-          (Uᴰ.⋆πⱽ≡⋆ᴰπⱽ Vᴰ ∙ Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-filler U-force≡force ⟩)
+      Uβᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
+        {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
+        {force : C [ ı tt ][ hasUC B .fst , B ]}
+        (U-force≡force : Path ∫Ccat.Hom[ _ , _ ] (_ , U-force) (_ , force))
+        (M : C [ ı tt ][ A , B ])
+        (Uβ : Path ∫Ccat.Hom[ _ , _ ]
+          (ı tt , U-thunk M C.⋆ᴰ force) (ı tt , M))
+        (Mᴰ : Cᴰ.Hom[ ı tt , M ][ Aᴰ , Bᴰ ])
+        → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Uβ i) Aᴰ Bᴰ)
+            (thunkᴰ M Mᴰ Cᴰ.⋆ᴰ CR.reind⟨ U-force≡force ⟩ forceᴰ)
+            Mᴰ
+      Uβᴰ U-force≡force M Uβ Mᴰ = Cᴰ.rectify {e' = Uβ} $ Cᴰ.≡out $
+        Cᴰ.⟨⟩⋆⟨ sym (ΣPathP
+          (U-force≡force , CR.reind-filler U-force≡force _)) ⟩
+        ∙ Uᴰ.βᴰ' Mᴰ
+
+      Uηᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
+        {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
+        {force : C [ ı tt ][ hasUC B .fst , B ]}
+        (U-force≡force : Path ∫Ccat.Hom[ _ , _ ] (_ , U-force) (_ , force))
+        (V : C [ Category.id KIND ][ A , hasUC B .fst ])
+        (Uη : Path ∫Ccat.Hom[ _ , _ ]
+          (Category.id KIND , V)
+          (Category.id KIND , U-thunk (V C.⋆ᴰ force)))
+        (Vᴰ : Cᴰ.Hom[ Category.id KIND , V ][ Aᴰ , hasUᴰC Bᴰ .fst ])
+        → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Uη i)
+            Aᴰ (hasUᴰC Bᴰ .fst))
+            Vᴰ
+            (thunkᴰ (V C.⋆ᴰ force)
+              (Vᴰ Cᴰ.⋆ᴰ CR.reind⟨ U-force≡force ⟩ forceᴰ))
+      Uηᴰ U-force≡force V Uη Vᴰ = Cᴰ.rectify {e' = Uη} $ Cᴰ.≡out $
+        Uᴰ.ηᴰ Vᴰ
+        ∙ Uᴰ.cong-introᴰ
+            (Uᴰ.⋆πⱽ≡⋆ᴰπⱽ Vᴰ
+            ∙ Cᴰ.⟨⟩⋆⟨ ΣPathP
+                (U-force≡force , CR.reind-filler U-force≡force _) ⟩)
 
   module _ (hasFC : hasF C) (hasFᴰC : hasFᴰ hasFC) where
     private
@@ -239,61 +249,78 @@ module _ {C : CBPVCat ℓ ℓ'}(Cᴰ : CBPVCatᴰ C ℓᴰ ℓᴰ') where
           (hasFᴰC Aᴰ .fst) Bᴰ
     F-bindᴰ M Mᴰ = Fᴰ.introᴰ Mᴰ
 
-    Fβᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
-      {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
-      {ret : C [ ı tt ][ A , hasFC A .fst ]}
-      (F-ret≡ret : Path ∫Ccat.Hom[ _ , _ ] (_ , F-ret) (_ , ret))
-      (M : C [ ı tt ][ A , B ])
-      (Fβ : Path ∫Ccat.Hom[ _ , _ ]
-        (ı tt , ret C.⋆ᴰ F-bind M) (ı tt , M))
-      (Mᴰ : Cᴰ.Hom[ ı tt , M ][ Aᴰ , Bᴰ ])
-      → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Fβ i) Aᴰ Bᴰ)
-          (Cᴰ.reind F-ret≡ret F-retᴰ Cᴰ.⋆ᴰ F-bindᴰ M Mᴰ)
-          Mᴰ
-    Fβᴰ F-ret≡ret M Fβ Mᴰ = Cᴰ.rectify {e' = Fβ} $ Cᴰ.≡out $
-      Cᴰ.⟨ Cᴰ.reind-filler⁻ F-ret≡ret ⟩⋆⟨⟩ ∙ Fᴰ.βᴰ' Mᴰ
+    module _ (CR : ChosenReind Cᴰ) where
+      private
+        module CR = ChosenReind CR
 
-    Fηᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
-      {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
-      {ret : C [ ı tt ][ A , hasFC A .fst ]}
-      (F-ret≡ret : Path ∫Ccat.Hom[ _ , _ ] (_ , F-ret) (_ , ret))
-      (K : C [ Category.id KIND ][ hasFC A .fst , B ])
-      (Fη : Path ∫Ccat.Hom[ _ , _ ]
-        (Category.id KIND , K)
-        (Category.id KIND , F-bind (ret C.⋆ᴰ K)))
-      (Kᴰ : Cᴰ.Hom[ Category.id KIND , K ][ hasFᴰC Aᴰ .fst , Bᴰ ])
-      → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Fη i)
-          (hasFᴰC Aᴰ .fst) Bᴰ)
-          Kᴰ
-          (F-bindᴰ (ret C.⋆ᴰ K)
-            (Cᴰ.reind F-ret≡ret F-retᴰ Cᴰ.⋆ᴰ Kᴰ))
-    Fηᴰ F-ret≡ret K Fη Kᴰ = Cᴰ.rectify {e' = Fη} $ Cᴰ.≡out $
-      Fᴰ.ηᴰ Kᴰ
-      ∙ Fᴰ.cong-introᴰ
-          (Fᴰ.⋆πⱽ≡⋆ᴰπⱽ Kᴰ ∙ Cᴰ.⟨ Cᴰ.reind-filler F-ret≡ret ⟩⋆⟨⟩)
+      Fβᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
+        {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
+        {ret : C [ ı tt ][ A , hasFC A .fst ]}
+        (F-ret≡ret : Path ∫Ccat.Hom[ _ , _ ] (_ , F-ret) (_ , ret))
+        (M : C [ ı tt ][ A , B ])
+        (Fβ : Path ∫Ccat.Hom[ _ , _ ]
+          (ı tt , ret C.⋆ᴰ F-bind M) (ı tt , M))
+        (Mᴰ : Cᴰ.Hom[ ı tt , M ][ Aᴰ , Bᴰ ])
+        → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Fβ i) Aᴰ Bᴰ)
+            (CR.reind⟨ F-ret≡ret ⟩ F-retᴰ Cᴰ.⋆ᴰ F-bindᴰ M Mᴰ)
+            Mᴰ
+      Fβᴰ F-ret≡ret M Fβ Mᴰ = Cᴰ.rectify {e' = Fβ} $ Cᴰ.≡out $
+        Cᴰ.⟨ sym (ΣPathP (F-ret≡ret , CR.reind-filler F-ret≡ret _)) ⟩⋆⟨⟩
+        ∙ Fᴰ.βᴰ' Mᴰ
+
+      Fηᴰ : ∀ {A : C.ob[ 𝓥 ]}{B : C.ob[ 𝓒 ]}
+        {Aᴰ : Cᴰ.ob[ 𝓥 , A ]}{Bᴰ : Cᴰ.ob[ 𝓒 , B ]}
+        {ret : C [ ı tt ][ A , hasFC A .fst ]}
+        (F-ret≡ret : Path ∫Ccat.Hom[ _ , _ ] (_ , F-ret) (_ , ret))
+        (K : C [ Category.id KIND ][ hasFC A .fst , B ])
+        (Fη : Path ∫Ccat.Hom[ _ , _ ]
+          (Category.id KIND , K)
+          (Category.id KIND , F-bind (ret C.⋆ᴰ K)))
+        (Kᴰ : Cᴰ.Hom[ Category.id KIND , K ][ hasFᴰC Aᴰ .fst , Bᴰ ])
+        → PathP (λ i → (Cᴰ .Categoryᴰ.Hom[_][_,_]) (Fη i)
+            (hasFᴰC Aᴰ .fst) Bᴰ)
+            Kᴰ
+            (F-bindᴰ (ret C.⋆ᴰ K)
+              (CR.reind⟨ F-ret≡ret ⟩ F-retᴰ Cᴰ.⋆ᴰ Kᴰ))
+      Fηᴰ F-ret≡ret K Fη Kᴰ = Cᴰ.rectify {e' = Fη} $ Cᴰ.≡out $
+        Fᴰ.ηᴰ Kᴰ
+        ∙ Fᴰ.cong-introᴰ
+            (Fᴰ.⋆πⱽ≡⋆ᴰπⱽ Kᴰ
+            ∙ Cᴰ.⟨ ΣPathP (F-ret≡ret , CR.reind-filler F-ret≡ret _) ⟩⋆⟨⟩)
+
+module _ {C : CBPVCat ℓ ℓ'} (Cᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰ ℓᴰ') where
+  private
+    module Cᴰ = ChosenReindNotation Cᴰ
+  open ChosenReind
+
+  ChosenReind^opᴰᴰ : ChosenReindCategoryᴰ (∫C (C ^opᴰ)) ℓᴰ ℓᴰ'
+  ChosenReind^opᴰᴰ .ChosenReindCategoryᴰ.Cᴰ = Cᴰ.Cᴰ ^opᴰᴰ
+  ChosenReind^opᴰᴰ .ChosenReindCategoryᴰ.chosenReind .homReind =
+    Cᴰ.homReindOver (∫C-op-commute⁻ .Functor.F-hom)
 
   module _ (hasUC : hasU C) where
-    hasUⱽ→ᴰ : hasUⱽ → hasUᴰ hasUC
-    hasUⱽ→ᴰ Uⱽ =
-      Liftsᴰ⁺ⱽ.Quadrableⱽ→ᴰ KIND C Cᴰ _ hasUC (Uⱽ _)
+    hasUⱽ→ᴰ : hasUⱽ Cᴰ.Cᴰ → hasUᴰ Cᴰ.Cᴰ hasUC
+    hasUⱽ→ᴰ Uⱽ = Quadrableⱽ→ᴰ KIND C Cᴰ _ hasUC (Uⱽ _)
 
   module _ (hasFC : hasF C) where
-    hasFⱽ→ᴰ : hasFⱽ → hasFᴰ hasFC
+    hasFⱽ→ᴰ : hasFⱽ Cᴰ.Cᴰ → hasFᴰ Cᴰ.Cᴰ hasFC
     hasFⱽ→ᴰ Fⱽ =
-      Liftsᴰ⁺ⱽ.Quadrableⱽ→ᴰ (KIND ^op) (C ^opᴰ) (Cᴰ ^opᴰᴰ) _ hasFC (Fⱽ _)
+      Quadrableⱽ→ᴰ (KIND ^op) (C ^opᴰ) ChosenReind^opᴰᴰ _ hasFC
+        (Fⱽ _)
 
 MultCBPVCatⱽ : ∀ (C : CBPVCat ℓ ℓ') ℓᴰ ℓᴰ' → Type (ℓ-suc ((ℓ ⊔ℓ ℓ') ⊔ℓ (ℓᴰ ⊔ℓ ℓᴰ')))
 MultCBPVCatⱽ C ℓᴰ ℓᴰ' =
-  Σ[ Cᴰ ∈ CBPVCatᴰ C ℓᴰ ℓᴰ' ] hasUⱽ Cᴰ × hasFⱽ Cᴰ
+  Σ[ Cᴰ ∈ ChosenReindCategoryᴰ (∫C C) ℓᴰ ℓᴰ' ]
+    hasUⱽ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) × hasFⱽ (ChosenReindCategoryᴰ.Cᴰ Cᴰ)
 
 MultCBPVCatᴰ : ∀ (C : MultCBPVCat ℓ ℓ') ℓᴰ ℓᴰ' → Type (ℓ-suc ((ℓ ⊔ℓ ℓ') ⊔ℓ (ℓᴰ ⊔ℓ ℓᴰ')))
 MultCBPVCatᴰ C ℓᴰ ℓᴰ' =
-  Σ[ Cᴰ ∈ CBPVCatᴰ (C .fst) ℓᴰ ℓᴰ' ]
-  hasUᴰ Cᴰ (C .snd .fst)
-  × hasFᴰ Cᴰ (C .snd .snd)
+  Σ[ Cᴰ ∈ ChosenReindCategoryᴰ (∫C (C .fst)) ℓᴰ ℓᴰ' ]
+  hasUᴰ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) (C .snd .fst)
+  × hasFᴰ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) (C .snd .snd)
 
 MultCBPVCatⱽ→ᴰ : {C : MultCBPVCat ℓ ℓ'}
-  → MultCBPVCatⱽ (C .fst) ℓᴰ ℓᴰ'
+  → (Cⱽ : MultCBPVCatⱽ (C .fst) ℓᴰ ℓᴰ')
   → MultCBPVCatᴰ C ℓᴰ ℓᴰ'
 MultCBPVCatⱽ→ᴰ Cⱽ .fst = Cⱽ .fst
 MultCBPVCatⱽ→ᴰ {C = C} Cⱽ .snd .fst =
@@ -306,13 +333,16 @@ module _
   (Dⱽ : MultCBPVCatⱽ D ℓᴰᴰ ℓᴰᴰ')
   (F : Functorⱽ C D)
   where
+  private
+    module Dⱽ = ChosenReindNotation (Dⱽ .fst)
+    module F*Dⱽ = ChosenReindNotation (reindexChosenReind (Dⱽ .fst) (∫F F))
 
-  hasUⱽReindex : hasUⱽ (reindex (Dⱽ .fst) (∫F F))
+  hasUⱽReindex : hasUⱽ F*Dⱽ.Cᴰ
   hasUⱽReindex f yᴰ =
     reindexCartesianLift (Dⱽ .fst) (∫F F) (_ , f) yᴰ
       (Dⱽ .snd .fst (F .Functorᴰ.F-homᴰ f) yᴰ)
 
-  hasFⱽReindex : hasFⱽ (reindex (Dⱽ .fst) (∫F F))
+  hasFⱽReindex : hasFⱽ F*Dⱽ.Cᴰ
   hasFⱽReindex f yᴰ =
     f*yᴰ .fst ,
     pshiso
@@ -324,37 +354,62 @@ module _
     where
     f*yᴰ =
       reindexCartesianLift
-        (Dⱽ .fst ^opᴰᴰ)
+        (ChosenReind^opᴰᴰ (Dⱽ .fst))
         (∫F (F ^opFⱽ))
         (_ , f)
         yᴰ
         (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
 
+  MultCBPVCatⱽReindex : MultCBPVCatⱽ C ℓᴰᴰ ℓᴰᴰ'
+  MultCBPVCatⱽReindex .fst = reindexChosenReind (Dⱽ .fst) (∫F F)
+  MultCBPVCatⱽReindex .snd .fst = hasUⱽReindex
+  MultCBPVCatⱽReindex .snd .snd = hasFⱽReindex
+
   private
-    module Dᵒᵖ = Fibers (Dⱽ .fst ^opᴰᴰ)
-    module RD = HomᴰReasoning (Dⱽ .fst)
+    module Dᵒᵖ = Fibers (Dⱽ.Cᴰ ^opᴰᴰ)
+    module CRᵒᵖ = ChosenReindNotation (ChosenReind^opᴰᴰ (Dⱽ .fst))
 
   hasFⱽReindex-πⱽ : ∀ {A B} (f : C [ _ ][ A , B ])
-    (yᴰ : Categoryᴰ.ob[_] (Dⱽ .fst) (𝓥 , F .Functorᴰ.F-obᴰ A))
-    → CartesianLiftNotation.πⱽ (reindex (Dⱽ .fst) (∫F F) ^opᴰᴰ)
+    (yᴰ : Dⱽ.ob[_] (𝓥 , F .Functorᴰ.F-obᴰ A))
+    → CartesianLiftNotation.πⱽ
+        (F*Dⱽ.Cᴰ ^opᴰᴰ)
         (hasFⱽReindex f yᴰ)
       Dᵒᵖ.∫≡
-      CartesianLiftNotation.πⱽ (Dⱽ .fst ^opᴰᴰ)
+      CartesianLiftNotation.πⱽ (Dⱽ.Cᴰ ^opᴰᴰ)
         (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
   hasFⱽReindex-πⱽ f yᴰ =
-    sym (Dᵒᵖ.reind-filler _)
-    ∙ L.⋆πⱽ≡⋆ᴰπⱽ _
-    ∙ Dᵒᵖ.⟨ sym (RD.reind-filler (sym (Functor.F-id (∫F F)))
-        (Categoryᴰ.idᴰ (Dⱽ .fst))) ⟩⋆⟨ refl ⟩
-    ∙ Dᵒᵖ.⋆IdL _
-    where
-    module L = CartesianLiftNotation (Dⱽ .fst ^opᴰᴰ)
-      (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
+    CRᵒᵖ.reind-∫≡ _ _
+    ∙ CartesianLiftNotation.⟨_⟩⋆πⱽ (Dⱽ.Cᴰ ^opᴰᴰ)
+        (Dⱽ .snd .snd (F .Functorᴰ.F-homᴰ f) yᴰ)
+        (CRᵒᵖ.reind-∫≡ (sym (Functor.F-id (∫F (F ^opFⱽ)))) _)
 
-  MultCBPVCatⱽReindex : MultCBPVCatⱽ C ℓᴰᴰ ℓᴰᴰ'
-  MultCBPVCatⱽReindex .fst =
-    reindex (Dⱽ .fst) (∫F F)
-  MultCBPVCatⱽReindex .snd .fst =
-    hasUⱽReindex
-  MultCBPVCatⱽReindex .snd .snd =
-    hasFⱽReindex
+module _
+  {C : CBPVCat ℓ ℓ'} {D : CBPVCat ℓ'' ℓᴰ}
+  (F : Functorⱽ C D)
+  (Dᴰ : ChosenReindCategoryᴰ (∫C D) ℓᴰᴰ ℓᴰᴰ')
+  where
+  private
+    module C = Fibers C
+    module D = Fibers D
+    module CR = ChosenReindNotation Dᴰ
+    module Dᴰ = Fibers CR.Cᴰ
+    module F = Functorᴰ F
+    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ (∫F F))
+
+  reindexChosenReind-seq-filler : ∀ {k₁ k₂ k₃}
+    {X : C.ob[ k₁ ]} {Y : C.ob[ k₂ ]} {Z : C.ob[ k₃ ]}
+    {Xᴰ Yᴰ Zᴰ} {k≤ k≤'}
+    {V : C.Hom[ k≤ ][ X , Y ]} {M : C.Hom[ k≤' ][ Y , Z ]}
+    (Vᴰ : Dᴰ.Hom[ k≤ , F.F-homᴰ V ][ Xᴰ , Yᴰ ])
+    (Mᴰ : Dᴰ.Hom[ k≤' , F.F-homᴰ M ][ Yᴰ , Zᴰ ])
+    → Path
+        (Σ[ N ∈ D.Hom[ _ ][ F.F-obᴰ X , F.F-obᴰ Z ] ]
+          Dᴰ.Hom[ _ , N ][ Xᴰ , Zᴰ ])
+        (F.F-homᴰ (V C.⋆ᴰ M)
+        , Vᴰ F*Dᴰ.⋆ᴰ Mᴰ)
+        (F.F-homᴰ V D.⋆ᴰ F.F-homᴰ M , Vᴰ Dᴰ.⋆ᴰ Mᴰ)
+  reindexChosenReind-seq-filler {V = V} {M = M} Vᴰ Mᴰ i .fst =
+    Functor.F-seq (∫F F) (_ , V) (_ , M) i .snd
+  reindexChosenReind-seq-filler {V = V} {M = M} Vᴰ Mᴰ i .snd =
+    CR.reind-filler (sym (Functor.F-seq (∫F F) (_ , V) (_ , M)))
+      (Vᴰ Dᴰ.⋆ᴰ Mᴰ) (~ i)

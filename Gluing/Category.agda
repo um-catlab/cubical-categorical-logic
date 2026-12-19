@@ -1,8 +1,10 @@
+{-# OPTIONS --lossy-unification #-}
 module Gluing.Category where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Structure
+open import Cubical.Foundations.Equiv using (fiber)
 
 open import Cubical.Data.Quiver.Base as Quiver
 open import Cubical.Data.List as List hiding ([_])
@@ -17,9 +19,14 @@ open import Cubical.Relation.Nullary hiding (⟪_⟫)
 open import Cubical.Categories.Category renaming (isIso to isIsoC)
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.Free.Category.Quiver as Free
+  hiding (elimLocal)
+open import Cubical.Categories.Instances.Free.Category.Quiver.More
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Displayed.Instances.Sets.Base
+open import Cubical.Categories.Displayed.Instances.GenElt.Base
+open import Cubical.Categories.Displayed.Instances.GenElt.Sets
 open import Cubical.Categories.Instances.Sets
+
+open import Gluing.Canonicity
 
 private
   variable
@@ -60,19 +67,15 @@ module Normalization (Q : Quiver ℓC ℓC') where
     FQ .isSetHom (readBack x) (readBack y) (cong readBack p) (cong readBack q)
       i j
 
-  hasNormalForm' : ∀ {o1 o2} → (e : FQ [ o1 , o2 ])
-    → Σ[ nf ∈ _ ] readBack nf ≡ e
-  hasNormalForm' = λ e → let nf' , isnf = normalize .F-homᴰ e FQ.id (nil , refl)
-    in nf' , isnf ∙ FQ .⋆IdL e
+  hasNormalForm' : ∀ {o1 o2} → (e : FQ [ o1 , o2 ]) → fiber readBack e
+  hasNormalForm' {o1} = canonicalize o1 normalize (nil , refl)
     where
-    hasNF : ∀ {o1 o2} → FQ [ o1 , o2 ] → Type _
-    hasNF = λ e → Σ[ nf ∈ _ ] readBack nf ≡ e
-    normalize : ∀ {o1} → Section (FQ [ o1 ,-]) (SETᴰ _ _)
-    normalize {o1} = elimLocal Q _ _ (record
-      { _$gᴰ_   = λ o2 e → hasNF e
-        , isSetΣ isSetNF' (λ _ → isProp→isSet (FQ .isSetHom _ _))
-      ; _<$g>ᴰ_ = λ g e (nf , r-nf≡e) → (cons g nf) , (cong (comp' FQ _) r-nf≡e)
-      })
+    normalize : Section (FQ [ o1 ,-]) (GENELT (SET (ℓ-max ℓC ℓC')))
+    normalize = elimLocalComma Q Id (FQ [ o1 ,-])
+      (record
+        { _$gᴰ_ = λ o2 → (NormalForm' o1 o2 , isSetNF') , readBack
+        ; _<$g>ᴰ_ = λ g → cons g , refl
+        })
 
   -- hasUniqNormalForm' : ∀ {o1 o2} → isEquiv (readBack {o1}{o2})
   -- hasUniqNormalForm' = isoToIsEquiv (iso _ (λ e → hasNormalForm' e .fst)
@@ -151,19 +154,16 @@ module Normalization (Q : Quiver ℓC ℓC') where
                   (isSetΣ isSetOb (λ _ → FQ.isSetHom)) _ _)))
 
     -- The main theorem/construction
-    normalize : ∀ {o1}{o2} → (e : FQ [ o1 , o2 ]) → NormalForm e
-    normalize {o1} = λ e → subst NormalForm (FQ.⋆IdL e) (S.F-homᴰ e FQ.id nil)
-      where
-      o1-pts : Functor FQ (SET _)
-      o1-pts = FQ [ o1 ,-]
-
-      S : Section o1-pts (SETᴰ _ _)
-      -- TODO: should be able to use elim' directly once the definition of
-      -- compFunctorᴰGlobalSection in Section.Base is fixed
-      S = Free.elimLocal Q _ _ (record
-        { _$gᴰ_ = λ o e → (NormalForm e) , isSetNormalForm
-        ; _<$g>ᴰ_ = λ m e l → cons m l })
-      module S = Section S
+    normalize : ∀ {o1 o2} (e : FQ [ o1 , o2 ])
+      → fiber {A = Σ _ NormalForm} fst e
+    normalize {o1} = canonicalize {ℓC = ℓC} {ℓC' = ℓ-max ℓC ℓC'} {C = FQ} o1
+      (elimLocalComma Q Id (FQ [ o1 ,-])
+        (record
+          { _$gᴰ_ = λ o →
+            (Σ _ NormalForm , isSetΣ FQ.isSetHom (λ _ → isSetNormalForm)) , fst
+          ; _<$g>ᴰ_ = λ m → (λ (_ , nf) → _ , cons m nf) , refl
+          }))
+      ((_ , nil) , refl)
 
     -- uniqNF : ∀ {o1 o2} → (e : FQ [ o1 , o2 ]) → isContr (NormalForm e)
     -- uniqNF = λ e → (normalize e) , lem where
@@ -222,24 +222,25 @@ module Example1 where
 
   private
     open Normalization QUIVER
-    norm = normalize isSetOB isSetMOR
-    _ : forget (norm {c} FQ.id)
+    norm : ∀ {o1 o2} → FQ [ o1 , o2 ] → List MOR
+    norm e = forget (normalize isSetOB isSetMOR e .fst .snd)
+    _ : norm {c} FQ.id
         ≡ []
     _ = refl
 
     -- The following two should be refl without length, but length is
     -- enough.
-    _ : length (forget (norm (FQ.id ∘⟨ FQ ⟩ ↑ h)))
+    _ : length (norm (FQ.id ∘⟨ FQ ⟩ ↑ h))
         ≡ length (h ∷ [])
     _ = refl
 
-    _ : length (forget (norm
-               ((↑ h ∘⟨ FQ ⟩ (↑ g ∘⟨ FQ ⟩ FQ.id)) ∘⟨ FQ ⟩ ↑ f)))
+    _ : length (norm
+               ((↑ h ∘⟨ FQ ⟩ (↑ g ∘⟨ FQ ⟩ FQ.id)) ∘⟨ FQ ⟩ ↑ f))
         ≡ length (h ∷ g ∷ f ∷ [])
     _ = refl
 
     non-triviality : ¬ (FQ.id ≡ ↑ h)
-    non-triviality p = 0≠1 (cong (λ e → length (forget (norm e))) p)
+    non-triviality p = 0≠1 (cong (λ e → length (norm e)) p)
       where
         0≠1 : ¬ (0 ≡ 1)
         0≠1 = znots
@@ -307,27 +308,32 @@ module Example2 where
     non-triviality : ¬ ([t] ≡ [f])
     non-triviality p = true≢false (cong normalize p)
 
-    motive = λ (e : FQ [ ⊤ , b ]) →  (e ≡ [t]) ⊎ (e ≡ [f])
+    CanonicalForm : OB → hSet ℓ-zero
+    CanonicalForm ⊤ = Unit , isSetUnit
+    CanonicalForm b = Bool , isSetBool
 
-    canonicalize : ∀ (e : FQ [ ⊤ , b ]) → (e ≡ [t]) ⊎ (e ≡ [f])
-    canonicalize = λ e →
-      subst motive (FQ .⋆IdL _) (Canonicalize .F-homᴰ e (FQ .id) refl)
+    quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FQ [ ⊤ , o ]
+    quoteCanonicalForm {⊤} _ = FQ .id
+    quoteCanonicalForm {b} = if_then [t] else [f]
+
+    canonicalize-b : ∀ (e : FQ [ ⊤ , b ]) → fiber quoteCanonicalForm e
+    canonicalize-b = canonicalize ⊤ Canonicalize (_ , refl)
       where
-      ⊤-pts : Functor FQ (SET _)
-      ⊤-pts = FQ [ ⊤ ,-]
+      Canonicalize : Section (FQ [ ⊤ ,-]) (GENELT (SET ℓ-zero))
+      Canonicalize = elimLocalComma QUIVER Id
+        (FQ [ ⊤ ,-]) (record
+          { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
+          ; _<$g>ᴰ_ = λ
+            { t → (λ _ → true) , funExt λ _ → sym (FQ .⋆IdL _)
+            ; f → (λ _ → false) , funExt λ _ → sym (FQ .⋆IdL _)
+            } })
 
-      ıo : ∀ o → FQ [ ⊤ , o ] → hSet ℓ-zero
-      ıo ⊤ e = (e ≡ FQ .id) , (isProp→isSet (FQ .isSetHom _ _))
-      ıo b e = motive e
-        , isSet⊎ (isProp→isSet (FQ .isSetHom _ _))
-                 ((isProp→isSet (FQ .isSetHom _ _)))
+    decide : FQ [ ⊤ , b ] → Bool
+    decide e = canonicalize-b e .fst
 
-      ıe : ∀ (m : MOR) (e : Exp QUIVER ⊤ (DOM m)) →
-        ⟨ ıo (DOM m) e ⟩ → ⟨ ıo (COD m) (e ⋆⟨ FQ ⟩ (↑ m)) ⟩
-      ıe t e e≡id = inl (cong (comp' FQ [t]) e≡id ∙ FQ .⋆IdL _)
-      ıe f e e≡id = inr (cong (comp' FQ [f]) e≡id ∙ FQ .⋆IdL _)
+    module Examples where
+      _ : decide ((FQ .id ⋆⟨ FQ ⟩ [t]) ⋆⟨ FQ ⟩ FQ .id) ≡ true
+      _ = refl
 
-      Canonicalize : Section ⊤-pts (SETᴰ _ _)
-      Canonicalize = Free.elimLocal QUIVER _ _ (record
-        { _$gᴰ_ = ıo
-        ; _<$g>ᴰ_ = ıe })
+      _ : decide (FQ .id ⋆⟨ FQ ⟩ (FQ .id ⋆⟨ FQ ⟩ [f])) ≡ false
+      _ = refl

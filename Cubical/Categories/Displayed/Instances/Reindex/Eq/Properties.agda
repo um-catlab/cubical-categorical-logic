@@ -5,6 +5,7 @@
 module Cubical.Categories.Displayed.Instances.Reindex.Eq.Properties where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv.Dependent.More
 open import Cubical.Foundations.Equiv.Dependent
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
@@ -116,9 +117,10 @@ module EqReindexProperties
     reflect-UMPᴰ-square .NatIso.nIso x .isIso.ret = Hom/≡ (Dᴰ.⋆IdL _)
 
     reflectsUEᴰ : UniversalElementᴰ reindex P (reindPsh (forgetReindex /Fᴰ α) Qᴰ) ue
-    reflectsUEᴰ = Representableᴰ→UniversalElementᴰOverUE reindex P (reindPsh (forgetReindex /Fᴰ α) Qᴰ) ue
+    reflectsUEᴰ = Representableᴰ→UniversalElementᴰOverUE reindex P
+      (reindPsh (forgetReindex /Fᴰ α) Qᴰ) substReindOver ue
       ((ueᴰ⟨F⟨ue⟩⟩ .fst)
-      , (FiberwisePshIsoᴰ→PshIsoᴰ $
+      , (FiberwisePshIsoᴰ→PshIsoᴰ substReindOver $
         reindexRepresentableIsoⱽ _ (ueᴰ⟨F⟨ue⟩⟩ .fst)
         ⋆PshIso reindPshIso (forgetReindex/F _) (PshIsoᴰ→FiberwisePshIsoᴰ (UniversalElementᴰ→PshIsoᴰ Dᴰ Q Qᴰ _ ueᴰ⟨F⟨ue⟩⟩))
         ⋆PshIso reindPsh-square _ _ _ _ _ reflect-UMPᴰ-square))

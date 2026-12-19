@@ -4,10 +4,14 @@ module Gluing.CBPV.Pure.Multiplicative where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Foundations.Structure
 
 open import Cubical.Prop
 
+open import Cubical.Data.Bool
+  using (Bool ; true ; false ; if_then_else_ ; isSetBool)
+open import Cubical.Data.Unit
 open import Cubical.Data.Sum as Sum
 open import Cubical.Data.Sigma
 
@@ -18,6 +22,7 @@ open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝓥; r to 𝓒; ≤Vertex to ≤Kind)
 
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
@@ -25,6 +30,8 @@ open import Cubical.Categories.Displayed.Instances.Opposite
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.CBPV.Unary.Base
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Sets
+open import Cubical.Categories.Displayed.CBPV.Unary.Instances.GenElt.Sets
+open import Cubical.Categories.Displayed.Instances.GenElt.Sets
 open import Cubical.Categories.Displayed.CBPV.Unary.Instances.Free.Pure.Multiplicative
 
 open Category
@@ -53,24 +60,20 @@ module MultiplicativeGluing
 
   module FundLem
     (ı-Ob : ∀ {k} (X : BaseTy k)
-      → Tm {k1 = 𝓥} {k2 = k} tt (gen {k = 𝓥} 𝟙) (gen {k = k} X)
-      → hSet L)
-    (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
-      → ∀ (M : Tm tt (gen 𝟙) Γ)
-      → ⟨ LocalElim.local-obᴰ pts (SetCBPVⱽ L) ı-Ob Γ M ⟩
-      → ⟨ LocalElim.local-obᴰ pts (SetCBPVⱽ L) ı-Ob Δ
-          (seqS M (gen f)) ⟩)
+      → Categoryᴰ.ob[ GENELT (SET L) ]
+          (Tm {k1 = 𝓥} {k2 = k} tt (gen {k = 𝓥} 𝟙) (gen {k = k} X) , isSetTm))
     where
-    fund-lemma : Section (∫F pts) (SetCBPVᴰ L)
-    fund-lemma = LocalElim.localElim pts (SetCBPVⱽ L) ı-Ob ı-Fun
+    LR : ∀ {k} (Γ : Ob k) → Categoryᴰ.ob[ GENELT (SET L) ] (_ , isSetTm)
+    LR = LocalElim.local-obᴰ pts (SetCBPVGenEltⱽ L) ı-Ob
 
-    corollary : ∀ (M : Tm tt (gen 𝟙) Γ)
-      → ⟨ fund-lemma .F-obᴰ (_ , gen 𝟙) idS ⟩
-      → ⟨ LocalElim.local-obᴰ pts (SetCBPVⱽ L) ı-Ob Γ M ⟩
-    corollary M lem = subst
-      (λ M → ⟨ LocalElim.local-obᴰ pts (SetCBPVⱽ L) ı-Ob _ M ⟩)
-      (IdLS M) $
-      fund-lemma .F-homᴰ (_ , M) idS lem
+    module _
+      (ı-Fun : ∀ {k1 k2 Γ Δ}{k≤ : ≤Kind k1 k2} (f : Fun k≤ Γ Δ)
+        → ChosenReindCategoryᴰ.Cᴰ (SetCBPVGenElt L)
+            [ ı k≤ , pts .F-homᴰ (gen f) ][ LR Γ , LR Δ ])
+      where
+      fund-lemma : Section (∫F pts) (ChosenReindCategoryᴰ.Cᴰ (SetCBPVGenElt L))
+      fund-lemma =
+        LocalElim.localElim pts (SetCBPVGenEltⱽ L) ı-Ob ı-Fun
 
 module EZ-Can where
   data BaseTy : Kind → Type ℓ-zero where
@@ -90,26 +93,18 @@ module EZ-Can where
   tru = gen true
   fls = gen false
 
-  Canonical : ∀ {k} (X : BaseTy k)
-    → Tm {k1 = 𝓥} {k2 = k} tt
-        (gen {k = 𝓥} 𝟙) (gen {k = k} X)
-    → Type ℓ-zero
-  Canonical 𝟙 V = V ≡ idS
-  Canonical Ans V = (V ≡ tru) ⊎ (V ≡ fls)
+  CanonicalForm : ∀ {k} → BaseTy k → hSet ℓ-zero
+  CanonicalForm 𝟙 = Unit , isSetUnit
+  CanonicalForm Ans = Bool , isSetBool
 
-  hCanonical : ∀ {k} (X : BaseTy k)
-    → Tm {k1 = 𝓥} {k2 = k} tt
-        (gen {k = 𝓥} 𝟙) (gen {k = k} X)
-    → hSet ℓ-zero
-  hCanonical X V .fst = Canonical X V
-  hCanonical 𝟙 V .snd = isProp→isSet (isSetTm _ _)
-  hCanonical Ans V .snd =
-    isSet⊎ (isProp→isSet (isSetTm _ _)) (isProp→isSet (isSetTm _ _))
+  quoteCanonicalForm : ∀ {k} {X : BaseTy k} → CanonicalForm X .fst
+    → Tm {k1 = 𝓥} {k2 = k} tt (gen {k = 𝓥} 𝟙) (gen {k = k} X)
+  quoteCanonicalForm {X = 𝟙} _ = idS
+  quoteCanonicalForm {X = Ans} b = if b then tru else fls
 
   module G = MultiplicativeGluing BaseTy FUN 𝟙
 
-  open G.FundLem
-    (λ {k} X M → hCanonical {k} X M)
+  open G.FundLem (λ X → CanonicalForm X , quoteCanonicalForm)
 
   private
     [ret]' : Tm tt (gen Ans) ([F] (gen Ans))
@@ -121,25 +116,34 @@ module EZ-Can where
       (CBPV^op.reind-filler⁻ _
       ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
 
-  -- the input here is what the logical relation reduces to.
-  --
-  -- It's actually surprisingly good only problems are the definition
-  -- of [ret]' having the reind and the identity.
-  FCanonical→Canonical :
-    ∀ {M : Tm tt (gen 𝟙) ([F] (gen Ans))}
-    → (Σ[ V ∈ Tm tt (gen 𝟙) (gen Ans) ] (seqS V [ret]' ≡ M) × ((V ≡ tru) ⊎ (V ≡ fls)))
-    → (M ≡ seqS tru [ret]) ⊎ (M ≡ seqS fls [ret])
-  FCanonical→Canonical (V , retV≡M , inl V≡tru) =
-    inl (sym retV≡M ∙ cong₂ seqS V≡tru [ret]'≡ret)
-  FCanonical→Canonical (V , retV≡M , inr V≡fls) =
-    inr (sym retV≡M ∙ cong₂ seqS V≡fls [ret]'≡ret)
+  quoteBool : Bool → Tm tt (gen 𝟙) ([F] (gen Ans))
+  quoteBool b = seqS (if b then tru else fls) [ret]
 
   AllCanonical : ∀ ((_ , M) :
     (∫C (MultCBPV .fst)) [ (𝓥 , gen 𝟙) , (𝓒 , [F] (gen Ans)) ])
-    → (M ≡ seqS tru [ret]) ⊎ (M ≡ seqS fls [ret])
-  AllCanonical (_ , M) = FCanonical→Canonical $ corollary
-    (λ { true V V≡id → inl (cong₂ seqS V≡id refl ∙ IdLS tru)
-       ; false V V≡id → inr (cong₂ seqS V≡id refl ∙ IdLS fls)
-       })
-    M
-    refl
+    → fiber quoteBool M
+  AllCanonical (_ , M) =
+    can .fst , cong (seqS _) (sym [ret]'≡ret) ∙ can .snd
+    where
+    can = canonicalize CBPV (gen 𝟙)
+      (fund-lemma
+        (λ { true → (λ _ → true) , funExt λ _ → sym (IdLS tru)
+           ; false → (λ _ → false) , funExt λ _ → sym (IdLS fls) }))
+      M (tt , refl)
+
+private
+  module Examples where
+    open EZ-Can
+    open CBPV BaseTy
+    open Terms FUN
+
+    _ : AllCanonical (_ , seqS tru [ret]) .fst ≡ true
+    _ = refl
+
+    _ : AllCanonical (_ , seqS fls (seqS [ret] ([bind] [ret]))) .fst
+      ≡ false
+    _ = refl
+
+    _ : AllCanonical (_ , seqS ([thunk] (seqS tru [ret])) [force]) .fst
+      ≡ true
+    _ = refl

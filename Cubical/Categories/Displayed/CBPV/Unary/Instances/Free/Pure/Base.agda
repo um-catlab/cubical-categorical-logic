@@ -21,7 +21,8 @@ open import Cubical.Categories.Instances.TotalCategory hiding (elim)
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section
-open import Cubical.Categories.Displayed.Instances.Reindex
+open import Cubical.Categories.Displayed.ChosenReind
+open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
 
 private
   variable
@@ -108,16 +109,18 @@ module CBPV (Ob : Kind → Type ℓ) (Fun : ∀ {k1 k2} → ≤Kind k1 k2 → Ob
   module LocalElim
     {C : Categoryᴰ KIND ℓC ℓC'}
     (F : Functorⱽ CBPV C)
-    (Cᴰ : Categoryᴰ (∫C C) ℓCᴰ ℓCᴰ')
+    (Cᴰ : ChosenReindCategoryᴰ (∫C C) ℓCᴰ ℓCᴰ')
     where
     private
-      module Cᴰ = Categoryᴰ Cᴰ
+      module Cᴰ = ChosenReindNotation Cᴰ
 
     localElim :
       (ı-ob : {k : Kind} (Γ : Ob k) → Cᴰ.ob[ k , Functorᴰ.F-obᴰ F Γ ])
       (ı-hom : {k1 k2 : Kind} {Γ : Ob k1} {Δ : Ob k2} {k≤ : ≤Kind k1 k2}
         (M : Fun k≤ Γ Δ) →
         Cᴰ.Hom[ _ , Functorᴰ.F-homᴰ F (gen M) ][ ı-ob Γ , ı-ob Δ ])
-      → Section (∫F F) Cᴰ
+      → Section (∫F F) Cᴰ.Cᴰ
     localElim ı-ob ı-hom =
-      GlobalSectionReindex→Section Cᴰ (∫F F) (Elim.elim (reindex Cᴰ (∫F F)) ı-ob ı-hom)
+      GlobalSectionReindex→Section Cᴰ (∫F F)
+        (Elim.elim (reindexChosenReind Cᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
+          ı-ob ı-hom)

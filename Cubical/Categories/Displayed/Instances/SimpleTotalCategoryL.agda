@@ -28,6 +28,10 @@ open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.SimpleTotalCategoryR
   as STotalCatR
   hiding (introS)
+open import Cubical.Categories.Displayed.Instances.TotalCategory
+  using (∫Cᴰ ; Fstᴰ)
+open import Cubical.Categories.Displayed.Instances.Weaken.Properties
+  using (∫wk→×)
 
 private
   variable
@@ -46,16 +50,16 @@ module _
 
   private
     module Cᴰ = Categoryᴰ Cᴰ
-    module Sym*Cᴰ = EqReindex Cᴰ (BP.Sym {C = C}{D = D})
+    module Sym*Cᴰ = EqReindex Cᴰ (BP.Sym {C = C}{D = D} ∘F ∫wk→×)
       Eq.refl (λ _ _ → Eq.refl)
 
   -- s for "simple" because D is not dependent on C
   -- l for "right" because D is on the left side of the product
   ∫Cᴰsl : Categoryᴰ C _ _
-  ∫Cᴰsl = ∫Cᴰsr {C = C} {D = D} Sym*Cᴰ.reindex
+  ∫Cᴰsl = ∫Cᴰ (weaken C D) Sym*Cᴰ.reindex
 
   Fstᴰsl : Functorᴰ Id ∫Cᴰsl (weaken C D)
-  Fstᴰsl = Fstᴰsr Sym*Cᴰ.reindex
+  Fstᴰsl = Fstᴰ Sym*Cᴰ.reindex
 
   -- module _
   --   {E : Category ℓE ℓE'}

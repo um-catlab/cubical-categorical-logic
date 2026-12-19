@@ -4,6 +4,7 @@ module Cubical.Algebra.State where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv.Dependent
+open import Cubical.Foundations.Equiv.Dependent.More
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
@@ -147,34 +148,36 @@ module _ {X : Type ℓ} {X' : Type ℓ'}
   (ϕ : Homo f B B')
   {Xᴰ' : X' → Type ℓᴰ'} (Bᴰ' : StateAlgᴰ B' Xᴰ')
   (isSetX' : isSet X')
+  (rX : ReindOver Xᴰ')
   where
   private
     module B = StateAlg B
     module B' = StateAlg B'
     module ϕ = Homo ϕ
+    module rX = ReindOver rX
     module Bᴰ' where
       open StateAlgᴰ Bᴰ' public
       open hSetReasoning (_ , isSetX') Xᴰ' using (rectifyOut) public
 
     rdᴰ : ∀ {xt xf} → Xᴰ' (f xt) → Xᴰ' (f xf) → Xᴰ' (f (B.rd xt xf))
-    rdᴰ {xt} {xf} xtᴰ xfᴰ = Bᴰ'.reind (sym (ϕ.rd-hom' xt xf)) (Bᴰ'.rdᴰ xtᴰ xfᴰ)
+    rdᴰ {xt} {xf} xtᴰ xfᴰ = rX.reind⟨ sym (ϕ.rd-hom' xt xf) ⟩ (Bᴰ'.rdᴰ xtᴰ xfᴰ)
 
     wtᴰ : ∀ {x} b → Xᴰ' (f x) → Xᴰ' (f (B.wt b x))
-    wtᴰ {x} b xᴰ = Bᴰ'.reind (sym (ϕ.wt-hom' b x)) (Bᴰ'.wtᴰ b xᴰ)
+    wtᴰ {x} b xᴰ = rX.reind⟨ sym (ϕ.wt-hom' b x) ⟩ (Bᴰ'.wtᴰ b xᴰ)
 
     rdᴰ-filler : ∀ {xt xf} (xtᴰ : Xᴰ' (f xt)) (xfᴰ : Xᴰ' (f xf))
       → Path (Σ X' Xᴰ')
           (f (B.rd xt xf) , rdᴰ xtᴰ xfᴰ)
           (B'.rd (f xt) (f xf) , Bᴰ'.rdᴰ xtᴰ xfᴰ)
     rdᴰ-filler {xt} {xf} xtᴰ xfᴰ =
-      sym (Bᴰ'.reind-filler (sym (ϕ.rd-hom' xt xf)))
+      sym (ΣPathP (_ , rX.reind-filler (sym (ϕ.rd-hom' xt xf)) _))
 
     wtᴰ-filler : ∀ {x} b (xᴰ : Xᴰ' (f x))
       → Path (Σ X' Xᴰ')
           (f (B.wt b x) , wtᴰ b xᴰ)
           (B'.wt b (f x) , Bᴰ'.wtᴰ b xᴰ)
     wtᴰ-filler {x} b xᴰ =
-      sym (Bᴰ'.reind-filler (sym (ϕ.wt-hom' b x)))
+      sym (ΣPathP (_ , rX.reind-filler (sym (ϕ.wt-hom' b x)) _))
 
   reindexStateAlgᴰ : StateAlgᴰ B (Xᴰ' ∘ f)
   reindexStateAlgᴰ .StateAlgᴰ.rdᴰ = rdᴰ
@@ -426,17 +429,17 @@ module _ {X : Type ℓ}{B : StateAlg X}
       open hSetReasoning (_ , isSetX') Xᴰ'
         using (rectifyOut) public
   pull : StateAlgᴰ B λ x → Xᴰ' (f x)
-  pull = reindexStateAlgᴰ ϕ Bᴰ' isSetX'
+  pull = reindexStateAlgᴰ ϕ Bᴰ' isSetX' substReindOver
 
   π-pull : Homoᴰ (λ _ xᴰ → xᴰ) ϕ pull Bᴰ'
   π-pull .Homoᴰ.rd-homᴰ xt xf xtᴰ xfᴰ rdtf rdtfᴰ p pᴰ =
     Bᴰ'.rectifyOut $
       (λ i → f (p i) , pᴰ i)
-      ∙ reindexStateAlgᴰ-rd-filler ϕ Bᴰ' isSetX' xtᴰ xfᴰ
+      ∙ reindexStateAlgᴰ-rd-filler ϕ Bᴰ' isSetX' substReindOver xtᴰ xfᴰ
   π-pull .Homoᴰ.wt-homᴰ b x xᴰ wtbx wtbxᴰ p pᴰ =
     Bᴰ'.rectifyOut $
       (λ i → f (p i) , pᴰ i)
-      ∙ reindexStateAlgᴰ-wt-filler ϕ Bᴰ' isSetX' b xᴰ
+      ∙ reindexStateAlgᴰ-wt-filler ϕ Bᴰ' isSetX' substReindOver b xᴰ
 
   module _ {Γ : Type ℓ''}{Γᴰ : Γ → Type ℓᴰ''}{g : Γ → X}
     {C : StateAlg Γ}{Cᴰ : StateAlgᴰ C Γᴰ}

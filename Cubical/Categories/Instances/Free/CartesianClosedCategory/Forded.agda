@@ -37,8 +37,18 @@ open import Cubical.Categories.Displayed.Limits.CartesianClosedSection
 open import Cubical.Categories.Displayed.Instances.Comma
 open import Cubical.Categories.Displayed.Section.Base as Cat
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
-open import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
+import Cubical.Categories.Displayed.Instances.Reindex.Base as Reindex
 open import Cubical.Categories.Displayed.Instances.Reindex.CartesianClosed
+open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
+open import Cubical.Categories.Displayed.ChosenReind
+open import Cubical.Categories.Displayed.Functor
+open import Cubical.Categories.Adjoint
+open import Cubical.Categories.Displayed.Instances.Comma.Base using (Commaᴰ)
+open import Cubical.Categories.Displayed.Instances.Comma.Properties
+open import Cubical.Categories.Displayed.Instances.SimpleTotalCategoryL using (∫Cᴰsl)
+open import Cubical.Categories.Limits.Pullback.Alt using (Pullbacks)
+open import Cubical.Categories.Limits.LocallyCartesianClosed
+  using (SliceExponentials ; DependentProducts)
 open import Cubical.Categories.Displayed.Instances.Weaken.Base as Wk
 open import Cubical.Categories.Displayed.Instances.Weaken.UncurriedProperties
 
@@ -46,7 +56,7 @@ open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
 
 private
   variable
-    ℓQ ℓQ' ℓC ℓC' ℓCᴰ ℓCᴰ' ℓD ℓD' : Level
+    ℓQ ℓQ' ℓC ℓC' ℓCᴰ ℓCᴰ' ℓD ℓD' ℓDᴰ ℓDᴰ' : Level
 
 open Category hiding (_∘_)
 open Functor
@@ -214,20 +224,47 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
         .CartesianSection.F-obᴰ-× _ _ = refl
       elimCartesianClosed .CartesianClosedSection.F-obᴰ-⇒ _ _ = refl
 
-  -- Local elimination
+  module _
+    (CCCᴰ : CartesianClosedCategoryᴰ FreeCartesianClosedCategory ℓCᴰ ℓCᴰ')
+    {D : Category ℓD ℓD'} {F : Functor (FreeCartesianClosedCategory .CC .C) D}
+    {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'}
+    (πᴰ : Functorᴰ F (CartesianClosedCategoryᴰ.Cᴰ CCCᴰ) Dᴰ)
+    where
+    elimAlong : ElimInterpᴰ CCCᴰ → Section F Dᴰ
+    elimAlong ı = compFunctorᴰGlobalSection πᴰ (elim CCCᴰ ı)
+
   module _
     {D : CartesianCategory ℓD ℓD'}
     (F : CartesianFunctor (FreeCartesianClosedCategory .CC) (D .C))
     (CCCⱽ : CartesianClosedCategoryⱽ D ℓCᴰ ℓCᴰ')
     where
     elimLocalMotive : CartesianClosedCategoryᴰ FreeCartesianClosedCategory _ _
-    elimLocalMotive = CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ
+    elimLocalMotive =
+      CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ
       FreeCartesianClosedCategory
       (CCCⱽReindex CCCⱽ F)
 
     elimLocal : (ı : ElimInterpᴰ elimLocalMotive) →
       Section (F .fst) (CCCⱽ .CartesianClosedCategoryⱽ.Cᴰ)
-    elimLocal ı = GlobalSectionReindex→Section _ _ (elim elimLocalMotive ı)
+    elimLocal = elimAlong elimLocalMotive
+      (π (CCCⱽ .CartesianClosedCategoryⱽ.chosenReindCᴰ) (F .fst))
+
+  module _ {C : Category ℓC ℓC'} (EC : CartesianCategory ℓD ℓD')
+    (F : Functor C (CartesianCategory.C EC))
+    (G : CartesianFunctor (FreeCartesianClosedCategory .CC) (CartesianCategory.C EC))
+    {U : Functor (CartesianCategory.C EC) C} (adj : NaturalBijection._⊣_ F U)
+    (pb : Pullbacks C) (exps : SliceExponentials C pb)
+    (Π : DependentProducts C pb)
+    where
+    elimLocalCommaMotive :
+      CartesianClosedCategoryᴰ FreeCartesianClosedCategory _ _
+    elimLocalCommaMotive =
+      elimLocalMotive G (CartesianClosedCategoryⱽComma EC F adj pb exps Π)
+
+    elimLocalComma : ElimInterpᴰ elimLocalCommaMotive
+      → Section (G .fst) (∫Cᴰsl (Commaᴰ F Id))
+    elimLocalComma =
+      elimLocal G (CartesianClosedCategoryⱽComma EC F adj pb exps Π)
 
   -- Recursion (non-dependent functors)
   module _ (CCC : CartesianClosedCategory ℓC ℓC') where

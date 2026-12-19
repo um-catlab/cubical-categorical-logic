@@ -9,59 +9,58 @@ open import Agda.Builtin.FromNat
 open import Cubical.Data.Bool using (Bool; _⊕_)
 open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; _·_; _<ᵇ_)
 open import Cubical.Data.List using (List; []; _∷_)
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Quiver
-  hiding (_+_)
+import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Base as Free
 open import Gluing.Bench.Reference
 open import Gluing.Bench.BiCartesianClosedCategory.Base
 
 -- logic gates on bits
 notG : E Bit Bit
-notG = [ fls , tru ]'
+notG = ⦅ fls , tru ⦆
 
 andG orG xorG xnorG : E (Bit × Bit) Bit
-andG = if π₁' then π₂' else fls
-orG = if π₁' then tru else π₂'
-xorG = if π₁' then π₂' ⋆ₑ notG else π₂'
-xnorG = xorG ⋆ₑ notG
+andG = if π₁ then π₂ else fls
+orG = if π₁ then tru else π₂
+xorG = if π₁ then π₂ ⋆ notG else π₂
+xnorG = xorG ⋆ notG
 
 -- full adder: (a, (b, carry in)) ↦ (sum, carry out)
 fullAdder : E (Bit × (Bit × Bit)) (Bit × Bit)
 fullAdder =
-  letE π₁' (letE (π₁' ⋆ₑ π₂' ⋆ₑ π₁') (letE (π₁' ⋆ₑ π₁' ⋆ₑ π₂' ⋆ₑ π₂')
+  letE π₁ (letE (π₁ ⋆ π₂ ⋆ π₁) (letE (π₁ ⋆ π₁ ⋆ π₂ ⋆ π₂)
   (letE (apply2 xorG v2 v1)
   (letE (apply2 andG v3 v2)
   (letE (apply2 xorG v1 v2)
   (letE (apply2 andG v2 v3)
-   ⟨ v1 , apply2 orG v2 v0 ⟩'))))))
+   ⟨ v1 , apply2 orG v2 v0 ⟩))))))
 
 -- n-bit ripple-carry adder: ((a, b), carry in) ↦ (sum, carry out)
 rippleCarryAdder : ∀ n → E ((Word n × Word n) × Bit) (Word n × Bit)
-rippleCarryAdder zero = ⟨ !ₑ' , π₂' ⟩'
+rippleCarryAdder zero = ⟨ ! , π₂ ⟩
 rippleCarryAdder (suc n) =
-  letE (⟨ π₁' ⋆ₑ π₁' ⋆ₑ π₁' , ⟨ π₁' ⋆ₑ π₂' ⋆ₑ π₁' , π₂' ⟩' ⟩' ⋆ₑ fullAdder)
-  (letE (π₂' ⋆ₑ π₁')
-  (letE (π₁' ⋆ₑ π₂' ⋆ₑ π₂')
-  (letE (⟨ ⟨ π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₂'
-           , π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₂' ⋆ₑ π₂' ⟩' , π₂' ⟩'
-         ⋆ₑ rippleCarryAdder n)
-   ⟨ ⟨ π₁' ⋆ₑ π₁' ⋆ₑ π₂' , π₂' ⋆ₑ π₁' ⟩' , π₂' ⋆ₑ π₂' ⟩')))
+  letE (⟨ π₁ ⋆ π₁ ⋆ π₁ , ⟨ π₁ ⋆ π₂ ⋆ π₁ , π₂ ⟩ ⟩ ⋆ fullAdder)
+  (letE (π₂ ⋆ π₁)
+  (letE (π₁ ⋆ π₂ ⋆ π₂)
+  (letE (⟨ ⟨ π₁ ⋆ π₁ ⋆ π₁ ⋆ π₁ ⋆ π₁ ⋆ π₂
+           , π₁ ⋆ π₁ ⋆ π₁ ⋆ π₁ ⋆ π₂ ⋆ π₂ ⟩ , π₂ ⟩
+         ⋆ rippleCarryAdder n)
+   ⟨ ⟨ π₁ ⋆ π₁ ⋆ π₂ , π₂ ⋆ π₁ ⟩ , π₂ ⋆ π₂ ⟩)))
 
 -- addition modulo 2ⁿ
 wordAdd : ∀ n → E (Word n × Word n) (Word n)
-wordAdd n = ⟨ idₑ' , fls ⟩' ⋆ₑ rippleCarryAdder n ⋆ₑ π₁'
+wordAdd n = ⟨ id , fls ⟩ ⋆ rippleCarryAdder n ⋆ π₁
 
 -- comparison of n-bit words: (a < b, a = b)
 wordCompare : ∀ n → E (Word n × Word n) (Bit × Bit)
-wordCompare zero = ⟨ fls , tru ⟩'
+wordCompare zero = ⟨ fls , tru ⟩
 wordCompare (suc n) =
-  letE (⟨ π₁' ⋆ₑ π₂' , π₂' ⋆ₑ π₂' ⟩' ⋆ₑ wordCompare n)
-  (letE (v0 ⋆ₑ π₁') (letE (v1 ⋆ₑ π₂')
-  ⟨ (if v0 then apply2 andG (a0 ⋆ₑ notG) b0 else v1)
-  , apply2 andG v0 (⟨ a0 , b0 ⟩' ⋆ₑ xnorG) ⟩'))
+  letE (⟨ π₁ ⋆ π₂ , π₂ ⋆ π₂ ⟩ ⋆ wordCompare n)
+  (letE (v0 ⋆ π₁) (letE (v1 ⋆ π₂)
+  ⟨ (if v0 then apply2 andG (a0 ⋆ notG) b0 else v1)
+  , apply2 andG v0 (⟨ a0 , b0 ⟩ ⋆ xnorG) ⟩))
   where
   a0 b0 : E ((((Word (suc n) × Word (suc n)) × (Bit × Bit)) × Bit) × Bit) Bit
-  a0 = π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₁'
-  b0 = π₁' ⋆ₑ π₁' ⋆ₑ π₁' ⋆ₑ π₂' ⋆ₑ π₁'
+  a0 = π₁ ⋆ π₁ ⋆ π₁ ⋆ π₁ ⋆ π₁
+  b0 = π₁ ⋆ π₁ ⋆ π₁ ⋆ π₂ ⋆ π₁
 
 -- complete binary trees of bits of depth k
 Tree : ℕ → Ob
@@ -70,8 +69,8 @@ Tree (suc k) = Tree k × Tree k
 
 -- parity of the 2ᵏ leaves, xor-ing the two subtrees
 parityTree : ∀ k → E (Tree k) Bit
-parityTree zero = idₑ'
-parityTree (suc k) = ⟨ π₁' ⋆ₑ parityTree k , π₂' ⋆ₑ parityTree k ⟩' ⋆ₑ xorG
+parityTree zero = id
+parityTree (suc k) = ⟨ π₁ ⋆ parityTree k , π₂ ⋆ parityTree k ⟩ ⋆ xorG
 
 -- pseudo-random leaf contents
 leafBit : ℕ → Bool
@@ -79,7 +78,7 @@ leafBit i = odd (half (i · i + 3 · i + 7))
 
 quoteTree : ∀ k → ℕ → E ⊤ (Tree k)
 quoteTree zero o = quoteBit (leafBit o)
-quoteTree (suc k) o = ⟨ quoteTree k o , quoteTree k (o + powℕ 2 k) ⟩'
+quoteTree (suc k) o = ⟨ quoteTree k o , quoteTree k (o + powℕ 2 k) ⟩
 
 -- reference parity of the leaves of quoteTree k o
 treeParity : ℕ → ℕ → Bool
@@ -88,7 +87,7 @@ treeParity (suc k) o = treeParity k o ⊕ treeParity k (o + powℕ 2 k)
 
 -- a < b on n-bit words
 lessThan : ∀ n → E (Word n × Word n) Bit
-lessThan n = wordCompare n ⋆ₑ π₁'
+lessThan n = wordCompare n ⋆ π₁
 
 -- the circuits run by canonicity on concrete inputs
 wordSum : ∀ n → ℕ → ℕ → ℕ
@@ -100,7 +99,7 @@ wordLessThan n a b =
   canonicalBit (apply2 (lessThan n) (quoteWord n a) (quoteWord n b))
 
 leafParity : ℕ → Bool
-leafParity k = canonicalBit (quoteTree k 0 ⋆ₑ parityTree k)
+leafParity k = canonicalBit (quoteTree k 0 ⋆ parityTree k)
 
 tests : List Test
 tests =

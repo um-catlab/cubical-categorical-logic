@@ -25,6 +25,8 @@ open import Cubical.Categories.Presheaf.LocallyCartesianClosed
   using (Pullbacks𝓟 ; SliceExponentials𝓟)
 open import Cubical.Categories.Presheaf.CCC using (𝓟-CC ; 𝓟-CCC)
 open import Cubical.Categories.Adjoint.Identity
+open import Cubical.Categories.Displayed.Instances.Comma.Properties using
+  (CartesianClosedCategoryⱽComma)
 open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Limits.CartesianClosed.Base
@@ -35,12 +37,10 @@ open import Cubical.Categories.Limits.LocallyCartesianClosed
   using (SliceExponentials→DependentProducts)
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.Sets.Properties
-open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
+open import Cubical.Data.Quiver.Base using (QuiverOver)
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
-open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
-  using (_×_; ↑_; ⊤)
-open import
-  Cubical.Categories.Instances.Free.CartesianClosedCategory.UncurriedElim
+open import Cubical.Categories.Instances.Free.CartesianCategory.Base
+  using (↑_; ⊤; _×_)
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.ChosenReind
@@ -56,28 +56,31 @@ open import Gluing.CartesianClosedCategory.NbE.Base
 open import Gluing.CartesianClosedCategory.NbE.Reify
 
 private
-  variable ℓQ ℓQ' ℓD : Level
+  variable ℓQ ℓD : Level
 
 open Functor
 open NatTrans
 open Section
 
-module _ (Q : ×⇒Quiver ℓQ ℓQ')
-  (D : CartesianClosedCategory ℓD (ℓ-max ℓQ ℓQ'))
-  (ı : Interpᴰ Q (weakenCCC (FreeCartesianClosedCategory Q) D))
+module _ (Base : Type ℓQ) (Q : QuiverOver (Ob Base) ℓQ)
+  (D : CartesianClosedCategory ℓD (ℓQ))
+  (↑D : Base → CartesianClosedCategory.ob D)
+  (genD : ∀ e → CartesianClosedCategory.C D
+    [ recOb Base Q D ↑D (QuiverOver.dom Q e)
+      , recOb Base Q D ↑D (QuiverOver.cod Q e) ])
   where
   private
-    module Q = ×⇒Quiver Q
-    module FREECCC = CartesianClosedCategory (FreeCartesianClosedCategory Q)
+    module Q = QuiverOver Q
+    module FREECCC =
+      CartesianClosedCategory (FreeCartesianClosedCategory Base Q)
     module D = CartesianClosedCategory D
-    ℓ = ℓ-max ℓQ ℓQ'
-    R = REN Q
+    R = REN Base Q
 
   Semantics : Functor FREECCC.C D.C
-  Semantics = rec Q D ı
+  Semantics = rec Base Q D ↑D genD
 
-  ⟦_⟧ : ∀ {Γ A} → Term Q Γ A
-    → D.C [ Semantics ⟅ contextType Q Γ ⟆ , Semantics ⟅ A ⟆ ]
+  ⟦_⟧ : ∀ {Γ A} → Term Base Q Γ A
+    → D.C [ Semantics ⟅ contextType Base Q Γ ⟆ , Semantics ⟅ A ⟆ ]
   ⟦ t ⟧ = Semantics ⟪ t ⟫
 
   CartesianSemantics : CartesianFunctor FREECCC.CC D.C
@@ -89,7 +92,7 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ')
   SemanticsPreservesTerminal = D.term .UniversalElement.universal
 
   SemanticsPreservesExponentials :
-    preservesExponentials (FreeCartesianClosedCategory Q) D.CC
+    preservesExponentials (FreeCartesianClosedCategory Base Q) D.CC
       CartesianSemantics
   SemanticsPreservesExponentials A B = veryStrictlyPreservesUniversalElement
     (ExponentialComparison Semantics (λ Γ → FREECCC.bp (Γ , A))
@@ -108,53 +111,66 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ')
     module ×A = BinProductNotation
       (D.bp (SemanticExponential .UniversalElement.vertex , Semantics ⟅ A ⟆))
 
-  open NerveGlue Q D.CC CartesianSemantics public
-  open NerveReify Q D.CC CartesianSemantics SemanticsPreservesTerminal
+  open NerveGlue Base Q D.CC CartesianSemantics public
+  open NerveReify Base Q D.CC CartesianSemantics SemanticsPreservesTerminal
     SemanticsPreservesExponentials public
 
-  logicalRelation : Interpᴰ Q NerveMotive
-    → Section (NerveFunctor .fst) (GENELT (PresheafCategory R ℓ))
-  logicalRelation = elimLocalComma Q (𝓟-CC R ℓQ') Id NerveFunctor
-    IdentityAdjunction (Pullbacks𝓟 R _) (SliceExponentials𝓟 R ℓQ')
-    (SliceExponentials→DependentProducts _ (Pullbacks𝓟 R _)
-      (SliceExponentials𝓟 R ℓQ'))
+  module _
+    (↑ᴰ : ∀ o → CartesianClosedCategoryᴰ.Cᴰ.ob[_] NerveMotive (↑ o)) where
+    Invariant : ∀ A → D.C [ Semantics ⟅ ⊤ ⟆ , Semantics ⟅ A ⟆ ] → Type ℓQ
+    Invariant A d = fiber (obᴰ Base Q NerveMotive ↑ᴰ A .snd .N-ob ⊤) d
 
-  module _ (ıᴰ : Interpᴰ Q NerveMotive) where
-    Invariant : ∀ A → D.C [ Semantics ⟅ ⊤ ⟆ , Semantics ⟅ A ⟆ ] → Type ℓ
-    Invariant A d = fiber
-      (elimOb Q NerveMotive (Interpᴰ.ı-ob ıᴰ) A .snd .N-ob ⊤) d
+    module _
+      (genᴰ : ∀ e → CartesianClosedCategoryᴰ.Cᴰ.Hom[_][_,_] NerveMotive (gen e)
+        (obᴰ Base Q NerveMotive ↑ᴰ (QuiverOver.dom Q e))
+        (obᴰ Base Q NerveMotive ↑ᴰ (QuiverOver.cod Q e))) where
+      logicalRelation : Section (NerveFunctor .fst)
+        (GENELT (PresheafCategory R ℓQ))
+      logicalRelation = elimLocal Base Q NerveFunctor
+        (CartesianClosedCategoryⱽComma (𝓟-CC R ℓQ) Id IdentityAdjunction
+          (Pullbacks𝓟 R _) (SliceExponentials𝓟 R ℓQ)
+          (SliceExponentials→DependentProducts _ (Pullbacks𝓟 R _)
+            (SliceExponentials𝓟 R ℓQ)))
+        ↑ᴰ genᴰ
 
-    invariant : ∀ {A} (t : Term Q ⊤ A) → Invariant A ⟦ t ⟧
-    invariant t .fst = logicalRelation ıᴰ .F-homᴰ t .fst .N-ob ⊤ D.id
-    invariant t .snd =
-      (λ i → logicalRelation ıᴰ .F-homᴰ t .snd i .N-ob ⊤ D.id)
-      ∙ D.⟨ D.𝟙extensionality ⟩⋆⟨ refl ⟩ ∙ D.⋆IdL _
+      invariant : ∀ {A} (t : Term Base Q ⊤ A) → Invariant A ⟦ t ⟧
+      invariant t .fst = logicalRelation .F-homᴰ t .fst .N-ob ⊤ D.id
+      invariant t .snd =
+        (λ i → logicalRelation .F-homᴰ t .snd i .N-ob ⊤ D.id)
+        ∙ D.⟨ D.𝟙extensionality ⟩⋆⟨ refl ⟩ ∙ D.⋆IdL _
 
   definable : ∀ A (d : D.C [ Semantics ⟅ ⊤ ⟆ , Semantics ⟅ A ⟆ ])
-    → Invariant normalFormInterpretation A d
-    → Σ[ t ∈ Nf Q ⊤ A ] ⟦ ⌈_⌉ Q t ⟧ ≡ d
+    → Invariant (λ o → Nf[ ↑ o ]) A d
+    → Σ[ t ∈ Nf Base Q ⊤ A ] ⟦ ⌈_⌉ Base Q t ⟧ ≡ d
   definable A d (z , p) =
     reify A .fst .N-ob ⊤ z , quoteNf≡ A (Gl A) (reify A) {⊤} z ∙ p
 
-module _ (Q : ×⇒Quiver ℓQ ℓQ')
-  (ı : Interpᴰ Q (weakenCCC (FreeCartesianClosedCategory Q)
-    (SETCCC {ℓ-max ℓQ ℓQ'})))
+module _ (Base : Type ℓQ) (Q : QuiverOver (Ob Base) ℓQ)
+  (↑D : Base → hSet ℓQ)
+  (genD : ∀ e → SET ℓQ [ recOb Base Q SETCCC ↑D (QuiverOver.dom Q e)
+    , recOb Base Q SETCCC ↑D (QuiverOver.cod Q e) ])
   where
-  definableSET : ∀ A (d : ⟨ Semantics Q SETCCC ı ⟅ A ⟆ ⟩)
-    → Invariant Q SETCCC ı (normalFormInterpretation Q SETCCC ı) A (λ _ → d)
-    → Σ[ t ∈ Nf Q ⊤ A ] ⟦_⟧ Q SETCCC ı (⌈_⌉ Q t) ≡ (λ _ → d)
-  definableSET A d = definable Q SETCCC ı A (λ _ → d)
+  definableSET : ∀ A (d : ⟨ Semantics Base Q SETCCC ↑D genD ⟅ A ⟆ ⟩)
+    → Invariant Base Q SETCCC ↑D genD (λ o → Nf[_] Base Q SETCCC ↑D genD (↑ o))
+      A (λ _ → d)
+    → Σ[ t ∈ Nf Base Q ⊤ A ] ⟦_⟧ Base Q SETCCC ↑D genD (⌈_⌉ Base Q t) ≡
+      (λ _ → d)
+  definableSET A d = definable Base Q SETCCC ↑D genD A (λ _ → d)
 
-module _ (Q : ×⇒Quiver ℓQ ℓQ')
-  (W : Category (ℓ-max ℓQ ℓQ') (ℓ-max ℓQ ℓQ'))
-  (ı : Interpᴰ Q (weakenCCC (FreeCartesianClosedCategory Q)
-    (𝓟-CCC W (ℓ-max ℓQ ℓQ'))))
+module _ (Base : Type ℓQ) (Q : QuiverOver (Ob Base) ℓQ)
+  (W : Category ℓQ ℓQ)
+  (↑D : Base → CartesianClosedCategory.ob (𝓟-CCC W ℓQ))
+  (genD : ∀ e → CartesianClosedCategory.C (𝓟-CCC W ℓQ)
+    [ recOb Base Q (𝓟-CCC W ℓQ) ↑D (QuiverOver.dom Q e)
+    , recOb Base Q (𝓟-CCC W ℓQ) ↑D (QuiverOver.cod Q e) ])
   where
   private
-    D = 𝓟-CCC W (ℓ-max ℓQ ℓQ')
+    D = 𝓟-CCC W ℓQ
     module D = CartesianClosedCategory D
 
-  definable𝓟 : ∀ A (d : D.C [ Semantics Q D ı ⟅ ⊤ ⟆ , Semantics Q D ı ⟅ A ⟆ ])
-    → Invariant Q D ı (normalFormInterpretation Q D ı) A d
-    → Σ[ t ∈ Nf Q ⊤ A ] ⟦_⟧ Q D ı (⌈_⌉ Q t) ≡ d
-  definable𝓟 = definable Q D ı
+  definable𝓟 : ∀ A
+    (d : D.C
+      [ Semantics Base Q D ↑D genD ⟅ ⊤ ⟆ , Semantics Base Q D ↑D genD ⟅ A ⟆ ])
+    → Invariant Base Q D ↑D genD (λ o → Nf[_] Base Q D ↑D genD (↑ o)) A d
+    → Σ[ t ∈ Nf Base Q ⊤ A ] ⟦_⟧ Base Q D ↑D genD (⌈_⌉ Base Q t) ≡ d
+  definable𝓟 = definable Base Q D ↑D genD

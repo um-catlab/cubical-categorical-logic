@@ -23,9 +23,8 @@ open import Cubical.Categories.Limits.BiCartesianClosed.Base
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.GenElt.Sets
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Forded as FreeBiCCC
-  renaming ([_,_] to [_,+_])
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Quiver
+open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Base as
+  FreeBiCCC
 open import Gluing.BiCartesianClosedCategory.BinaryLogicalRelation
 open import Gluing.BiCartesianClosedCategory.IdentityExtension
 
@@ -37,40 +36,39 @@ module _ where
     X : OB
 
   private
-    embedClosed : BiCCCExpr Empty.⊥ → BiCCCExpr OB
-    embedClosed = recBiCCCExpr λ ()
+    embedClosed : Ob Empty.⊥ → Ob OB
+    embedClosed = mapOb λ ()
 
   data MOR : Type ℓ-zero where
     init flip read : MOR
 
   open QuiverOver
 
-  FlipperQuiver : +×⇒Quiver ℓ-zero ℓ-zero
-  FlipperQuiver .+×⇒Quiver.ob = OB
-  FlipperQuiver .+×⇒Quiver.Q .mor = MOR
-  FlipperQuiver .+×⇒Quiver.Q .dom init = ⊤
-  FlipperQuiver .+×⇒Quiver.Q .cod init = ↑ X
-  FlipperQuiver .+×⇒Quiver.Q .dom flip = ↑ X
-  FlipperQuiver .+×⇒Quiver.Q .cod flip = ↑ X
-  FlipperQuiver .+×⇒Quiver.Q .dom read = ↑ X
-  FlipperQuiver .+×⇒Quiver.Q .cod read = ⊤ + ⊤
+  FlipperQuiver : QuiverOver (Ob OB) ℓ-zero
+  FlipperQuiver .mor = MOR
+  FlipperQuiver .dom init = ⊤
+  FlipperQuiver .cod init = ↑ X
+  FlipperQuiver .dom flip = ↑ X
+  FlipperQuiver .cod flip = ↑ X
+  FlipperQuiver .dom read = ↑ X
+  FlipperQuiver .cod read = ⊤ + ⊤
 
   private
     module FREE =
       BiCartesianClosedCategory
-        (FreeBiCartesianClosedCategory FlipperQuiver)
+        (FreeBiCartesianClosedCategory OB FlipperQuiver)
 
   InterpBoolData :
-    Interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
+    Interpretation OB FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
   InterpBoolData =
-    FreeBiCCC.mkElimInterpᴰ (λ{X → Bool , isSetBool})
+    (λ{X → Bool , isSetBool}) ,
         λ {init → λ _ → true
          ; flip → not
          ; read → if_then inl _ else inr _}
 
   InterpBool : CartesianFunctor FREE.CC (SET _)
   InterpBool =
-    interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
+    interpretation OB FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpBoolData
 
   even : ℕ → Lift ℓ-zero Unit ⊎ Lift ℓ-zero Unit
@@ -87,22 +85,22 @@ module _ where
   evenb-suc (suc (suc n)) = evenb-suc n
 
   InterpNatData :
-    Interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
+    Interpretation OB FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
   InterpNatData =
-    FreeBiCCC.mkElimInterpᴰ
-      (λ {X  → ℕ , isSetℕ })
+    (λ {X  → ℕ , isSetℕ }) ,
       λ {init → λ _ → zero
         ; flip → suc
         ; read → even}
 
   InterpNat : CartesianFunctor FREE.CC (SET _)
   InterpNat =
-    interpretation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
+    interpretation OB FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpNatData
 
   BoolNatPointwise : CartesianFunctor FREE.CC (SET ℓ-zero)
   BoolNatPointwise =
-    pointwise FlipperQuiver SETBiCCC SETGenEltBCCCⱽ InterpBoolData InterpNatData
+    pointwise OB FlipperQuiver SETBiCCC SETGenEltBCCCⱽ InterpBoolData
+      InterpNatData
 
   BoolNatRelationOb : ∀ o → Categoryᴰ.ob[ GENELT (SET ℓ-zero) ]
     (BoolNatPointwise .fst .F-ob (↑ o))
@@ -110,59 +108,59 @@ module _ where
 
   readRelation : ∀ n →
     fiber
-      (FreeBiCCC.elimOb FlipperQuiver
-        (FreeBiCCC.elimLocalMotive FlipperQuiver BoolNatPointwise
+      (FreeBiCCC.obᴰ OB FlipperQuiver
+        (FreeBiCCC.elimLocalMotive OB FlipperQuiver BoolNatPointwise
           SETGenEltBCCCⱽ)
         BoolNatRelationOb
-        (+×⇒Quiver.cod FlipperQuiver read) .snd)
-      (BoolNatPointwise .fst .F-hom (↑ₑ FlipperQuiver read) (evenb n , n))
+        (QuiverOver.cod FlipperQuiver read) .snd)
+      (BoolNatPointwise .fst .F-hom (gen read) (evenb n , n))
   readRelation zero = inl (tt* , lift tt) , refl
   readRelation (suc zero) = inr (tt* , lift tt) , refl
   readRelation (suc (suc n)) = readRelation n
 
   BoolNatRelationGenerators :
-    LogicalRelationGenerators FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
+    LogicalRelationGenerators OB FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpBoolData InterpNatData
   BoolNatRelationGenerators =
-    FreeBiCCC.mkElimInterpᴰ BoolNatRelationOb
+    BoolNatRelationOb ,
       λ { init → (λ _ → zero) , refl
         ; flip → suc , funExt λ n → ΣPathP (evenb-suc n , refl)
         ; read →
           (λ n → readRelation n .fst) , funExt λ n → readRelation n .snd }
 
   FlipperLogicalRelation =
-    logicalRelation FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
+    logicalRelation OB FlipperQuiver SETBiCCC SETGenEltBCCCⱽ
       InterpBoolData InterpNatData BoolNatRelationGenerators
 
   infix 4 _≈_
-  _≈_ : ∀ {A : BiCCCExpr Empty.⊥} →
+  _≈_ : ∀ {A : Ob Empty.⊥} →
     InterpBool .fst .F-ob (embedClosed A) .fst →
     InterpNat .fst .F-ob (embedClosed A) .fst →
     Type
   _≈_ {A = A} x y =
     PathP
       (λ i →
-        closedInterpretation≡ FlipperQuiver
+        closedInterpretation≡ OB FlipperQuiver
           InterpBoolData InterpNatData BoolNatRelationGenerators A i)
       x y
 
   flipper-representation-independence :
-    (A B : BiCCCExpr Empty.⊥)
+    (A B : Ob Empty.⊥)
       (client : FREE.C [ embedClosed A , embedClosed B ]) →
     _≈_ {A = A ⇒ B}
       (InterpBool .fst .F-hom client)
       (InterpNat .fst .F-hom client)
   flipper-representation-independence A B client =
     funExtDep λ {x} {y} p →
-      identityExtensionHom FlipperQuiver
+      identityExtensionHom OB FlipperQuiver
         InterpBoolData InterpNatData BoolNatRelationGenerators
         A B client x y p
 
   private
     module Examples where
-      client : Expr FlipperQuiver ⊤ (⊤ + ⊤)
-      client = (↑ₑ FlipperQuiver init ⋆ₑ ↑ₑ FlipperQuiver flip)
-        ⋆ₑ ↑ₑ FlipperQuiver read
+      client : Hom OB FlipperQuiver ⊤ (⊤ + ⊤)
+      client = (gen init ⋆ gen flip)
+        ⋆ gen read
 
       _ : Sum.rec (λ _ → true) (λ _ → false)
         (FlipperLogicalRelation .F-homᴰ client .fst (tt* , tt*))

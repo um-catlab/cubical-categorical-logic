@@ -8,8 +8,7 @@ open import Cubical.Foundations.Prelude
 import Cubical.Data.Bool
 open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; _·_; _≡ᵇ_)
 open import Cubical.Data.List using (List; []; _∷_)
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Quiver
-  hiding (_+_)
+import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Base as Free
 open import Gluing.Bench.Reference
 open import Gluing.Bench.BiCartesianClosedCategory.Base
 open import Gluing.Bench.BiCartesianClosedCategory.Circuits hiding (tests)
@@ -19,27 +18,27 @@ open import Gluing.Bench.BiCartesianClosedCategory.Arithmetic hiding (tests)
 -- with two subtrees (true is addition, false multiplication)
 ExprTree : ℕ → ℕ → Ob
 ExprTree n zero = Word n
-ExprTree n (suc d) = Word n BiCCCExpr.+ (Bit × (ExprTree n d × ExprTree n d))
+ExprTree n (suc d) = Word n Free.+ (Bit × (ExprTree n d × ExprTree n d))
 
 -- the interpreter
 evaluateTree : ∀ n d → E (ExprTree n d) (Word n)
-evaluateTree n zero = idₑ'
+evaluateTree n zero = id
 evaluateTree n (suc d) =
-  [ idₑ'
-  , letE (π₂' ⋆ₑ π₁' ⋆ₑ evaluateTree n d)
-    (letE (π₁' ⋆ₑ π₂' ⋆ₑ π₂' ⋆ₑ evaluateTree n d)
-    (if π₁' ⋆ₑ π₁' ⋆ₑ π₁' then apply2 (wordAdd n) v1 v0
+  ⦅ id
+  , letE (π₂ ⋆ π₁ ⋆ evaluateTree n d)
+    (letE (π₁ ⋆ π₂ ⋆ π₂ ⋆ evaluateTree n d)
+    (if π₁ ⋆ π₁ ⋆ π₁ then apply2 (wordAdd n) v1 v0
       else apply2 (wordMultiply n) v1 v0))
-  ]'
+  ⦆
 
 -- a pseudo-random tree generated from the seed s
 sampleTree : ∀ n d → ℕ → E ⊤ (ExprTree n d)
 sampleTree n zero s = quoteWord n (s + 3)
 sampleTree n (suc d) s =
-  Cubical.Data.Bool.if s ≡ᵇ 5 then quoteWord n 200 ⋆ₑ σ₁'
+  Cubical.Data.Bool.if s ≡ᵇ 5 then quoteWord n 200 ⋆ ι₁
   else ⟨ quoteBit (odd (half s))
        , ⟨ sampleTree n d (2 · s + 1)
-         , sampleTree n d (2 · s + 2) ⟩' ⟩' ⋆ₑ σ₂'
+         , sampleTree n d (2 · s + 2) ⟩ ⟩ ⋆ ι₂
 
 -- reference value of sampleTree d s on ℕ
 sampleTreeValue : ℕ → ℕ → ℕ
@@ -52,7 +51,7 @@ sampleTreeValue (suc d) s =
 -- the interpreter run by canonicity on a sample tree
 sampleTreeResult : ∀ n d → ℕ → ℕ
 sampleTreeResult n d s =
-  canonicalWord n (sampleTree n d s ⋆ₑ evaluateTree n d)
+  canonicalWord n (sampleTree n d s ⋆ evaluateTree n d)
 
 tests : List Test
 tests =

@@ -5,7 +5,7 @@ module Gluing.Bench.BiCartesianClosedCategory.Arithmetic where
 -- overflow-checked sum returning an optional word.
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Structure
+open import Cubical.Foundations.Structure hiding (⟨_⟩)
 open import Agda.Builtin.FromNat
 import Cubical.Data.Bool
 open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; _·_; _<ᵇ_)
@@ -13,9 +13,8 @@ open import Cubical.Data.List using (List; []; _∷_; foldr)
 open import Cubical.Data.Maybe using (Maybe; just; nothing)
 open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Quiver
-  hiding (_+_)
-open import Gluing.BiCartesianClosedCategory.BoolNatCanonicity.Forded
+import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Base as Free
+open import Gluing.BiCartesianClosedCategory.BoolNatCanonicity
 open import Gluing.Bench.Reference
 open import Gluing.Bench.BiCartesianClosedCategory.Base
 open import Gluing.Bench.BiCartesianClosedCategory.Circuits hiding (tests)
@@ -24,35 +23,35 @@ open Section
 
 -- the all-zero word
 zeroWord : ∀ {Γ} n → E Γ (Word n)
-zeroWord zero = !ₑ'
-zeroWord (suc n) = ⟨ fls , zeroWord n ⟩'
+zeroWord zero = !
+zeroWord (suc n) = ⟨ fls , zeroWord n ⟩
 
 -- drop the most significant bit
 truncateWord : ∀ n → E (Word (suc n)) (Word n)
-truncateWord zero = !ₑ'
-truncateWord (suc n) = ⟨ π₁' , π₂' ⋆ₑ truncateWord n ⟩'
+truncateWord zero = !
+truncateWord (suc n) = ⟨ π₁ , π₂ ⋆ truncateWord n ⟩
 
 -- shift-and-add multiplication modulo 2ⁿ
 wordMultiply : ∀ n → E (Word n × Word n) (Word n)
-wordMultiply zero = !ₑ'
+wordMultiply zero = !
 wordMultiply (suc n) =
-  letE π₁' (letE (π₁' ⋆ₑ π₂')
-  (letE (apply2 (wordMultiply n) (v1 ⋆ₑ π₂') (v0 ⋆ₑ truncateWord n))
+  letE π₁ (letE (π₁ ⋆ π₂)
+  (letE (apply2 (wordMultiply n) (v1 ⋆ π₂) (v0 ⋆ truncateWord n))
   (apply2 (wordAdd (suc n))
-    (if v2 ⋆ₑ π₁' then v1 else zeroWord (suc n)) ⟨ fls , v0 ⟩')))
+    (if v2 ⋆ π₁ then v1 else zeroWord (suc n)) ⟨ fls , v0 ⟩)))
 
 -- an optional value
 Option : Ob → Ob
-Option A = ⊤ BiCCCExpr.+ A
+Option A = ⊤ Free.+ A
 
 -- add the list onto acc, returning nothing on overflow
 checkedSum : ∀ {Γ} n → E Γ (Word n) → List ℕ → E Γ (Option (Word n))
-checkedSum n acc [] = acc ⋆ₑ σ₂'
+checkedSum n acc [] = acc ⋆ ι₂
 checkedSum n acc (x ∷ xs) =
-  letE (⟨ ⟨ acc , quoteWord n x ⟩' , fls ⟩' ⋆ₑ rippleCarryAdder n)
-  (if v0 ⋆ₑ π₂' then !ₑ' ⋆ₑ σ₁' else checkedSum n (v0 ⋆ₑ π₁') xs)
+  letE (⟨ ⟨ acc , quoteWord n x ⟩ , fls ⟩ ⋆ rippleCarryAdder n)
+  (if v0 ⋆ π₂ then ! ⋆ ι₁ else checkedSum n (v0 ⋆ π₁) xs)
 
-decodeOption : ∀ n → ⟨ S .F-obᴰ (Option (Word n)) .fst ⟩ → Maybe ℕ
+decodeOption : ∀ n → S .F-obᴰ (Option (Word n)) .fst .fst → Maybe ℕ
 decodeOption n (inl _) = nothing
 decodeOption n (inr r) = just (decodeWord n r)
 

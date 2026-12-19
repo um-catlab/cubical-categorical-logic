@@ -18,12 +18,10 @@ open import Cubical.Categories.Presheaf.Constructions.Reindex
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Limits.CartesianClosed.Base
-open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
+open import Cubical.Data.Quiver.Base using (QuiverOver)
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
-open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
-  using (_×_)
-open import
-  Cubical.Categories.Instances.Free.CartesianClosedCategory.UncurriedElim
+open import Cubical.Categories.Instances.Free.CartesianCategory.Base
+  using (↑_; ⊤; _×_)
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
@@ -33,6 +31,8 @@ open import Cubical.Categories.Presheaf.LocallyCartesianClosed
   using (Pullbacks𝓟 ; SliceExponentials𝓟)
 open import Cubical.Categories.Presheaf.CCC using (𝓟-CC)
 open import Cubical.Categories.Adjoint.Identity
+open import Cubical.Categories.Displayed.Instances.Comma.Properties using
+  (CartesianClosedCategoryⱽComma)
 open import Cubical.Categories.Limits.LocallyCartesianClosed
   using (SliceExponentials→DependentProducts)
 
@@ -41,36 +41,36 @@ open import Gluing.CartesianClosedCategory.Renamings
 open import Gluing.CartesianClosedCategory.NormalForms
 
 private
-  variable ℓQ ℓQ' ℓD : Level
+  variable ℓQ ℓD : Level
 
 open Functor
 open NatTrans
 
-module NfPresheaf (Q : ×⇒Quiver ℓQ ℓQ') where
-  NfPsh : ×⇒Quiver.obExpr Q → Presheaf (REN Q) (ℓ-max ℓQ ℓQ')
-  NfPsh A .F-ob Γ = Nf Q Γ A , isSetNf
-  NfPsh A .F-hom = renNf Q
-  NfPsh A .F-id = funExt (renNf-id Q)
-  NfPsh A .F-seq f g = funExt λ n → sym (renNf-seq Q g f n)
+module NfPresheaf (Base : Type ℓQ) (Q : QuiverOver (Ob Base) ℓQ) where
+  NfPsh : Ob Base → Presheaf (REN Base Q) (ℓQ)
+  NfPsh A .F-ob Γ = Nf Base Q Γ A , isSetNf
+  NfPsh A .F-hom = renNf Base Q
+  NfPsh A .F-id = funExt (renNf-id Base Q)
+  NfPsh A .F-seq f g = funExt λ n → sym (renNf-seq Base Q g f n)
 
-module NerveGlue (Q : ×⇒Quiver ℓQ ℓQ')
-  (D : CartesianCategory ℓD (ℓ-max ℓQ ℓQ'))
+module NerveGlue (Base : Type ℓQ) (Q : QuiverOver (Ob Base) ℓQ)
+  (D : CartesianCategory ℓD (ℓQ))
   (F : CartesianFunctor
-    (FreeCartesianClosedCategory Q .CartesianClosedCategory.CC)
+    (FreeCartesianClosedCategory Base Q .CartesianClosedCategory.CC)
     (D .CartesianCategory.C))
   where
-  open NfPresheaf Q
+  open NfPresheaf Base Q
   private
-    module Q = ×⇒Quiver Q
-    module FREECCC = CartesianClosedCategory (FreeCartesianClosedCategory Q)
+    module Q = QuiverOver Q
+    module FREECCC =
+      CartesianClosedCategory (FreeCartesianClosedCategory Base Q)
     module D = CartesianCategory D
-    ℓ = ℓ-max ℓQ ℓQ'
-    R = REN Q
-    module GenElt = Categoryᴰ (GENELT (PresheafCategory R ℓ))
+    R = REN Base Q
+    module GenElt = Categoryᴰ (GENELT (PresheafCategory R ℓQ))
 
-  NerveFunctor : CartesianFunctor FREECCC.CC (PresheafCategory R ℓ)
+  NerveFunctor : CartesianFunctor FREECCC.CC (PresheafCategory R ℓQ)
   NerveFunctor = compCF {C = FREECCC.CC} {D = D}
-    (nerve (F .fst ∘F RenamingTerm Q)
+    (nerve (F .fst ∘F RenamingTerm Base Q)
     , RightAdjointProf-pres-bp _ D.bp)
     F
 
@@ -78,28 +78,29 @@ module NerveGlue (Q : ×⇒Quiver ℓQ ℓQ')
     G = NerveFunctor .fst
 
   NerveMotive :
-    CartesianClosedCategoryᴰ (FreeCartesianClosedCategory Q) _ _
-  NerveMotive = elimLocalCommaMotive Q (𝓟-CC R ℓQ') Id NerveFunctor
-    IdentityAdjunction (Pullbacks𝓟 R _) (SliceExponentials𝓟 R ℓQ')
-    (SliceExponentials→DependentProducts _ (Pullbacks𝓟 R _)
-      (SliceExponentials𝓟 R ℓQ'))
+    CartesianClosedCategoryᴰ (FreeCartesianClosedCategory Base Q) _ _
+  NerveMotive = elimLocalMotive Base Q NerveFunctor
+    (CartesianClosedCategoryⱽComma (𝓟-CC R ℓQ) Id IdentityAdjunction
+      (Pullbacks𝓟 R _) (SliceExponentials𝓟 R ℓQ)
+      (SliceExponentials→DependentProducts _ (Pullbacks𝓟 R _)
+        (SliceExponentials𝓟 R ℓQ)))
 
   private
     module Motive = CartesianClosedCategoryᴰ NerveMotive
   module GL = ChosenReindNotation
-    (reindexChosenReind (GENELTReind (PresheafCategory R ℓ)) G)
+    (reindexChosenReind (GENELTReind (PresheafCategory R ℓQ)) G)
 
-  module F⟨×⟩ (A B : Q.obExpr) = BinProductNotation
+  module F⟨×⟩ (A B : Ob Base) = BinProductNotation
     (preservesUniversalElement→UniversalElement
       (preservesBinProdCones (F .fst) A B) (FREECCC.bp (A , B)) (F .snd A B))
 
   Nf[_] : ∀ A → GenElt.ob[ G ⟅ A ⟆ ]
   Nf[ A ] .fst = NfPsh A
-  Nf[ A ] .snd .N-ob _ n = F .fst ⟪ ⌈_⌉ Q n ⟫
+  Nf[ A ] .snd .N-ob _ n = F .fst ⟪ ⌈_⌉ Base Q n ⟫
   Nf[ A ] .snd .N-hom ρ = funExt λ n →
-    cong (F .fst ⟪_⟫) (renNf-natural Q ρ n) ∙ F .fst .F-seq _ _
+    cong (F .fst ⟪_⟫) (renNf-natural Base Q ρ n) ∙ F .fst .F-seq _ _
 
-  module _ (A B : Q.obExpr) (X : GenElt.ob[ G ⟅ A ⟆ ])
+  module _ (A B : Ob Base) (X : GenElt.ob[ G ⟅ A ⟆ ])
     (Y : GenElt.ob[ G ⟅ B ⟆ ]) {Γ} where
     private
       XY : Motive.Cᴰ.ob[ A × B ]
@@ -140,7 +141,7 @@ module NerveGlue (Q : ×⇒Quiver ℓQ ℓQ')
         (sym (cong (X .snd .N-ob Γ) p) ∙ eX z)
         (sym (cong (Y .snd .N-ob Γ) q) ∙ eY z))
 
-  module _ {A B} (f : Expr Q A B) (P : GenElt.ob[ G ⟅ A ⟆ ])
+  module _ {A B} (f : Hom Base Q A B) (P : GenElt.ob[ G ⟅ A ⟆ ])
     (P' : GenElt.ob[ G ⟅ B ⟆ ]) (φ : GL.Hom[ f ][ P , P' ]) {Γ}
     (z : ⟨ P .fst .F-ob Γ ⟩) where
     quoteSquare : P' .snd .N-ob Γ (φ .fst .N-ob Γ z)
@@ -152,9 +153,9 @@ module NerveGlue (Q : ×⇒Quiver ℓQ ℓQ')
         ≡ P' .fst .F-hom ρ (φ .fst .N-ob Γ z)
     homNatural ρ = funExt⁻ (φ .fst .N-hom ρ) z
 
-  module _ (A : Q.obExpr) (P : GenElt.ob[ G ⟅ A ⟆ ])
-    (φ : GL.Hom[ idₑ {Γ = A} ][ P , Nf[ A ] ])
+  module _ (A : Ob Base) (P : GenElt.ob[ G ⟅ A ⟆ ])
+    (φ : GL.Hom[ id {A = A} ][ P , Nf[ A ] ])
     {Γ} (z : ⟨ P .fst .F-ob Γ ⟩) where
-    quoteNf≡ : F .fst ⟪ ⌈_⌉ Q (φ .fst .N-ob Γ z) ⟫ ≡ P .snd .N-ob Γ z
-    quoteNf≡ = quoteSquare (idₑ {Γ = A}) P Nf[ A ] φ {Γ} z
+    quoteNf≡ : F .fst ⟪ ⌈_⌉ Base Q (φ .fst .N-ob Γ z) ⟫ ≡ P .snd .N-ob Γ z
+    quoteNf≡ = quoteSquare (id {A = A}) P Nf[ A ] φ {Γ} z
       ∙ cong (P .snd .N-ob Γ z D.⋆_) (F .fst .F-id) ∙ D.⋆IdR _

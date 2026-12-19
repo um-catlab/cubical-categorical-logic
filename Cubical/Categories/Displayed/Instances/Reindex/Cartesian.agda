@@ -239,12 +239,14 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     module Dᴰ = CartesianCategoryⱽ Dᴰ
 
   CartesianCategoryⱽReindex : CartesianCategoryⱽ C ℓDᴰ ℓDᴰ'
-  CartesianCategoryⱽReindex =
-    cartesiancategoryⱽ
-      (reindexChosenReind Dᴰ.chosenReindCᴰ F)
-      (TerminalsⱽReindex Dᴰ.chosenReindCᴰ F Dᴰ.termⱽ)
-      (BinProductsⱽReindex Dᴰ.chosenReindCᴰ F Dᴰ.bpⱽ)
-      (isFibrationReindex Dᴰ.chosenReindCᴰ F Dᴰ.cartesianLifts)
+  CartesianCategoryⱽReindex .CartesianCategoryⱽ.chosenReindCᴰ =
+    reindexChosenReind Dᴰ.chosenReindCᴰ F
+  CartesianCategoryⱽReindex .CartesianCategoryⱽ.termⱽ =
+    TerminalsⱽReindex Dᴰ.chosenReindCᴰ F Dᴰ.termⱽ
+  CartesianCategoryⱽReindex .CartesianCategoryⱽ.bpⱽ =
+    BinProductsⱽReindex Dᴰ.chosenReindCᴰ F Dᴰ.bpⱽ
+  CartesianCategoryⱽReindex .CartesianCategoryⱽ.cartesianLifts =
+    isFibrationReindex Dᴰ.chosenReindCᴰ F Dᴰ.cartesianLifts
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ') (F : Functor C D)

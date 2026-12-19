@@ -11,10 +11,9 @@ open import Cubical.Data.List as List hiding ([_])
 open import Cubical.Data.Nat as Nat
 open import Cubical.Data.Bool as Bool
 open import Cubical.Data.Sum as Sum
-open import Cubical.Data.Empty as Empty
 open import Cubical.Data.Unit as Unit
-open import Cubical.Data.W.Indexed
 open import Cubical.Relation.Nullary hiding (⟪_⟫)
+open import Cubical.Reflection.DataEquiv
 
 open import Cubical.Categories.Category renaming (isIso to isIsoC)
 open import Cubical.Categories.Functor
@@ -47,6 +46,12 @@ module Normalization (Q : Quiver ℓC ℓC') where
          → ∀ {e} → NormalForm e
          → NormalForm ((η Q <$g> gen) ∘⟨ FQ ⟩ e)
     nil  : NormalForm FQ.id
+
+  unquoteDecl NFShape NFPosition NFIW NFIsoIW =
+    declareDataIsoIW' NFShape NFPosition NFIW NFIsoIW (quote NormalForm)
+
+  unquoteDecl isSetNormalFormIW =
+    declareDataIsSet' isSetNormalFormIW (quote NormalForm) (quote NFIsoIW)
 
   forget : ∀ {o1 o2} {e} → NormalForm {o1}{o2} e → List (Q .snd .mor)
   forget (cons gen fA) = gen ∷ forget fA
@@ -94,64 +99,10 @@ module Normalization (Q : Quiver ℓC ℓC') where
     -- | Hot take? We shouldn't bother with this, we should just
     -- | truncate NF to be a Set
 
-    -- | I think someone made a macro for this in the 1lab recently?
     isSetNormalForm : ∀ {o1 o2 e} → isSet (NormalForm {o1} {o2} e)
-    isSetNormalForm {o1}{o2}{e} = isSetRetract {B = IW S P inX (o2 , e)}
-      encode
-      decode
-      retracts
-      (isOfHLevelSuc-IW 1 isSetS _)
-      where
-        -- The Index
-        X = Σ[ o ∈ Q .fst ] FQ [ o1 , o ]
-        -- The data in the constructors besides subtrees
-        S : X → Type _
-        S x =
-          -- nil
-          ((o1 , FQ.id) ≡ x)
-          ⊎ -- cons
-          (Σ[ gen ∈ Q .snd .mor ] Σ[ e' ∈ FQ [ o1 , Q .snd .dom gen ] ]
-            (Q .snd .cod gen , ((η Q <$g> gen) ∘⟨ FQ ⟩ e')) ≡ x)
-        -- The type of subtrees of a constructor
-        P : (x : X) → S x → Type _
-        P _ = Sum.rec (λ _ → ⊥) (λ _ → Unit)
-        -- The index of the subtrees
-        inX : ∀ x (s : S x) → P x s → X
-        inX x = Sum.elim
-          (λ _ → Empty.elim)
-          λ (gen , (e' , _)) tt →
-            (Q .snd .dom gen , e')
-
-        W : (o : Q .fst) (e : FQ [ o1 , o ]) → Type _
-        W = λ o e → IW S P inX (o , e)
-
-        encode : ∀ {o2}{e} → NormalForm e → W o2 e
-        encode nil = node (inl refl) Empty.elim
-        encode (cons gen {e'} l) = node (inr (gen , (e' , refl))) λ _ → encode l
-
-        decode : ∀ {o2}{e} → W o2 e → NormalForm e
-        decode (node (inl p) subtree) =
-          subst (λ (o , e) → NormalForm e) p NormalForm.nil
-        decode (node (inr (gen , (e' , q))) subtree) =
-          subst (λ (o , e) → NormalForm e) q
-            (cons gen {e = e'} (decode (subtree tt)))
-
-        retracts : ∀ {o2}{e} → (nf : NormalForm {o2 = o2} e)
-                 → decode (encode nf) ≡ nf
-        retracts nil = transportRefl nil
-        retracts (cons gen nf) =
-          transportRefl (cons gen (decode (encode nf)))
-          ∙ cong (cons gen) (retracts nf)
-
-        isSetS : ∀ x → isSet (S x)
-        isSetS x =
-          isSet⊎
-            (isOfHLevelPath 2 (isSetΣ isSetOb λ _ → FQ.isSetHom) _ _)
-            (isSetΣ isSetMor
-              (λ _ → isSetΣ
-                FQ.isSetHom
-                (λ _ → isOfHLevelPath 2
-                  (isSetΣ isSetOb (λ _ → FQ.isSetHom)) _ _)))
+    isSetNormalForm =
+      isSetNormalFormIW isSetOb (λ _ → FQ.isSetHom)
+        isSetMor (λ gen → FQ.isSetHom)
 
     -- The main theorem/construction
     normalize : ∀ {o1 o2} (e : FQ [ o1 , o2 ])

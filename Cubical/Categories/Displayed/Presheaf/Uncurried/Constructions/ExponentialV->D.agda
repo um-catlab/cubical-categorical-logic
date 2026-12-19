@@ -230,10 +230,17 @@ module _
         (λ {(Γ , Γᴰ , f)} _ → ⇒ⱽᴰ-square-isoᴰ Γ Γᴰ f)
         λ {(Δ , Δᴰ , f) (Γ , Γᴰ , g) _ _ (γ , γᴰ , γg≡f)}  _ → ⇒ⱽᴰ-square-nat (Δ , Δᴰ , f) (Γ , Γᴰ , g) (γ , γᴰ , γg≡f))
       λ (Γ , Γᴰ , f) → C.⋆IdL _
-    ∀+Expⱽ+lifts⇒Expᴰ : Exponentialᴰ Cᴰ (A , ×A) (Aᴰ , ×Aᴰ) Bᴰ A⇒B
-    ∀+Expⱽ+lifts⇒Expᴰ =
-      Representableⱽ→UniversalElementᴰ Cᴰ _ _ (Cᴰ.homReindOver (λ g → g)) _ $
+    ∀+Expⱽ+lifts⇒Representableⱽ : Representableⱽ Cᴰ (A⇒B .vertex)
+      (reindPshᴰNatTrans
+        (yoRec (((C [-, A ]) , ×A) ⇒PshSmall (C [-, B ])) (A⇒B .element))
+        (ExponentialᴰSpec Cᴰ (A , ×A) (Aᴰ , ×Aᴰ) Bᴰ A⇒B))
+    ∀+Expⱽ+lifts⇒Representableⱽ =
         ∀⟨Aᴰ[π₂]⇒Bᴰ[app]⟩ ◁PshIsoⱽ
         reindPshIso _ (Aᴰ[π₂]⇒Bᴰ[app] .snd
           ⋆PshIso reindPshIso _ (Bᴰ[app] .snd) ⋆PshIso (reindPsh∘F≅ _ _ _))
         ⋆PshIso reindPsh-square _ _ _ _ (Cᴰ [-][-, Bᴰ ]) ⇒ⱽᴰ-square
+
+    ∀+Expⱽ+lifts⇒Expᴰ : Exponentialᴰ Cᴰ (A , ×A) (Aᴰ , ×Aᴰ) Bᴰ A⇒B
+    ∀+Expⱽ+lifts⇒Expᴰ =
+      Representableⱽ→UniversalElementᴰ Cᴰ _ _ (Cᴰ.homReindOver (λ g → g)) _
+        ∀+Expⱽ+lifts⇒Representableⱽ

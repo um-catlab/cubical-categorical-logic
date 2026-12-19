@@ -4,9 +4,12 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
 
+open import Cubical.Data.Bool.Base
 open import Cubical.Data.Empty as ⊥
 open import Cubical.Data.List
 open import Cubical.Data.List.Dependent
+open import Cubical.Data.Maybe.Base
+open import Cubical.Data.Nat.Base
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
 
@@ -110,3 +113,35 @@ module _ {A : Type ℓ} {B : Type ℓ'} (f : A → B) where
     isom .inv = from bs
     isom .sec = to-from bs
     isom .ret (as , c) = from-to as bs c
+
+lookupMaybe : ∀ {A : Type ℓ} → ℕ → List A → Maybe A
+lookupMaybe zero [] = nothing
+lookupMaybe zero (x ∷ xs) = just x
+lookupMaybe (suc n) [] = nothing
+lookupMaybe (suc n) (x ∷ xs) = lookupMaybe n xs
+
+any : ∀ {A : Type ℓ} → (A → Bool) → List A → Bool
+any p = foldr (λ x → p x or_) false
+
+count : ∀ {A : Type ℓ} → (A → Bool) → List A → ℕ
+count p = foldr (λ x n → if p x then suc n else n) zero
+
+range : ℕ → List ℕ
+range zero = []
+range (suc n) = zero ∷ map suc (range n)
+
+memberBy : ∀ {A : Type ℓ} → (A → A → Bool) → A → List A → Bool
+memberBy eq x = any (eq x)
+
+unionBy : ∀ {A : Type ℓ} → (A → A → Bool) → List A → List A → List A
+unionBy eq xs [] = xs
+unionBy eq xs (y ∷ ys) with memberBy eq y xs
+... | true = unionBy eq xs ys
+... | false = unionBy eq (xs ∷ʳ y) ys
+
+traverseMaybe : ∀ {A : Type ℓ} {B : Type ℓ'} → (A → Maybe B) → List A
+  → Maybe (List B)
+traverseMaybe f [] = just []
+traverseMaybe f (x ∷ xs) with f x | traverseMaybe f xs
+... | just y | just ys = just (y ∷ ys)
+... | _ | _ = nothing

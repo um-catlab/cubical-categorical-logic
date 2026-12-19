@@ -21,7 +21,7 @@ open import Cubical.Categories.UnderlyingGraph hiding (Interp)
 open import Cubical.Categories.Instances.Sets
 open import Cubical.Categories.Instances.TotalCategory
 open import Cubical.Categories.Instances.Sets.More
-open import Cubical.Categories.Instances.Free.Category.Forded as Free
+open import Cubical.Categories.Instances.Free.Category.Generated as Free
 
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.GenElt.Base
@@ -29,7 +29,7 @@ open import Cubical.Categories.Displayed.Instances.GenElt.Sets
 
 open import Gluing.Canonicity
 
-open Category
+open Category hiding (_⋆_; id; ⋆IdL; ⋆IdR; ⋆Assoc; isSetHom)
 open Section
 open QuiverOver
 
@@ -40,37 +40,36 @@ module _ where
   data MOR : Type ℓ-zero where
     tr fl ze su : MOR
 
-  QUIVER : Quiver ℓ-zero ℓ-zero
-  QUIVER .fst = OB
-  QUIVER .snd .mor = MOR
-  QUIVER .snd .dom tr = ⊤
-  QUIVER .snd .dom fl = ⊤
-  QUIVER .snd .dom ze = ⊤
-  QUIVER .snd .dom su = nat
-  QUIVER .snd .cod tr = bool
-  QUIVER .snd .cod fl = bool
-  QUIVER .snd .cod ze = nat
-  QUIVER .snd .cod su = nat
+  QUIVER : QuiverOver (Ob OB) ℓ-zero
+  QUIVER .mor = MOR
+  QUIVER .dom tr = ⊤
+  QUIVER .dom fl = ⊤
+  QUIVER .dom ze = ⊤
+  QUIVER .dom su = nat
+  QUIVER .cod tr = bool
+  QUIVER .cod fl = bool
+  QUIVER .cod ze = nat
+  QUIVER .cod su = nat
 
   private
-    FQ = FreeCat QUIVER
+    FQ = FreeCat OB QUIVER
     module FQ = Category FQ
 
   [bool] : Type _
   [bool] = FQ [ ⊤ , bool ]
 
   [t] [f] : [bool]
-  [t] = ⇑ QUIVER tr
-  [f] = ⇑ QUIVER fl
+  [t] = gen tr
+  [f] = gen fl
 
   [nat] : Type _
   [nat] = FQ [ ⊤ , nat ]
 
   [ze] : [nat]
-  [ze] = ⇑ QUIVER ze
+  [ze] = gen ze
 
   [su] : FQ [ nat , nat ]
-  [su] = ⇑ QUIVER su
+  [su] = gen su
 
   ＂_＂ : ℕ → [nat]
   ＂ zero ＂ = [ze]
@@ -88,14 +87,13 @@ module _ where
   quoteCanonicalForm {nat} n = ＂ n ＂
 
   S : Section (FQ [ ⊤ ,-]) (GENELT (SET ℓ-zero))
-  S = elimLocalComma QUIVER Id (FQ [ ⊤ ,-]) (record
-    { _$gᴰ_ = λ o → CanonicalForm o , quoteCanonicalForm
-    ; _<$g>ᴰ_ = λ
-      { tr → (λ _ → true) , funExt λ _ → sym $ FQ.⋆IdL _
+  S = elimLocalComma OB QUIVER Id (FQ [ ⊤ ,-])
+    (λ o → CanonicalForm o , quoteCanonicalForm)
+    λ { tr → (λ _ → true) , funExt λ _ → sym $ FQ.⋆IdL _
       ; fl → (λ _ → false) , funExt λ _ → sym $ FQ.⋆IdL _
       ; ze → (λ _ → 0), funExt λ _ → sym $ FQ.⋆IdL _
       ; su → suc , funExt λ f → refl
-      } })
+      }
 
   can : ∀ {o} (e : FQ [ ⊤ , o ]) → fiber (quoteCanonicalForm {o}) e
   can e = canonicalize ⊤ S (_ , refl) e

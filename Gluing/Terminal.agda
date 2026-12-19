@@ -20,12 +20,10 @@ open import Cubical.Relation.Nullary hiding (⟪_⟫)
 open import Cubical.Categories.Category renaming (isIso to isIsoC)
 open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Functor
-open import Cubical.Categories.Instances.Free.CategoryWithTerminal as Free
+open import Cubical.Categories.Instances.Free.CategoryWithTerminal.Base as Free
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
-open import Cubical.Categories.Adjoint.Identity
-open import Cubical.Categories.Displayed.Limits.Terminal
-open import Cubical.Categories.Displayed.Presheaf.Representable
+open import Cubical.Categories.Displayed.Limits.CartesianV'
 open import Cubical.Categories.Displayed.Instances.GenElt.Base
 open import Cubical.Categories.Displayed.Instances.GenElt.Sets
 open import Cubical.Categories.Instances.Sets
@@ -33,22 +31,10 @@ open import Cubical.Categories.Instances.Sets.Properties
 
 open import Gluing.Canonicity
 
-open Category
+open Category hiding (_⋆_; id; ⋆IdL; ⋆IdR; ⋆Assoc; isSetHom)
 open Section
 private
   variable ℓC ℓC' : Level
-
-module _ {C : Category ℓC ℓC'} (x : C .ob) where
-  open UniversalElementⱽ
-
-  TerminalⱽGENELT : Terminalⱽ (GENELT C) x
-  TerminalⱽGENELT .vertexⱽ = x , C .id
-  TerminalⱽGENELT .elementⱽ = tt
-  TerminalⱽGENELT .universalⱽ {yᴰ = c} {f = f} .fst _ =
-    c .snd ⋆⟨ C ⟩ f , C .⋆IdR _
-  TerminalⱽGENELT .universalⱽ .snd .fst _ = refl
-  TerminalⱽGENELT .universalⱽ .snd .snd hᴰ =
-    GENELT≡ C refl (sym (hᴰ .snd) ∙ C .⋆IdR _)
 
 -- t : ⊤ -> b
 -- f : ⊤ -> b
@@ -82,30 +68,30 @@ discreteMOR = sectionDiscrete {A = ℕ}
 isSetMOR : isSet MOR
 isSetMOR = Discrete→isSet discreteMOR
 
-dom cod : MOR → Ob' OB
-dom t = inr _
-dom f = inr _
-dom d = inr _
+dom cod : MOR → Ob OB
+dom t = ⊤
+dom f = ⊤
+dom d = ⊤
 
-cod t = inl b
-cod f = inl b
-cod d = inr _
+cod t = ↑ b
+cod f = ↑ b
+cod d = ⊤
 
-QUIVER : QuiverOver _ _
+QUIVER : QuiverOver (Ob OB) ℓ-zero
 QUIVER .QuiverOver.mor = MOR
 QUIVER .QuiverOver.dom = dom
 QUIVER .QuiverOver.cod = cod
 
-FQ = Free.FC OB QUIVER
-T = (Free.FCTerminal OB QUIVER)
+FQ = FreeCat OB QUIVER
+T = term OB QUIVER
 open TerminalNotation T
 
 [b] : FQ .ob
-[b] = inl b
+[b] = ↑ b
 
 [t] [f] : FQ [ 𝟙  , [b] ]
-[t] = ↑ t
-[f] = ↑ f
+[t] = gen t
+[f] = gen f
 
 boolToExp : Bool → FQ [ 𝟙 , [b] ]
 boolToExp = if_then [t] else [f]
@@ -113,7 +99,7 @@ boolToExp = if_then [t] else [f]
 [t]≠[f] : ¬ ([t] ≡ [f])
 [t]≠[f] = λ p → true≢false (cong n p) where
   sem : Functor FQ (SET ℓ-zero)
-  sem = Free.rec _ QUIVER (SET _) TerminalSET ıO λ
+  sem = Free.rec OB QUIVER (SET _) TerminalSET ıO λ
       { t → λ _ → true ; f → λ _ → false ; d → λ _ → tt* }
     where
     ıO : OB → hSet ℓ-zero
@@ -127,17 +113,19 @@ CanonicalForm : OB → hSet ℓ-zero
 CanonicalForm b = Bool , isSetBool
 CanonicalForm e = ⊥* , isProp→isSet isProp⊥*
 
-quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FQ [ 𝟙 , inl o ]
+quoteCanonicalForm : ∀ {o} → ⟨ CanonicalForm o ⟩ → FQ [ 𝟙 , ↑ o ]
 quoteCanonicalForm {b} = boolToExp
 quoteCanonicalForm {e} ()
 
 private
   const : (g : FQ [ 𝟙 , [b] ]) (x : FQ [ 𝟙 , 𝟙 ]) → g ≡ x ⋆⟨ FQ ⟩ g
-  const g x = sym (FQ .⋆IdL _) ∙ cong₂ (seq' FQ) 𝟙extensionality refl
+  const g x = sym (Category.⋆IdL FQ _) ∙ cong₂ (seq' FQ) 𝟙extensionality refl
+
+private
+  module GE = CartesianCategoryⱽ (SETGenEltCCⱽ {ℓ-zero})
 
 Canonicalize : Section (FQ [ 𝟙 ,-]) (GENELT (SET ℓ-zero))
-Canonicalize = elimLocalComma _ _ {C = SET ℓ-zero} {E = SET ℓ-zero} Id
-  (FQ [ 𝟙 ,-]) IdentityAdjunction
+Canonicalize = elimLocal OB QUIVER (FQ [ 𝟙 ,-]) GE.chosenReindCᴰ GE.termⱽ
   (λ o → CanonicalForm o , quoteCanonicalForm)
   λ { t → (λ _ → true) , funExt (const [t])
     ; f → (λ _ → false) , funExt (const [f])
@@ -145,14 +133,15 @@ Canonicalize = elimLocalComma _ _ {C = SET ℓ-zero} {E = SET ℓ-zero} Id
 
 canonicity : ∀ exp → fiber boolToExp exp
 canonicity = canonicalize {ℓC = ℓ-zero} {ℓC' = ℓ-zero} {C = FQ} 𝟙
-  Canonicalize (FQ .id , refl)
+  Canonicalize (Category.id FQ , refl)
 
 decide : FQ [ 𝟙 , [b] ] → Bool
 decide exp = canonicity exp .fst
 
 canonicalFormUniq : ∀ exp → isContr (fiber boolToExp exp)
 canonicalFormUniq exp = canonicity exp ,
-  isEmbedding→hasPropFibers (injEmbedding (FQ .isSetHom) injective) exp _
+  isEmbedding→hasPropFibers (injEmbedding (Category.isSetHom FQ) injective) exp
+    _
   where
   injective : ∀ {x y} → boolToExp x ≡ boolToExp y → x ≡ y
   injective {false} {false} _ = refl
@@ -162,8 +151,8 @@ canonicalFormUniq exp = canonicity exp ,
 
 private
   module Examples where
-    _ : decide (((↑ d) ⋆ₑ (↑ d)) ⋆ₑ (idₑ ⋆ₑ (↑ t))) ≡ true
+    _ : decide (((gen d) ⋆ (gen d)) ⋆ (id ⋆ (gen t))) ≡ true
     _ = refl
 
-    _ : decide (!ₑ ⋆ₑ (↑ f)) ≡ false
+    _ : decide (! ⋆ (gen f)) ≡ false
     _ = refl

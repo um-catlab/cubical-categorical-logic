@@ -6,82 +6,76 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Limits.CartesianClosed.Base
-open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
+open import Cubical.Data.Quiver.Base using (QuiverOver)
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
-  using (Expr; FreeCartesianClosedCategory)
-open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
-open import Cubical.Categories.Instances.Free.CartesianCategory.Base
-open import Cubical.Categories.Instances.Free.CartesianCategory.UncurriedElim
+  using (Ob; Hom; FreeCartesianClosedCategory)
+import Cubical.Categories.Instances.Free.CartesianCategory.Base as FreeCC
+open FreeCC using
+  (↑_; ⊤; _×_; id; _⋆_; ⋆IdL; ⋆IdR; ⋆Assoc; π₁; π₂; ⟨_,_⟩; ×β₁; ×β₂; ×η)
 open import Cubical.Categories.Instances.Free.CartesianCategory.Variables
-  using (Type→×Quiver; normVar; normVar≡)
+  using (noArrows; normVar; normVar≡)
 
 private
-  variable ℓQ ℓQ' : Level
+  variable ℓQ : Level
 
 open Functor
 
-module _ (Q : ×⇒Quiver ℓQ ℓQ') where
+module _ (B : Type ℓQ) (Q : QuiverOver (Ob B) ℓQ) where
   private
-    module Q = ×⇒Quiver Q
-    module FREECCC = CartesianClosedCategory (FreeCartesianClosedCategory Q)
-
-  RenQuiver : ×Quiver ℓQ ℓ-zero
-  RenQuiver = Type→×Quiver Q.obExpr
+    module FREECCC = CartesianClosedCategory (FreeCartesianClosedCategory B Q)
 
   REN : Category ℓQ ℓQ
-  REN = |FreeCartesianCategory| RenQuiver
+  REN = FreeCC.FreeCat (Ob B) (noArrows (Ob B))
 
   Ctx : Type ℓQ
-  Ctx = ×Quiver.Expr RenQuiver
+  Ctx = FreeCC.Ob (Ob B)
 
   Ren : Ctx → Ctx → Type ℓQ
-  Ren = Exp RenQuiver
+  Ren = FreeCC.Hom (Ob B) (noArrows (Ob B))
 
-  Var : Ctx → Q.obExpr → Type ℓQ
-  Var = Cubical.Categories.Instances.Free.CartesianCategory.Variables.Var
-    Q.obExpr
+  Var : Ctx → Ob B → Type ℓQ
+  Var = Cubical.Categories.Instances.Free.CartesianCategory.Variables.Var (Ob B)
 
   RenamingTerm : Functor REN FREECCC.C
-  RenamingTerm = rec RenQuiver FREECCC.CC
-    (mkInterpᴰ (λ A → A) λ ())
+  RenamingTerm = FreeCC.rec (Ob B) (noArrows (Ob B)) FREECCC.CC (λ A → A) λ ()
 
-  contextType : Ctx → Q.obExpr
+  contextType : Ctx → Ob B
   contextType = RenamingTerm .F-ob
 
-  renamingTerm : ∀ {Δ Γ} → Ren Δ Γ → Expr Q (contextType Δ) (contextType Γ)
+  renamingTerm : ∀ {Δ Γ} → Ren Δ Γ → Hom B Q (contextType Δ) (contextType Γ)
   renamingTerm = RenamingTerm .F-hom
 
-  Term : Ctx → Q.obExpr → Type (ℓ-max ℓQ ℓQ')
-  Term Γ A = Expr Q (contextType Γ) A
+  Term : Ctx → Ob B → Type ℓQ
+  Term Γ A = Hom B Q (contextType Γ) A
 
   ren : ∀ {Δ Γ A} → Ren Δ Γ → Var Γ A → Var Δ A
-  ren ρ v = normVar Q.obExpr _ (ρ ⋆ₑ v)
+  ren ρ v = normVar (Ob B) _ (ρ ⋆ v)
 
-  ren≡ : ∀ {Δ Γ A} (ρ : Ren Δ Γ) (v : Var Γ A) → ren ρ v ≡ ρ ⋆ₑ v
-  ren≡ ρ v = normVar≡ Q.obExpr _ (ρ ⋆ₑ v)
+  ren≡ : ∀ {Δ Γ A} (ρ : Ren Δ Γ) (v : Var Γ A) → ren ρ v ≡ ρ ⋆ v
+  ren≡ ρ v = normVar≡ (Ob B) _ (ρ ⋆ v)
 
-  renId : ∀ {Γ A} (v : Var Γ A) → ren idₑ v ≡ v
-  renId v = ren≡ idₑ v ∙ ⋆ₑIdL v
+  renId : ∀ {Γ A} (v : Var Γ A) → ren id v ≡ v
+  renId v = ren≡ id v ∙ ⋆IdL v
 
   ren⋆ : ∀ {Θ Δ Γ A} (σ : Ren Θ Δ) (ρ : Ren Δ Γ) (v : Var Γ A)
-    → ren σ (ren ρ v) ≡ ren (σ ⋆ₑ ρ) v
-  ren⋆ σ ρ v = cong (normVar Q.obExpr _)
-    (cong (σ ⋆ₑ_) (ren≡ ρ v) ∙ sym (⋆ₑAssoc σ ρ v))
+    → ren σ (ren ρ v) ≡ ren (σ ⋆ ρ) v
+  ren⋆ σ ρ v = cong (normVar (Ob B) _)
+    (cong (σ ⋆_) (ren≡ ρ v) ∙ sym (⋆Assoc σ ρ v))
 
   extendRenaming : ∀ {Δ Γ} A → Ren Δ Γ → Ren (Δ × (↑ A)) (Γ × (↑ A))
-  extendRenaming A ρ = ⟨ π₁ ⋆ₑ ρ , π₂ ⟩
+  extendRenaming A ρ = ⟨ π₁ ⋆ ρ , π₂ ⟩
 
-  extend-id : ∀ {Γ} A → extendRenaming {Γ} A idₑ ≡ idₑ
-  extend-id A = cong₂ ⟨_,_⟩ (⋆ₑIdR π₁ ∙ sym (⋆ₑIdL π₁)) (sym (⋆ₑIdL π₂))
-    ∙ sym ×η
+  extend-id : ∀ {Γ} A → extendRenaming {Γ} A id ≡ id
+  extend-id A = cong₂ ⟨_,_⟩ (⋆IdR π₁ ∙ sym (⋆IdL π₁)) (sym (⋆IdL π₂))
+    ∙ sym (×η _)
 
   extend-seq : ∀ {Θ Δ Γ} A (σ : Ren Θ Δ) (ρ : Ren Δ Γ)
-    → extendRenaming A σ ⋆ₑ extendRenaming A ρ ≡ extendRenaming A (σ ⋆ₑ ρ)
-  extend-seq A σ ρ = ×η
+    → extendRenaming A σ ⋆ extendRenaming A ρ ≡ extendRenaming A (σ ⋆ ρ)
+  extend-seq A σ ρ = ×η _
     ∙ cong₂ ⟨_,_⟩
-        (⋆ₑAssoc σ⁺ ρ⁺ π₁ ∙ cong (σ⁺ ⋆ₑ_) ×β₁ ∙ sym (⋆ₑAssoc σ⁺ π₁ ρ)
-          ∙ cong (_⋆ₑ ρ) ×β₁ ∙ ⋆ₑAssoc π₁ σ ρ)
-        (⋆ₑAssoc σ⁺ ρ⁺ π₂ ∙ cong (σ⁺ ⋆ₑ_) ×β₂ ∙ ×β₂)
+        (⋆Assoc σ⁺ ρ⁺ π₁ ∙ cong (σ⁺ ⋆_) (×β₁ _ _) ∙ sym (⋆Assoc σ⁺ π₁ ρ)
+          ∙ cong (_⋆ ρ) (×β₁ _ _) ∙ ⋆Assoc π₁ σ ρ)
+        (⋆Assoc σ⁺ ρ⁺ π₂ ∙ cong (σ⁺ ⋆_) (×β₂ _ _) ∙ ×β₂ _ _)
     where
     σ⁺ = extendRenaming A σ
     ρ⁺ = extendRenaming A ρ
@@ -93,8 +87,8 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
   vz = π₂
 
   weakening-natural : ∀ {Δ Γ} A (ρ : Ren Δ Γ)
-    → extendRenaming A ρ ⋆ₑ wkRen A ≡ wkRen A ⋆ₑ ρ
-  weakening-natural A ρ = ×β₁
+    → extendRenaming A ρ ⋆ wkRen A ≡ wkRen A ⋆ ρ
+  weakening-natural A ρ = ×β₁ _ _
 
   vs : ∀ {Γ A B} → Var Γ A → Var (Γ × (↑ B)) A
-  vs v = π₁ ⋆ₑ v
+  vs v = π₁ ⋆ v

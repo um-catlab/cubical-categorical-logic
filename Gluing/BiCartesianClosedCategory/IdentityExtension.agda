@@ -23,9 +23,10 @@ open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Limits.BiCartesianClosedV
 import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties as UUP
 open import Cubical.Categories.Displayed.Instances.GenElt.Sets
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Quiver
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Forded
-  as FreeBiCCC
+open import Cubical.Data.Quiver.Base using (QuiverOver)
+import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Base as
+  FreeBiCCC
+open FreeBiCCC using (↑_; ⊤; ⊥; _×_; _+_; _⇒_)
 open import Gluing.BiCartesianClosedCategory.BinaryLogicalRelation
 
 open Functor
@@ -33,20 +34,20 @@ open Section
 
 private
   variable
-    ℓ ℓQ ℓQ' : Level
+    ℓ ℓQ : Level
 
 module _
-  (Q : +×⇒Quiver ℓQ ℓQ')
-  (I J : Interpretation Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}))
+  (Base : Type ℓQ) (Q : QuiverOver (FreeBiCCC.Ob Base) ℓQ)
+  (I J : Interpretation Base Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}))
   (generators :
-    LogicalRelationGenerators Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I J)
+    LogicalRelationGenerators Base Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I J)
   where
 
   private
-    Left = interpretation Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I
-    Right = interpretation Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) J
+    Left = interpretation Base Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I
+    Right = interpretation Base Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) J
     LR =
-      logicalRelation Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ})
+      logicalRelation Base Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ})
         I J generators
 
     inlPath : ∀ {ℓa ℓb} {X X' : Type ℓa} {Y Y' : Type ℓb} {a x b y}
@@ -63,23 +64,23 @@ module _
       ( lower (⊎Path.encode _ _ (cong fst e))
       , lower (⊎Path.encode _ _ (cong snd e)))
 
-    Pw = pointwise Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I J .fst
+    Pw = pointwise Base Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I J .fst
 
     LRMotive =
-      FreeBiCCC.elimLocalMotive Q
-        (pointwise Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I J)
+      FreeBiCCC.elimLocalMotive Base Q
+        (pointwise Base Q (SETBiCCC {ℓ}) (SETGenEltBCCCⱽ {ℓ}) I J)
         (SETGenEltBCCCⱽ {ℓ})
 
     module LRMotive = BiCartesianClosedCategoryᴰ LRMotive
     module Syntax = BiCartesianClosedCategory
-      (FreeBiCCC.FreeBiCartesianClosedCategory Q)
+      (FreeBiCCC.FreeBiCartesianClosedCategory Base Q)
 
   private
-    embedClosed : BiCCCExpr Empty.⊥ → BiCCCExpr (Q .+×⇒Quiver.ob)
-    embedClosed = recBiCCCExpr λ ()
+    embedClosed : FreeBiCCC.Ob Empty.⊥ → FreeBiCCC.Ob Base
+    embedClosed = FreeBiCCC.mapOb λ ()
 
   closedInterpretation≡ :
-    (A : BiCCCExpr Empty.⊥) →
+    (A : FreeBiCCC.Ob Empty.⊥) →
     ⟨ Left .fst .F-ob (embedClosed A) ⟩ ≡
     ⟨ Right .fst .F-ob (embedClosed A) ⟩
   closedInterpretation≡ (↑ ())
@@ -94,14 +95,14 @@ module _
   closedInterpretation≡ ⊤ = refl
 
   identityExtension :
-    (A : BiCCCExpr Empty.⊥) →
+    (A : FreeBiCCC.Ob Empty.⊥) →
     (x : ⟨ Left .fst .F-ob (embedClosed A) ⟩)
     (y : ⟨ Right .fst .F-ob (embedClosed A) ⟩) →
     fiber (LR .F-obᴰ (embedClosed A) .snd) (x , y) →
     PathP (λ i → closedInterpretation≡ A i) x y
 
   identityExtension⁻ :
-    (A : BiCCCExpr Empty.⊥) →
+    (A : FreeBiCCC.Ob Empty.⊥) →
     (x : ⟨ Left .fst .F-ob (embedClosed A) ⟩)
     (y : ⟨ Right .fst .F-ob (embedClosed A) ⟩) →
     PathP (λ i → closedInterpretation≡ A i) x y →
@@ -135,7 +136,7 @@ module _
   identityExtension (A ⇒ B) f g (w , p) =
     funExtDep λ {x}{y} q →
       identityExtension B _ _
-        (mapFiber (LR .F-homᴰ (FreeBiCCC.eval' {Q = Q}))
+        (mapFiber (LR .F-homᴰ (FreeBiCCC.eval))
           (((((w , (f , x) , (g , y)) , p)
             , (identityExtension⁻ A x y q .fst , (f , x) , (g , y))
             , identityExtension⁻ A x y q .snd)
@@ -152,28 +153,28 @@ module _
      , refl)
     , refl
   identityExtension⁻ (A + B) (inl x) (inl y) r =
-    mapFiber (LR .F-homᴰ (FreeBiCCC.σ₁' {Q = Q}))
+    mapFiber (LR .F-homᴰ (FreeBiCCC.ι₁))
       (identityExtension⁻ A x y (PathP-inl-inj r))
   identityExtension⁻ (A + B) (inr x) (inr y) r =
-    mapFiber (LR .F-homᴰ (FreeBiCCC.σ₂' {Q = Q}))
+    mapFiber (LR .F-homᴰ (FreeBiCCC.ι₂))
       (identityExtension⁻ B x y (PathP-inr-inj r))
   identityExtension⁻ (A + B) (inl x) (inr y) r =
     Empty.rec (PathP-inl≢inr r)
   identityExtension⁻ (A + B) (inr x) (inl y) r =
     Empty.rec (PathP-inr≢inl r)
   identityExtension⁻ (A ⇒ B) f g r =
-    mapFiber (LRMotive.λᴰ {f = FreeBiCCC.eval' {Q = Q}} body) (tt* , refl)
+    mapFiber (LRMotive.λᴰ {f = FreeBiCCC.eval} body) (tt* , refl)
     where
     Point : LRMotive.Cᴰ.ob[ embedClosed (A ⇒ B) ]
     Point = (Unit* , isSetUnit*) , λ _ → (f , g)
 
-    body : Categoryᴰ.Hom[_][_,_] LRMotive.Cᴰ (FreeBiCCC.eval' {Q = Q})
+    body : Categoryᴰ.Hom[_][_,_] LRMotive.Cᴰ (FreeBiCCC.eval)
       (LRMotive.bpᴰ Point (LR .F-obᴰ (embedClosed A)) .fst)
       (LR .F-obᴰ (embedClosed B))
     body = (λ z → bodyFiber z .fst) , funExt λ z → bodyFiber z .snd
       where
       bodyFiber : ∀ z → fiber (LR .F-obᴰ (embedClosed B) .snd)
-        (Pw .F-hom (FreeBiCCC.eval' {Q = Q})
+        (Pw .F-hom (FreeBiCCC.eval)
           (LRMotive.bpᴰ Point (LR .F-obᴰ (embedClosed A)) .fst .snd z))
       bodyFiber ((((_ , ((h , x) , (k , y))) , e₁) , ((rA , _) , e₂)) , e) =
         ie .fst , ie .snd ∙ cong (λ hk → hk .fst x , hk .snd y) e₁
@@ -184,8 +185,8 @@ module _
               (rA , e₂ ∙ cong (λ q → q .fst .snd , q .snd .snd) (sym e))))
 
   identityExtensionHom :
-    (A B : BiCCCExpr Empty.⊥)
-      (e : FreeBiCCC.Expr Q (embedClosed A) (embedClosed B))
+    (A B : FreeBiCCC.Ob Empty.⊥)
+      (e : FreeBiCCC.Hom Base Q (embedClosed A) (embedClosed B))
       (x : ⟨ Left .fst .F-ob (embedClosed A) ⟩)
       (y : ⟨ Right .fst .F-ob (embedClosed A) ⟩) →
     PathP (λ i → closedInterpretation≡ A i) x y →

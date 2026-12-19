@@ -10,9 +10,8 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Nat hiding (isEven; isOdd; factorial)
 open import Cubical.Data.Bool hiding (_⊕_)
 open import Cubical.Data.List
-open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
-open import Gluing.CartesianClosedCategory.BoolNatCanonicity.UncurriedElim
+open import Gluing.CartesianClosedCategory.BoolNatCanonicity
 open import Gluing.Bench.Reference
 open import Gluing.Bench.CartesianClosedCategory.Church
 

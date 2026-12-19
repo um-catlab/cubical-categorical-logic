@@ -9,19 +9,18 @@ module Gluing.Bench.CartesianClosedCategory.NbE where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat hiding (isEven; isOdd)
 open import Cubical.Data.List using (List; []; _∷_)
-open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Quiver
 open import Cubical.Categories.Instances.Free.CartesianClosedCategory.Base
-open import Cubical.Categories.Instances.Free.CartesianCategory.ProductQuiver
+open import Cubical.Categories.Instances.Free.CartesianCategory.Base
   using (_×_; ↑_; ⊤)
 open import Gluing.CartesianClosedCategory.Renamings
 open import Gluing.CartesianClosedCategory.NormalForms hiding (app)
 open import Gluing.CartesianClosedCategory.NbE.Normalise
-open import Gluing.CartesianClosedCategory.BoolNatCanonicity.UncurriedElim
+open import Gluing.CartesianClosedCategory.BoolNatCanonicity
 open import Gluing.Bench.Reference
 open import Gluing.Bench.CartesianClosedCategory.Church
 
-Cx = Ctx ×⇒QUIVER
-NF = Nf ×⇒QUIVER
+Cx = Ctx OB QUIVER
+NF = Nf OB QUIVER
 
 private variable
   Γ : Cx
@@ -31,11 +30,11 @@ private variable
 ChurchContext : Cx → Cx
 ChurchContext Γ = (Γ × (↑ (N ⇒ N))) × (↑ N)
 
-vz' : Var ×⇒QUIVER (Γ × (↑ A)) A
-vz' = vz ×⇒QUIVER
+vz' : Var OB QUIVER (Γ × (↑ A)) A
+vz' = vz OB QUIVER
 
-vs' : Var ×⇒QUIVER Γ A → Var ×⇒QUIVER (Γ × (↑ B)) A
-vs' = vs ×⇒QUIVER
+vs' : Var OB QUIVER Γ A → Var OB QUIVER (Γ × (↑ B)) A
+vs' = vs OB QUIVER
 
 -- the normal forms x and f (… (f x)) in the body of a numeral
 varX : NF (ChurchContext Γ) N
@@ -54,7 +53,7 @@ etaF : NF (ChurchContext Γ) (N ⇒ N)
 etaF = lam (ne (Ne.app (var (vs' (vs' vz'))) (ne (var vz'))))
 
 -- iterateVar x t is the neutral x (λ y. f y) t
-iterateVar : Var ×⇒QUIVER Γ (Nat N) →
+iterateVar : Var OB QUIVER Γ (Nat N) →
   NF (ChurchContext Γ) N → NF (ChurchContext Γ) N
 iterateVar x t = ne (Ne.app (Ne.app (var (vs' (vs' x))) etaF) t)
 
@@ -88,13 +87,13 @@ expectedMapSum k = lam (lam (go k))
 
 -- the S, K, I combinators and B = S (K S) K, T = S (K (S I)) K
 combI : E Δ (A ⇒ A)
-combI = λ- v0
+combI = lam v0
 
 combK : E Δ (A ⇒ (B ⇒ A))
-combK = λ- (λ- v1)
+combK = lam (lam v1)
 
 combS : E Δ ((A ⇒ (B ⇒ C)) ⇒ ((A ⇒ B) ⇒ (A ⇒ C)))
-combS = λ- (λ- (λ- (app (app v2 v0) (app v1 v0))))
+combS = lam (lam (lam (app (app v2 v0) (app v1 v0))))
 
 combB : E Δ ((B ⇒ C) ⇒ ((A ⇒ B) ⇒ (A ⇒ C)))
 combB = app2 combS (app combK combS) combK
@@ -110,31 +109,31 @@ skiNumeral (suc k) = app (app combS combB) (skiNumeral k)
 -- the programs normalized on numerals; B multiplies and T exponentiates
 normalPower normalSkiPower normalSkiTimes : ℕ → ℕ → NF ⊤ (Nat N)
 normalPower a b =
-  normalise ×⇒QUIVER ⊤ (app2 power (churchNumeral a) (churchNumeral b))
+  normalise OB QUIVER ⊤ (app2 power (churchNumeral a) (churchNumeral b))
 normalSkiPower a b =
-  normalise ×⇒QUIVER ⊤ (app2 combT (skiNumeral a) (skiNumeral b))
+  normalise OB QUIVER ⊤ (app2 combT (skiNumeral a) (skiNumeral b))
 normalSkiTimes a b =
-  normalise ×⇒QUIVER ⊤ (app2 combB (skiNumeral a) (skiNumeral b))
+  normalise OB QUIVER ⊤ (app2 combB (skiNumeral a) (skiNumeral b))
 
 normalFibonacci : ℕ → NF ⊤ (Nat N)
-normalFibonacci k = normalise ×⇒QUIVER ⊤ (app fibonacci (churchNumeral k))
+normalFibonacci k = normalise OB QUIVER ⊤ (app fibonacci (churchNumeral k))
 
 -- v0 + k and k · v0 for a numeral variable v0
 normalPlusVar normalTimesVar : ℕ → NF (⊤ × (↑ Nat N)) (Nat N)
 normalPlusVar k =
-  normalise ×⇒QUIVER (⊤ × (↑ Nat N)) (app2 plus v0 (churchNumeral k))
+  normalise OB QUIVER (⊤ × (↑ Nat N)) (app2 plus v0 (churchNumeral k))
 normalTimesVar k =
-  normalise ×⇒QUIVER (⊤ × (↑ Nat N)) (app2 times (churchNumeral k) v0)
+  normalise OB QUIVER (⊤ × (↑ Nat N)) (app2 times (churchNumeral k) v0)
 
 -- if v0 then 2ᵏ else k² for a boolean variable v0
 normalIf : ℕ → NF (⊤ × (↑ Bool' (Nat N))) (Nat N)
-normalIf k = normalise ×⇒QUIVER (⊤ × (↑ Bool' (Nat N)))
+normalIf k = normalise OB QUIVER (⊤ × (↑ Bool' (Nat N)))
   (app2 (app ifThenElse v0) (app2 power 2 (churchNumeral k))
     (app2 times (churchNumeral k) (churchNumeral k)))
 
 -- the sum of a function variable v0 mapped over k, …, 1
 normalMapSum : ℕ → NF (⊤ × (↑ (Nat N ⇒ Nat N))) (Nat N)
-normalMapSum k = normalise ×⇒QUIVER (⊤ × (↑ (Nat N ⇒ Nat N)))
+normalMapSum k = normalise OB QUIVER (⊤ × (↑ (Nat N ⇒ Nat N)))
   (app sumList (app2 mapList v0 (app upTo (churchNumeral k))))
 
 tests : List Test

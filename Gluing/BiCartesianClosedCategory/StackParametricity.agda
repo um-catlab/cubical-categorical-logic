@@ -24,9 +24,8 @@ open import Cubical.Categories.Instances.Sets.Properties
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.GenElt.Sets
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Quiver
-open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Forded
-  as FreeBiCCC renaming ([_,_] to [_,+_])
+open import Cubical.Categories.Instances.Free.BiCartesianClosedCategory.Base as
+  FreeBiCCC
 open import Gluing.BiCartesianClosedCategory.BinaryLogicalRelation
 open import Gluing.BiCartesianClosedCategory.IdentityExtension
 
@@ -37,8 +36,8 @@ data OB : Type where
   stack : OB
 
 private
-  embedClosed : BiCCCExpr Empty.⊥ → BiCCCExpr OB
-  embedClosed = recBiCCCExpr λ ()
+  embedClosed : Ob Empty.⊥ → Ob OB
+  embedClosed = mapOb λ ()
 
 data MOR : Type where
   emptyStack : MOR
@@ -46,7 +45,7 @@ data MOR : Type where
   pop : MOR
 open QuiverOver
 
-two : BiCCCExpr OB
+two : Ob OB
 two = ⊤ + ⊤
 
 Two : Type
@@ -60,20 +59,19 @@ decodeBool : Two → Bool
 decodeBool (inl _) = true
 decodeBool (inr _) = false
 
-StackQuiver : +×⇒Quiver ℓ-zero ℓ-zero
-StackQuiver .+×⇒Quiver.ob = OB
-StackQuiver .+×⇒Quiver.Q .mor = MOR
-StackQuiver .+×⇒Quiver.Q .dom emptyStack = ⊤
-StackQuiver .+×⇒Quiver.Q .cod emptyStack = ↑ stack
-StackQuiver .+×⇒Quiver.Q .dom push = two × (↑ stack)
-StackQuiver .+×⇒Quiver.Q .cod push = ↑ stack
-StackQuiver .+×⇒Quiver.Q .dom pop = ↑ stack
-StackQuiver .+×⇒Quiver.Q .cod pop = ⊤ + (two × (↑ stack))
+StackQuiver : QuiverOver (Ob OB) ℓ-zero
+StackQuiver .mor = MOR
+StackQuiver .dom emptyStack = ⊤
+StackQuiver .cod emptyStack = ↑ stack
+StackQuiver .dom push = two × (↑ stack)
+StackQuiver .cod push = ↑ stack
+StackQuiver .dom pop = ↑ stack
+StackQuiver .cod pop = ⊤ + (two × (↑ stack))
 
 private
   module FREE =
     BiCartesianClosedCategory
-      (FreeBiCartesianClosedCategory StackQuiver)
+      (FreeBiCartesianClosedCategory OB StackQuiver)
 
 headPop : List Bool →
   Unit* {ℓ-zero} ⊎ (Σ[ _ ∈ Two ] (List Bool))
@@ -91,31 +89,29 @@ reversePop : List Bool →
 reversePop ys = reversePoppedStack (headPop (rev ys))
 
 HeadFirstInterpretation :
-  Interpretation StackQuiver SETBiCCC SETGenEltBCCCⱽ
+  Interpretation OB StackQuiver SETBiCCC SETGenEltBCCCⱽ
 HeadFirstInterpretation =
-  FreeBiCCC.mkElimInterpᴰ
-    (λ { stack → List Bool , isOfHLevelList 0 isSetBool })
+  (λ { stack → List Bool , isOfHLevelList 0 isSetBool }) ,
     λ { emptyStack → λ _ → []
       ; push → λ (b , xs) → decodeBool b ∷ xs
       ; pop → headPop }
 
 HeadFirst : CartesianFunctor FREE.CC (SET ℓ-zero)
 HeadFirst =
-  interpretation StackQuiver SETBiCCC SETGenEltBCCCⱽ
+  interpretation OB StackQuiver SETBiCCC SETGenEltBCCCⱽ
     HeadFirstInterpretation
 
 ReverseStoredInterpretation :
-  Interpretation StackQuiver SETBiCCC SETGenEltBCCCⱽ
+  Interpretation OB StackQuiver SETBiCCC SETGenEltBCCCⱽ
 ReverseStoredInterpretation =
-  FreeBiCCC.mkElimInterpᴰ
-    (λ { stack → List Bool , isOfHLevelList 0 isSetBool })
+  (λ { stack → List Bool , isOfHLevelList 0 isSetBool }) ,
     λ { emptyStack → λ _ → []
       ; push → λ (b , xs) → xs ++ (decodeBool b ∷ [])
       ; pop → reversePop }
 
 ReverseStored : CartesianFunctor FREE.CC (SET ℓ-zero)
 ReverseStored =
-  interpretation StackQuiver SETBiCCC SETGenEltBCCCⱽ
+  interpretation OB StackQuiver SETBiCCC SETGenEltBCCCⱽ
     ReverseStoredInterpretation
 
 private
@@ -145,7 +141,7 @@ private
     cong (λ zs → reversePoppedStack (headPop zs)) q)
 
 StackPointwise : CartesianFunctor FREE.CC (SET ℓ-zero)
-StackPointwise = pointwise StackQuiver SETBiCCC SETGenEltBCCCⱽ
+StackPointwise = pointwise OB StackQuiver SETBiCCC SETGenEltBCCCⱽ
   HeadFirstInterpretation ReverseStoredInterpretation
 
 StackRelationOb : ∀ o → Categoryᴰ.ob[ GENELT (SET ℓ-zero) ]
@@ -155,11 +151,11 @@ StackRelationOb stack =
 
 popRelation : ∀ xs ys → xs ≡ rev ys →
   fiber
-    (FreeBiCCC.elimOb StackQuiver
-      (FreeBiCCC.elimLocalMotive StackQuiver StackPointwise SETGenEltBCCCⱽ)
+    (FreeBiCCC.obᴰ OB StackQuiver
+      (FreeBiCCC.elimLocalMotive OB StackQuiver StackPointwise SETGenEltBCCCⱽ)
       StackRelationOb
-      (+×⇒Quiver.cod StackQuiver pop) .snd)
-    (StackPointwise .fst .F-hom (↑ₑ StackQuiver pop) (xs , ys))
+      (QuiverOver.cod StackQuiver pop) .snd)
+    (StackPointwise .fst .F-hom (gen pop) (xs , ys))
 popRelation [] ys q = inl (tt* , tt*) , popPath q
 popRelation (true ∷ xs) ys q =
   inr ((((inl (tt* , tt*) , (encodeBool true , xs) , (encodeBool true , rev xs))
@@ -178,10 +174,10 @@ popRelation (false ∷ xs) ys q =
   , popPath q
 
 StackRelationGenerators :
-  LogicalRelationGenerators StackQuiver SETBiCCC SETGenEltBCCCⱽ
+  LogicalRelationGenerators OB StackQuiver SETBiCCC SETGenEltBCCCⱽ
     HeadFirstInterpretation ReverseStoredInterpretation
 StackRelationGenerators =
-  FreeBiCCC.mkElimInterpᴰ StackRelationOb
+  StackRelationOb ,
     λ { emptyStack → (λ _ → []) , refl
       ; push →
         (λ ((((_ , (_ , (c , ys))) , _) , _) , _) → ys ++ (decodeBool c ∷ []))
@@ -195,43 +191,41 @@ StackRelationGenerators =
       }
 
 StackLogicalRelation =
-  logicalRelation StackQuiver SETBiCCC SETGenEltBCCCⱽ
+  logicalRelation OB StackQuiver SETBiCCC SETGenEltBCCCⱽ
     HeadFirstInterpretation ReverseStoredInterpretation
     StackRelationGenerators
 
 infix 4 _≈_
-_≈_ : ∀ {A : BiCCCExpr Empty.⊥} →
+_≈_ : ∀ {A : Ob Empty.⊥} →
   HeadFirst .fst .F-ob (embedClosed A) .fst →
   ReverseStored .fst .F-ob (embedClosed A) .fst →
   Type
 _≈_ {A = A} x y =
   PathP
     (λ i →
-      closedInterpretation≡ StackQuiver
+      closedInterpretation≡ OB StackQuiver
         HeadFirstInterpretation ReverseStoredInterpretation
         StackRelationGenerators A i)
     x y
 
 stack-representation-independence :
-  (A B : BiCCCExpr Empty.⊥)
+  (A B : Ob Empty.⊥)
     (client : FREE.C [ embedClosed A , embedClosed B ]) →
   _≈_ {A = A ⇒ B}
     (HeadFirst .fst .F-hom client)
     (ReverseStored .fst .F-hom client)
 stack-representation-independence A B client =
   funExtDep λ {x} {y} p →
-    identityExtensionHom StackQuiver
+    identityExtensionHom OB StackQuiver
       HeadFirstInterpretation ReverseStoredInterpretation
       StackRelationGenerators A B client x y p
 
 private
   module Examples where
-    client : Expr StackQuiver ⊤ (⊤ + ⊤)
+    client : Hom OB StackQuiver ⊤ (⊤ + ⊤)
     client =
-      ((⟨ !ₑ Eq.refl ⋆ₑ σ₁ Eq.refl Eq.refl , ↑ₑ StackQuiver emptyStack ⟩
-          Eq.refl
-        ⋆ₑ ↑ₑ StackQuiver push) ⋆ₑ ↑ₑ StackQuiver pop)
-      ⋆ₑ [ !ₑ Eq.refl ⋆ₑ σ₂ Eq.refl Eq.refl ,+ π₁ Eq.refl Eq.refl ] Eq.refl
+      ((⟨ ! ⋆ ι₁ , gen emptyStack ⟩ ⋆ gen push) ⋆ gen pop)
+      ⋆ ⦅ ! ⋆ ι₂ , π₁ ⦆
 
     _ : Sum.rec (λ _ → true) (λ _ → false)
       (StackLogicalRelation .F-homᴰ client .fst (tt* , tt*))

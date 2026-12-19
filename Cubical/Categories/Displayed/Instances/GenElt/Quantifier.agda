@@ -30,7 +30,8 @@ open import Cubical.Categories.Displayed.Instances.Graph.Quantifier
 open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Presheaf.Constructions.Reindex
   using (preservesUniversalElement→UniversalElement)
-open import Cubical.Categories.Displayed.Instances.Graph.Presheaf using (Element)
+open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
+  using (Element)
 open import Cubical.Categories.Instances.TotalCategory using (∫C)
 open import Cubical.Categories.Adjoint.Identity
 open import Cubical.Categories.Displayed.Instances.Comma.Properties
@@ -48,7 +49,7 @@ module _ (CC : CartesianCategory ℓC ℓC')
   private
     module CC = CartesianCategory CC
 
-  UniversalQuantifiersGENELT : UniversalQuantifiers (GENELT CC.C) CC.bp
+  UniversalQuantifiersGENELT : UniversalQuantifiers (GENELTReind CC.C) CC.bp
     (isFibrationGENELT pb)
   UniversalQuantifiersGENELT = UniversalQuantifiersComma {C = CC.C} CC Id
     IdentityAdjunction pb exps

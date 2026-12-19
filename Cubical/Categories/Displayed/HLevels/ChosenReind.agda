@@ -43,5 +43,5 @@ module _ (C : Category ℓC ℓC') where
 
     _ : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
       (fᴰ : PropertyOverReind.Hom[ f ][ a , b ])
-      → PropertyOverReind.reind⟨_⟩ {a = a} {b} e fᴰ ≡ fᴰ
+      → PropertyOverReind.reind {a = a} {b} e fᴰ ≡ fᴰ
     _ = λ e fᴰ → refl

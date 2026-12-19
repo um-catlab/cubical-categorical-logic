@@ -118,12 +118,12 @@ module BoolStateSyntax where
 
   private
     [ret]' : Tm tt (gen BoolTy) ([F] (gen BoolTy))
-    [ret]' = CartesianLiftNotation.πⱽ (CBPV ^opᴰ)
+    [ret]' = CartesianLiftNotation.πⱽ (TransportReind (CBPV ^opᴰ))
       (MultCBPV .snd .snd (gen BoolTy))
 
     [ret]'≡ret : [ret]' ≡ [ret]
     [ret]'≡ret = cong snd
-      (CBPV^op.reind-filler⁻ _
+      (CBPV^op.reind-∫≡ _ _
       ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
 
   interpretFreeStateBool :

@@ -15,6 +15,8 @@ open import Cubical.Categories.Presheaf.Base
 open import Cubical.Categories.Presheaf.Nerve
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Limits.Cartesian.Base
+open import Cubical.Categories.Limits.CartesianClosed.Base
+open import Cubical.Categories.Exponentials.Preservation
 open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Limits.CartesianClosedV
 open import Cubical.Categories.Displayed.Instances.Reindex.ChosenReind
@@ -40,7 +42,6 @@ open import Gluing.Conservativity using (nerve)
 open import Gluing.CartesianClosedCategory.Renamings
 open import Gluing.CartesianClosedCategory.NormalForms
 open import Gluing.CartesianClosedCategory.NbE.Base
-open import Gluing.CartesianClosedCategory.NbE.Neutral
 open import Gluing.CartesianClosedCategory.NbE.Reify
 
 private
@@ -51,39 +52,32 @@ open NatTrans
 open Section
 
 module _ (Q : ×⇒Quiver ℓQ ℓQ') where
-  open NfPresheaf Q
-  open NePresheaf Q
-
   private
     module Q = ×⇒Quiver Q
+    module FREECCC = CartesianClosedCategory (FreeCartesianClosedCategory Q)
     ℓ = ℓ-max ℓQ ℓQ'
-    N = nerve (RenamingTerm Q)
     rT = renamingTerm Q
     module RENCC = CartesianCategory (FreeCartesianCategory (RenQuiver Q))
     ctx = contextType Q
-    module GL = ChosenReindNotation
-      (reindexChosenReind (GENELTReind (PresheafCategory (REN Q) ℓ)) N)
+    IdCF = IdCartesianFunctor (FreeCartesianClosedCategory Q)
 
-  ı-hom : ∀ e → GL.Hom[ ↑ₑ e ][ Gl Q (Q.dom e)
-    , Gl Q (Q.cod e) ]
-  ı-hom e = GL.reind⟨ ⋆ₑIdR _ ∙ ⋆ₑIdL _ ⟩
-    ((reify Q (Q.dom e) GL.⋆ᴰ genNe Q e)
-      GL.⋆ᴰ reflect Q (Q.cod e))
+  open NfPresheaf Q
+  open NerveGlue Q FREECCC.CC IdCF public
+  open NerveReify Q FREECCC.CC IdCF
+    (IdPreservesTerminal (FreeCartesianClosedCategory Q))
+    (IdPreservesExponentials (FreeCartesianClosedCategory Q)) public
 
-  ı : Interpᴰ Q (NbEMotive Q)
-  ı = interpᴰ (λ o → Nf[ ↑ o ]) ı-hom
-
-  NbESection : Section N (GENELT (PresheafCategory (REN Q) ℓ))
-  NbESection = elimLocalComma Q (𝓟-CC (REN Q) ℓQ') Id
-    (N , RightAdjointProf-pres-bp (RenamingTerm Q) _) IdentityAdjunction
-    (Pullbacks𝓟 (REN Q) _) (SliceExponentials𝓟 (REN Q) ℓQ')
+  NbESection : Section (NerveFunctor .fst)
+    (GENELT (PresheafCategory (REN Q) ℓ))
+  NbESection = elimLocalComma Q (𝓟-CC (REN Q) ℓQ') Id NerveFunctor
+    IdentityAdjunction (Pullbacks𝓟 (REN Q) _) (SliceExponentials𝓟 (REN Q) ℓQ')
     (SliceExponentials→DependentProducts _ (Pullbacks𝓟 (REN Q) _)
-      (SliceExponentials𝓟 (REN Q) ℓQ')) ı
+      (SliceExponentials𝓟 (REN Q) ℓQ')) normalFormInterpretation
 
   reflectRenaming : ∀ {Δ} Γ (ρ : Ren Q Δ Γ)
-    → fiber (Gl Q (ctx Γ) .snd .N-ob Δ) (rT ρ)
-  reflectRenaming (↑ A) ρ = reflect Q A .fst .N-ob _ x
-    , (λ i → reflect Q A .snd i .N-ob _ x)
+    → fiber (Gl (ctx Γ) .snd .N-ob Δ) (rT ρ)
+  reflectRenaming (↑ A) ρ = reflect A .fst .N-ob _ x
+    , (λ i → reflect A .snd i .N-ob _ x)
       ∙ ⋆ₑIdR _
       ∙ cong rT (normVar≡ Q.obExpr _ ρ)
     where
@@ -100,18 +94,18 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
 
   module _ Γ {A} (t : Term Q Γ A) where
     private
-      envElt : fst (Gl Q (ctx Γ) .fst .F-ob Γ)
+      envElt : fst (Gl (ctx Γ) .fst .F-ob Γ)
       envElt = reflectRenaming Γ RENCC.id .fst
 
-      value : fst (Gl Q A .fst .F-ob Γ)
+      value : fst (Gl A .fst .F-ob Γ)
       value = NbESection .F-homᴰ t .fst .N-ob Γ envElt
 
     normalise : Nf Q Γ A
-    normalise = reify Q A .fst .N-ob Γ value
+    normalise = reify A .fst .N-ob Γ value
 
     soundness : ⌈_⌉ Q normalise ≡ t
-    soundness = quoteNf≡ Q A (reify Q A) value
-      ∙ (λ i → NbESection .F-homᴰ t .snd i .N-ob Γ envElt)
+    soundness = quoteNf≡ A (Gl A) (reify A) {Γ} value
+      ∙ quoteSquare t (Gl (ctx Γ)) (Gl A) (NbESection .F-homᴰ t) {Γ} envElt
       ∙ cong (_⋆ₑ t) (reflectRenaming Γ RENCC.id .snd) ∙ ⋆ₑIdL t
 
 private

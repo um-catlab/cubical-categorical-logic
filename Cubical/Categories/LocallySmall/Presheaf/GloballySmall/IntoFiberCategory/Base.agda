@@ -166,7 +166,7 @@ module _ where
     PshHom = PSH.Homᴰ[ P , Q ]
 
     PshIso : Type _
-    PshIso = PSHISO.Homᴰ[_,_] {f = iso _ _ refl refl} P Q
+    PshIso = PSHISO.Hom[ iso _ _ refl refl ][ P , Q ]
 
   module _ {C : SmallCategory ℓC ℓC'}
     {P : Presheaf C ℓP} {Q : Presheaf C ℓQ} where

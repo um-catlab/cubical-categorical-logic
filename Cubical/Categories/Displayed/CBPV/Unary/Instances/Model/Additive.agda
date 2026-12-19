@@ -29,6 +29,7 @@ open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Representable.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Algebra.Model
 open import Cubical.Categories.Displayed.Instances.Algebra.DisplayedModel
 open import Cubical.Categories.Displayed.Instances.Opposite
@@ -62,7 +63,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
   ModelValueTerminalEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KINDIdR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = C} {P = KIND [-, 𝒱 ]}) KINDIdR
+      (EqPsh.UnitⱽPsh C (KIND [-, 𝒱 ])) KINDIdR
     ue .EqPsh.UEⱽ.v = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.e = tt
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝒱 , A , f) .fst _ _ = tt*
@@ -88,7 +89,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
   ModelValueInitialEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KIND^opIdR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = Cop} {P = (KIND ^op) [-, 𝒱 ]})
+      (EqPsh.UnitⱽPsh Cop ((KIND ^op) [-, 𝒱 ]))
       KIND^opIdR
     ue .EqPsh.UEⱽ.v = ⊥* , isProp→isSet isProp⊥*
     ue .EqPsh.UEⱽ.e = tt
@@ -132,7 +133,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
   ModelComputationTerminalEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KINDIdR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = C} {P = KIND [-, 𝒞 ]}) KINDIdR
+      (EqPsh.UnitⱽPsh C (KIND [-, 𝒞 ])) KINDIdR
     ue .EqPsh.UEⱽ.v = TerminalMODEL T .vertex
     ue .EqPsh.UEⱽ.e = tt
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝒱 , A , f) .fst _ _ = tt*
@@ -197,13 +198,13 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
         (idR to CBPVIdR; assoc to CBPVAssoc;
          idR^op to CBPVIdR^op; assoc^op to CBPVAssoc^op)
 
-  ModelCBPVValueTerminalsⱽ : ValueTerminalsⱽ Cᴰ
+  ModelCBPVValueTerminalsⱽ : ValueTerminalsⱽ (TransportReind Cᴰ)
   ModelCBPVValueTerminalsⱽ A =
     EqTerminalⱽ→Terminalⱽ CBPVAssoc Cᴰ
       (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR ue)
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = Cᴰ} {P = (∫C C) [-, (𝒱 , A) ]})
+      (EqPsh.UnitⱽPsh Cᴰ ((∫C C) [-, (𝒱 , A) ]))
       CBPVIdR
     ue .EqPsh.UEⱽ.v _ = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.e = tt
@@ -220,7 +221,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
       ((𝒞 , X) , Xᴰ , ()) .snd .snd
 
-  ModelCBPVValueBinProductsⱽ : ValueBinProductsⱽ Cᴰ
+  ModelCBPVValueBinProductsⱽ : ValueBinProductsⱽ (TransportReind Cᴰ)
   ModelCBPVValueBinProductsⱽ {A} A₁ᴰ A₂ᴰ =
     EqBinProductⱽ→BinProductⱽ CBPVAssoc Cᴰ
       (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR ue)
@@ -245,14 +246,14 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
       ((𝒞 , X) , Xᴰ , ()) .snd .snd
 
-  ModelCBPVValueInitialsⱽ : ValueInitialsⱽ Cᴰ
+  ModelCBPVValueInitialsⱽ : ValueInitialsⱽ (TransportReind Cᴰ)
   ModelCBPVValueInitialsⱽ A =
-    EqTerminalⱽ→Terminalⱽ CBPVAssoc^op (Cᴰ ^opᴰ)
-      (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR^op ue)
+    TransportReind^op→ChosenReind^op Cᴰ
+      (EqTerminalⱽ→Terminalⱽ CBPVAssoc^op (Cᴰ ^opᴰ)
+        (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR^op ue))
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = Cᴰ ^opᴰ}
-        {P = ((∫C C) ^op) [-, (𝒱 , A) ]})
+      (EqPsh.UnitⱽPsh (Cᴰ ^opᴰ) (((∫C C) ^op) [-, (𝒱 , A) ]))
       CBPVIdR^op
     ue .EqPsh.UEⱽ.v _ = ⊥* , isProp→isSet isProp⊥*
     ue .EqPsh.UEⱽ.e = tt
@@ -269,62 +270,70 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
       ((𝒞 , X) , Xᴰ , f) .snd .snd h = funExt₂ λ _ ()
 
-  ModelCBPVValueBinCoProductsⱽ : ValueBinCoProductsⱽ Cᴰ
-  ModelCBPVValueBinCoProductsⱽ {A} A₁ᴰ A₂ᴰ =
-    EqBinProductⱽ→BinProductⱽ CBPVAssoc^op (Cᴰ ^opᴰ)
-      (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR^op ue)
-    where
-    case-η : ∀ {X : A .fst → Type L}
-      (h : ∀ a → A₁ᴰ a .fst ⊎ A₂ᴰ a .fst → X a) →
-      (λ a → Sum.rec (λ x → h a (inl x)) (λ x → h a (inr x))) ≡ h
-    case-η h = funExt₂ λ _ → λ { (inl _) → refl ; (inr _) → refl }
+  private
+    module CoprodEq {A : hSet L} (A₁ᴰ A₂ᴰ : A .fst → hSet L) where
+      case-η : ∀ {X : A .fst → Type L}
+        (h : ∀ a → A₁ᴰ a .fst ⊎ A₂ᴰ a .fst → X a) →
+        (λ a → Sum.rec (λ x → h a (inl x)) (λ x → h a (inr x))) ≡ h
+      case-η h = funExt₂ λ _ → λ { (inl _) → refl ; (inr _) → refl }
 
-    ue : EqPsh.UEⱽ
-      (((Cᴰ ^opᴰ) EqPsh.[-][-, A₁ᴰ ]) EqPsh.×ⱽPsh
-       ((Cᴰ ^opᴰ) EqPsh.[-][-, A₂ᴰ ]))
-      CBPVIdR^op
-    ue .EqPsh.UEⱽ.v a =
-      (A₁ᴰ a .fst ⊎ A₂ᴰ a .fst) , isSet⊎ (A₁ᴰ a .snd) (A₂ᴰ a .snd)
-    ue .EqPsh.UEⱽ.e = (λ _ → inl) , (λ _ → inr)
-    ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
-      ((𝒱 , X) , Xᴰ , f) .fst (p , q) a = Sum.rec (p a) (q a)
-    ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
-      ((𝒞 , X) , Xᴰ , f) .fst (p , q) a = Sum.rec (p a) (q a)
-    ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
-      ((𝒱 , X) , Xᴰ , f) .snd .fst _ = refl
-    ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
-      ((𝒞 , X) , Xᴰ , f) .snd .fst _ = refl
-    ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
-      ((𝒱 , X) , Xᴰ , f) .snd .snd h = case-η h
-    ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
-      ((𝒞 , X) , Xᴰ , f) .snd .snd h = case-η h
+      ue : EqPsh.UEⱽ
+        ((EqPsh._[-][-,_] {x = 𝒱 , A} (Cᴰ ^opᴰ) A₁ᴰ) EqPsh.×ⱽPsh
+         (EqPsh._[-][-,_] {x = 𝒱 , A} (Cᴰ ^opᴰ) A₂ᴰ))
+        CBPVIdR^op
+      ue .EqPsh.UEⱽ.v a =
+        (A₁ᴰ a .fst ⊎ A₂ᴰ a .fst) , isSet⊎ (A₁ᴰ a .snd) (A₂ᴰ a .snd)
+      ue .EqPsh.UEⱽ.e = (λ _ → inl) , (λ _ → inr)
+      ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
+        ((𝒱 , X) , Xᴰ , f) .fst (p , q) a = Sum.rec (p a) (q a)
+      ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
+        ((𝒞 , X) , Xᴰ , f) .fst (p , q) a = Sum.rec (p a) (q a)
+      ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
+        ((𝒱 , X) , Xᴰ , f) .snd .fst _ = refl
+      ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
+        ((𝒞 , X) , Xᴰ , f) .snd .fst _ = refl
+      ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
+        ((𝒱 , X) , Xᴰ , f) .snd .snd h = case-η h
+      ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
+        ((𝒞 , X) , Xᴰ , f) .snd .snd h = case-η h
+      repr = EqPsh.UEⱽ→Reprⱽ _ CBPVIdR^op ue
+
+  ModelCBPVValueBinCoProductsⱽ : ValueBinCoProductsⱽ (TransportReind Cᴰ)
+  ModelCBPVValueBinCoProductsⱽ A₁ᴰ A₂ᴰ =
+    BinProductⱽTransportReind^op→ChosenReind^op Cᴰ
+      (EqBinProductⱽ→BinProductⱽ CBPVAssoc^op (Cᴰ ^opᴰ)
+        (CoprodEq.repr A₁ᴰ A₂ᴰ))
 
   ModelCBPVValueBinCoProductsⱽ-σ₁ : ∀ {A : hSet L}
     (A₁ᴰ A₂ᴰ : A .fst → hSet L)
-    → BinProductⱽNotation.π₁ (Cᴰ ^opᴰ)
+    → BinProductⱽNotation.π₁ (ChosenReind^op (TransportReind Cᴰ))
         (ModelCBPVValueBinCoProductsⱽ {A} A₁ᴰ A₂ᴰ)
       ≡ (λ _ → inl)
   ModelCBPVValueBinCoProductsⱽ-σ₁ A₁ᴰ A₂ᴰ =
-    EqBinProductⱽ→BinProductⱽ-π₁ CBPVAssoc^op (Cᴰ ^opᴰ) _
+    EqBinProductⱽ→BinProductⱽ-π₁ CBPVAssoc^op (Cᴰ ^opᴰ)
+      (CoprodEq.repr A₁ᴰ A₂ᴰ)
 
   ModelCBPVValueBinCoProductsⱽ-σ₂ : ∀ {A : hSet L}
     (A₁ᴰ A₂ᴰ : A .fst → hSet L)
-    → BinProductⱽNotation.π₂ (Cᴰ ^opᴰ)
+    → BinProductⱽNotation.π₂ (ChosenReind^op (TransportReind Cᴰ))
         (ModelCBPVValueBinCoProductsⱽ {A} A₁ᴰ A₂ᴰ)
       ≡ (λ _ → inr)
   ModelCBPVValueBinCoProductsⱽ-σ₂ A₁ᴰ A₂ᴰ =
-    EqBinProductⱽ→BinProductⱽ-π₂ CBPVAssoc^op (Cᴰ ^opᴰ) _
+    EqBinProductⱽ→BinProductⱽ-π₂ CBPVAssoc^op (Cᴰ ^opᴰ)
+      (CoprodEq.repr A₁ᴰ A₂ᴰ)
 
-  ModelCBPVValueCartesianLifts : hasVerticalCartesianLiftsAt Cᴰ 𝒱
+  ModelCBPVValueCartesianLifts : hasVerticalCartesianLiftsAt (TransportReind Cᴰ)
+    𝒱
   ModelCBPVValueCartesianLifts {A} {B} f Bᴰ =
     EqCartesianLift→CartesianLift CBPVAssoc Cᴰ Bᴰ (𝒱 , A) (_ , f)
       (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR (ModelCBPVValueLiftUE T f Bᴰ))
 
   ModelCBPVValueOpcartesianLifts :
-    hasVerticalOpcartesianLiftsAt Cᴰ 𝒱
+    hasVerticalOpcartesianLiftsAt (TransportReind Cᴰ) 𝒱
   ModelCBPVValueOpcartesianLifts {A} {B} f Aᴰ =
-    EqCartesianLift→CartesianLift CBPVAssoc^op (Cᴰ ^opᴰ)
-      Aᴰ (𝒱 , B) (_ , f) (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR^op ue)
+    CartesianLiftTransportReind^op→ChosenReind^op Cᴰ
+      (EqCartesianLift→CartesianLift CBPVAssoc^op (Cᴰ ^opᴰ)
+        Aᴰ (𝒱 , B) (_ , f) (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR^op ue))
     where
     ue : EqPsh.CartesianLiftUE (Cᴰ ^opᴰ)
       CBPVAssoc^op CBPVIdR^op (_ , f) Aᴰ
@@ -363,20 +372,20 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
 
   ModelCBPVValueOpcartesianLifts-πⱽ : ∀ {A B : hSet L}
     (f : A .fst → B .fst) (Aᴰ : A .fst → hSet L)
-    → CartesianLiftNotation.πⱽ (Cᴰ ^opᴰ)
+    → CartesianLiftNotation.πⱽ (ChosenReind^op (TransportReind Cᴰ))
         (ModelCBPVValueOpcartesianLifts {A} {B} f Aᴰ)
       ≡ (λ a aᴰ → a , refl , aᴰ)
   ModelCBPVValueOpcartesianLifts-πⱽ {A} {B} f Aᴰ =
     EqCartesianLift→CartesianLift-πⱽ CBPVAssoc^op (Cᴰ ^opᴰ)
       Aᴰ (𝒱 , B) (_ , f) _
 
-  ModelCBPVComputationTerminalsⱽ : ComputationTerminalsⱽ Cᴰ
+  ModelCBPVComputationTerminalsⱽ : ComputationTerminalsⱽ (TransportReind Cᴰ)
   ModelCBPVComputationTerminalsⱽ B =
     EqTerminalⱽ→Terminalⱽ CBPVAssoc Cᴰ
       (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR ue)
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = Cᴰ} {P = (∫C C) [-, (𝒞 , B) ]})
+      (EqPsh.UnitⱽPsh Cᴰ ((∫C C) [-, (𝒞 , B) ]))
       CBPVIdR
     ue .EqPsh.UEⱽ.v = TerminalsⱽMODELᴰ T B .fst
     ue .EqPsh.UEⱽ.e = tt
@@ -396,7 +405,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
       ((𝒞 , X) , Xᴰ , f) .snd .snd h =
         MODELᴰHomo≡ T _ h (funExt₂ λ _ _ → refl)
 
-  ModelCBPVComputationBinProductsⱽ : ComputationBinProductsⱽ Cᴰ
+  ModelCBPVComputationBinProductsⱽ : ComputationBinProductsⱽ (TransportReind Cᴰ)
   ModelCBPVComputationBinProductsⱽ {B} B₁ᴰ B₂ᴰ =
     EqBinProductⱽ→BinProductⱽ CBPVAssoc Cᴰ
       (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR ue)
@@ -432,7 +441,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
       ((𝒞 , X) , Xᴰ , f) .snd .snd h = MODELᴰHomo≡ T _ h refl
 
   ModelCBPVComputationCartesianLifts :
-    hasVerticalCartesianLiftsAt Cᴰ 𝒞
+    hasVerticalCartesianLiftsAt (TransportReind Cᴰ) 𝒞
   ModelCBPVComputationCartesianLifts {A} {B} f Bᴰ =
     EqCartesianLift→CartesianLift CBPVAssoc Cᴰ Bᴰ (𝒞 , A) (_ , f)
       (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR ue)
@@ -459,7 +468,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
       ((𝒞 , X) , Xᴰ , g) .snd .snd h = MODELᴰHomo≡ T _ h refl
 
-  ModelHasAddⱽ : hasAddⱽ Cᴰ
+  ModelHasAddⱽ : hasAddⱽ (TransportReind Cᴰ)
   ModelHasAddⱽ .fst = ModelCBPVValueTerminalsⱽ
   ModelHasAddⱽ .snd .fst = ModelCBPVValueBinProductsⱽ
   ModelHasAddⱽ .snd .snd .fst = ModelCBPVValueCartesianLifts

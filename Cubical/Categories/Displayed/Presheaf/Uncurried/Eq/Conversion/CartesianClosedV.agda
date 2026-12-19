@@ -33,6 +33,7 @@ open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Presheaf.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind using (TransportReind)
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
@@ -77,15 +78,17 @@ module _ {C : Category ℓC ℓC'}(⋆AssocC : ReprEqAssoc C)(⋆IdLC : EqIdL C)
   private
     module C = Category C
     module Cᴰ = Fibers Cᴰ
-  module _ {x} (xᴰ : Cᴰ.ob[ x ]) (xᴰLRⱽEq : LRⱽ Cᴰ ⋆AssocC xᴰ) (xᴰLRⱽPath : Path.isLRⱽObᴰ Cᴰ xᴰ) where
+  module _ {x} (xᴰ : Cᴰ.ob[ x ]) (xᴰLRⱽEq : LRⱽ Cᴰ ⋆AssocC xᴰ)
+    (xᴰLRⱽPath : Path.isLRⱽObᴰ (TransportReind Cᴰ) xᴰ) where
     private
-      module LRⱽPath = Path.LRⱽPresheafᴰNotation Cᴰ ((Cᴰ Path.[-][-, xᴰ ]) , xᴰLRⱽPath)
+      module LRⱽPath = Path.LRⱽPresheafᴰNotation (TransportReind Cᴰ)
+        ((TransportReind Cᴰ Path.[-][-, xᴰ ]) , xᴰLRⱽPath)
       module LRⱽEq = LRⱽNotation Cᴰ ⋆AssocC xᴰLRⱽEq
     -- (Γ , Γᴰ , p) → (Γ , Γᴰ ×ⱽ p* x , p)
     ×LRⱽ-Path/→Eq/-square-Iso : ∀ Γ3 → CatIso (Cᴰ / (C [-, x ]))
       ((LRⱽF Cᴰ ⋆AssocC ⋆IdLC xᴰ xᴰLRⱽEq ∘F Path/→Eq/ (C [-, x ]) Cᴰ) ⟅ Γ3 ⟆)
       ((Path/→Eq/ (C [-, x ]) Cᴰ ∘F
-        Path.×LRⱽPshᴰ (Path.LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , xᴰLRⱽPath)))
+        Path.×LRⱽPshᴰ (Path.LRⱽObᴰ→LRⱽ (TransportReind Cᴰ) (xᴰ , xᴰLRⱽPath)))
        ⟅ Γ3 ⟆)
     ×LRⱽ-Path/→Eq/-square-Iso Γ3@(Γ , Γᴰ , f) .fst .fst = C.id
     ×LRⱽ-Path/→Eq/-square-Iso Γ3@(Γ , Γᴰ , f) .fst .snd .fst =
@@ -113,7 +116,8 @@ module _ {C : Category ℓC ℓC'}(⋆AssocC : ReprEqAssoc C)(⋆IdLC : EqIdL C)
 
     ×LRⱽ-Path/→Eq/-square : NatIso
       (LRⱽF Cᴰ ⋆AssocC ⋆IdLC xᴰ xᴰLRⱽEq ∘F Path/→Eq/ (C [-, x ]) Cᴰ)
-      (Path/→Eq/ ((C [-, x ])) Cᴰ ∘F Path.×LRⱽPshᴰ (Path.LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , xᴰLRⱽPath)))
+      (Path/→Eq/ ((C [-, x ])) Cᴰ ∘F Path.×LRⱽPshᴰ
+        (Path.LRⱽObᴰ→LRⱽ (TransportReind Cᴰ) (xᴰ , xᴰLRⱽPath)))
     ×LRⱽ-Path/→Eq/-square = isosToNatIso
       ×LRⱽ-Path/→Eq/-square-Iso
       λ Δ3 Γ3 f3@(γ , γᴰ , tri) → Hom/≡
@@ -146,10 +150,14 @@ module _ {C : Category ℓC ℓC'}(⋆AssocC : ReprEqAssoc C)(⋆IdLC : EqIdL C)
     where
     private
       module bp = BinProductsNotation bp
-    module _ (π₁Quadrable : ∀ Γ → Path.Quadrable Cᴰ (BinProductsWithNotation.π₁ (λ Γ₂ → bp (Γ₂ , A)))) (Aᴰ : Cᴰ.ob[ Γ bp.× A ]) where
+    module _
+      (π₁Quadrable : ∀ Γ → Path.Quadrable (TransportReind Cᴰ)
+        (BinProductsWithNotation.π₁ (λ Γ₂ → bp (Γ₂ , A))))
+          (Aᴰ : Cᴰ.ob[ Γ bp.× A ]) where
       private
         module fibEq = FibrationNotation Cᴰ ⋆AssocC cartLifts
-        module π₁* {Γ} = Path.QuadrableNotation Cᴰ (π₁Quadrable Γ)
+        module π₁* {Γ} = Path.QuadrableNotation (TransportReind Cᴰ)
+          (π₁Quadrable Γ)
 
       wkF-Path/→Eq/-square-iso : ∀ Δ3 → CatIso
         (Cᴰ /
@@ -159,7 +167,9 @@ module _ {C : Category ℓC ℓC'}(⋆AssocC : ReprEqAssoc C)(⋆IdLC : EqIdL C)
           ∘F Path/→Eq/ (C [-, Γ ]) Cᴰ)
          ⟅ Δ3 ⟆)
         ((Path/→Eq/ (C [-, Γ bp.× A ]) Cᴰ ∘F
-          Path.wkF (Path.π₁Quadrable Cᴰ A (λ Γ → bp (Γ , A)) π₁Quadrable) Γ)
+          Path.wkF
+            (Path.π₁Quadrable (TransportReind Cᴰ) A (λ Γ → bp (Γ , A))
+              π₁Quadrable) Γ)
          ⟅ Δ3 ⟆)
       wkF-Path/→Eq/-square-iso Δ3@(Δ , Δᴰ , γ) .fst .fst = C.id
       wkF-Path/→Eq/-square-iso Δ3@(Δ , Δᴰ , γ) .fst .snd .fst = π₁*.introᴰ fibEq.πⱽ
@@ -179,7 +189,9 @@ module _ {C : Category ℓC ℓC'}(⋆AssocC : ReprEqAssoc C)(⋆IdLC : EqIdL C)
 
       wkF-Path/→Eq/-square :
         NatIso (wkF Cᴰ ⋆IdLC ⋆AssocC cartLifts A (λ Γ → bp (Γ , A)) (π₁NatEqC A) (×aF-seqC A) Γ ∘F Path/→Eq/ (C [-, Γ ]) Cᴰ)
-               (Path/→Eq/ (C [-, Γ bp.× A ]) Cᴰ ∘F Path.wkF (Path.π₁Quadrable Cᴰ A ((λ Γ → bp (Γ , A))) π₁Quadrable) Γ)
+               (Path/→Eq/ (C [-, Γ bp.× A ]) Cᴰ ∘F Path.wkF
+                 (Path.π₁Quadrable (TransportReind Cᴰ) A ((λ Γ → bp (Γ , A)))
+                   π₁Quadrable) Γ)
       wkF-Path/→Eq/-square = isosToNatIso wkF-Path/→Eq/-square-iso
         λ Θ3 Δ3 δ3@(δ , δᴰ , tri) →
           Hom/≡ (π₁*.extensionalityᴰ (C.⋆IdR _ ∙ sym (C.⋆IdL _))
@@ -204,8 +216,7 @@ module _ (CC : CartesianCategory ℓC ℓC') where
       → Path.CartesianClosedCategoryⱽ CC ℓCᴰ ℓCᴰ'
     EqCCCⱽ→CCCⱽ isCCCⱽ .Path.CartesianClosedCategoryⱽ.CCⱽ = EqCCⱽ→CCⱽ ⋆AssocC Cᴰ (isCCCⱽ .fst)
     EqCCCⱽ→CCCⱽ isCCCⱽ .Path.CartesianClosedCategoryⱽ.lrⱽ =
-      Path.BinProductsⱽ+Fibration→AllLRⱽ (Path.CartesianCategoryⱽ.Cᴰ
-                                           (Path.CartesianClosedCategoryⱽ.CCⱽ (EqCCCⱽ→CCCⱽ isCCCⱽ)))
+      Path.BinProductsⱽ+Fibration→AllLRⱽ (TransportReind Cᴰ)
                                            ((EqCCⱽ→CCⱽ ⋆AssocC Cᴰ (isCCCⱽ .fst)) .Path.CartesianCategoryⱽ.bpⱽ)
                                            ((EqCCⱽ→CCⱽ ⋆AssocC Cᴰ (isCCCⱽ .fst)) .Path.CartesianCategoryⱽ.cartesianLifts)
     EqCCCⱽ→CCCⱽ isCCCⱽ .Path.CartesianClosedCategoryⱽ.expⱽ {x} xᴰ yᴰ =
@@ -214,8 +225,7 @@ module _ (CC : CartesianCategory ℓC ℓC') where
       Path.◁PshIsoⱽ reindPsh-square _ _ _ _ _ (×LRⱽ-Path/→Eq/-square ⋆AssocC ⋆IdLC _ xᴰ _ _)
       Path.⋆PshIsoⱽ reindPshIso (Path.×LRⱽPshᴰ
                                   (Path.LRⱽObᴰ→LRⱽ
-                                   (Path.CartesianCategoryⱽ.Cᴰ
-                                    (Path.CartesianClosedCategoryⱽ.CCⱽ (EqCCCⱽ→CCCⱽ isCCCⱽ)))
+                                   (TransportReind Cᴰ)
                                    (xᴰ , Path.CartesianClosedCategoryⱽ.lrⱽ (EqCCCⱽ→CCCⱽ isCCCⱽ) xᴰ))) Representable≅
     EqCCCⱽ→CCCⱽ isCCCⱽ .Path.CartesianClosedCategoryⱽ.forallⱽ {Γ} {A} Aᴰ =
       EqReprⱽ→PathReprⱽ _ (isCCCⱽ .snd .snd A Aᴰ)

@@ -90,7 +90,7 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
     EqPsh.UEⱽ→Reprⱽ _ MODELIdR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = MODELᴰ ℓ ℓᴰ} {P = (MODEL T ℓ) [-, X ]})
+      (EqPsh.UnitⱽPsh (MODELᴰ ℓ ℓᴰ) ((MODEL T ℓ) [-, X ]))
       MODELIdR
     ue .EqPsh.UEⱽ.v =
       (λ _ → Unit* , isSetUnit*) ,

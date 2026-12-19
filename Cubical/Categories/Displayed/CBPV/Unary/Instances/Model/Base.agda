@@ -11,6 +11,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
 
 open import Cubical.Categories.Category
+open import Cubical.Categories.Instances.TotalCategory using (∫C)
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.Fiber
 open import Cubical.Categories.Instances.Sets
@@ -18,6 +19,7 @@ open import Cubical.Categories.Instances.WalkingArrow
   renaming (l to 𝒱; r to 𝒞)
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Instances.Algebra.Model
 open import Cubical.Categories.Displayed.Instances.Algebra.DisplayedModel
@@ -51,7 +53,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
   ModelCBPV : MultCBPVCat (ℓ-suc L) L
   ModelCBPV = forgetEq ModelCBPVEq
 
-  ModelCBPVᴰ : CBPVCatᴰ (ModelCBPV .fst) (ℓ-suc L) L
+  ModelCBPVᴰ : Categoryᴰ (∫C (ModelCBPV .fst)) (ℓ-suc L) L
   ModelCBPVᴰ = U→CBPVᴰ (MODELForget T) (MODELForgetᴰ T {ℓ = L} {ℓᴰ = L})
 
   ModelCBPVModel : ModelEnrichment (ModelCBPV .fst) T
@@ -96,18 +98,19 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
       funExt λ V → CModel .snd .fst V B op γ op⟨γ⟩ p
 
     -- Points always preserves a value (or computation) terminal object
-    pointsPreserveTerminal : (term : Terminalⱽ C 𝒱)
+    pointsPreserveTerminal : (term : Terminalⱽ (TransportReind C) 𝒱)
       → Iso ⟨ points .F-obᴰ (term .fst) ⟩ (Unit* {L})
     pointsPreserveTerminal term = isom
       where
-      module Term = RepresentableⱽNotation C 𝒱 UnitPshᴰ term
+      module Term = RepresentableⱽNotation (TransportReind C) 𝒱 UnitPshᴰ term
       isom : Iso ⟨ points .F-obᴰ (term .fst) ⟩ (Unit* {L})
       isom .Iso.fun _ = tt*
       isom .Iso.inv _ = Term.introⱽ tt
       isom .Iso.sec _ = refl
       isom .Iso.ret V = sym (C.rectify {e' = refl} (C.≡out (Term.∫ηⱽ V)))
 
-  ModelCBPVModelᴰ : ModelEnrichmentᴰ T ModelCBPVModel ModelCBPVᴰ
+  ModelCBPVModelᴰ :
+    ModelEnrichmentᴰ T ModelCBPVModel (TransportReind ModelCBPVᴰ)
   ModelCBPVModelᴰ .fst {A = A} {B = B} Aᴰ Bᴰ =
     PowerModelᴰ ⟨ A ⟩ B (λ x → ⟨ Aᴰ x ⟩) Bᴰ .snd
   ModelCBPVModelᴰ .snd .fst {V = V} Vᴰ

@@ -116,9 +116,10 @@ private
     → Reindexed.Hom[ M ][ a , a' ] ≡ Comma.Hom[ M ][ a , a' ]
   _ = refl
 
-  _ : ∀ {B B'} {M M' : EXP [ B , B' ]} {a : Comma.ob[ B ]} {a' : Comma.ob[ B' ]} (e : M ≡ M')
+  _ : ∀ {B B'} {M M' : EXP [ B , B' ]}
+    {a : Comma.ob[ B ]} {a' : Comma.ob[ B' ]} (e : M ≡ M')
     (φ : Reindexed.Hom[ M ][ a , a' ])
-    → Reindexed.reind⟨_⟩ {a = a} {b = a'} e φ ≡ Comma.reind⟨_⟩ {a = a} {b = a'} e φ
+    → Reindexed.reind {a = a} {b = a'} e φ ≡ Comma.reind {a = a} {b = a'} e φ
   _ = λ e φ → refl
 
   _ : ∀ {B} (a : Comma.ob[ B ]) n
@@ -133,8 +134,8 @@ private
       ≡ GuardedLogic.▷ⱽ 𝓖-guardedLogic .F-obᴰ a .snd
   _ = λ a → refl
 
-𝓖 : Categoryᴰ EXP _ _
-𝓖 = GuardedLogic.Cᴰ 𝓖-guardedLogic
+𝓖 : ChosenReindCategoryᴰ EXP _ _
+𝓖 = GuardedLogic.chosenReindCᴰ 𝓖-guardedLogic
 
 private
   module 𝓖 where
@@ -179,7 +180,7 @@ bool-gen b .snd = funExt λ z → can-lem z (quoteBool b)
 [δᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ ⟦ B ⟧ , ⟦ B ⟧ ]
 [δᴰ] B = 𝓖.next .N-obᴰ ⟦ B ⟧ 𝓖.⋆ⱽᴰ [θᴰ] B
 
-GuardedCanonicitySection : GlobalSection 𝓖
+GuardedCanonicitySection : GlobalSection (GuardedLogic.Cᴰ 𝓖-guardedLogic)
 GuardedCanonicitySection = elim 𝓖 1ᴰ𝓖
   [RetBoolᴰ]
   (bool-gen true)

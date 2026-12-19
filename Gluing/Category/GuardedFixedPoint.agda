@@ -151,8 +151,8 @@ module Delayᴰ {V : Type ℓ}{X : Type ℓ'} (ret : V → X) (δ : X → X) (V�
 𝓖-guardedLogic : GuardedLogic EXP _ _
 𝓖-guardedLogic = reindexGuardedLogic Γ ωSETGenElt-Guarded
 
-𝓖 : Categoryᴰ EXP _ _
-𝓖 = GuardedLogic.Cᴰ 𝓖-guardedLogic
+𝓖 : ChosenReindCategoryᴰ EXP _ _
+𝓖 = GuardedLogic.chosenReindCᴰ 𝓖-guardedLogic
 
 private
   module 𝓖 where
@@ -212,7 +212,7 @@ private
 [δᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ ⟦ B ⟧ , ⟦ B ⟧ ]
 [δᴰ] B = 𝓖.next .N-obᴰ ⟦ B ⟧ 𝓖.⋆ⱽᴰ [θᴰ] B
 
-GuardedCanonicitySection : GlobalSection 𝓖
+GuardedCanonicitySection : GlobalSection (GuardedLogic.Cᴰ 𝓖-guardedLogic)
 GuardedCanonicitySection = elim 𝓖 1ᴰ𝓖
   [RetBoolᴰ]
   (bool-gen true)

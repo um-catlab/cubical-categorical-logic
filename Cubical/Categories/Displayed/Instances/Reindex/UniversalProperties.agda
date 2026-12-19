@@ -78,15 +78,15 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   reindex-π-/ x = π Dᴰ F /Fᴰ Functor→PshHet F x
 
   reindexRepresentableIsoⱽ : ∀ (x : C.ob) (Fxᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → PshIsoⱽ (F*Dᴰ.Cᴰ [-][-, Fxᴰ ])
-        (reindPsh (reindex-π-/ x) (Dᴰ.Cᴰ [-][-, Fxᴰ ]))
+    → PshIsoⱽ ((reindexChosenReind Dᴰ F) [-][-, Fxᴰ ])
+        (reindPsh (reindex-π-/ x) (Dᴰ [-][-, Fxᴰ ]))
   reindexRepresentableIsoⱽ x Fxᴰ =
-    FFFunctorᴰ→PshIsoᴰ (π Dᴰ F) Fxᴰ (π-FFᴰ Dᴰ F)
+    FFFunctorᴰ→PshIsoᴰ (reindexChosenReind Dᴰ F) Dᴰ (π Dᴰ F) Fxᴰ (π-FFᴰ Dᴰ F)
 
   reindexReflectsUMPⱽ : (x : C.ob)
     (Qᴰ : Presheafⱽ (F ⟅ x ⟆) Dᴰ.Cᴰ ℓQᴰ)
-    → Representableⱽ Dᴰ.Cᴰ (F ⟅ x ⟆) Qᴰ
-    → Representableⱽ F*Dᴰ.Cᴰ x (reindPsh (reindex-π-/ x) Qᴰ)
+    → Representableⱽ Dᴰ (F ⟅ x ⟆) Qᴰ
+    → Representableⱽ (reindexChosenReind Dᴰ F) x (reindPsh (reindex-π-/ x) Qᴰ)
   reindexReflectsUMPⱽ x Qᴰ ueⱽ .fst = ueⱽ .fst
   reindexReflectsUMPⱽ x Qᴰ ueⱽ .snd =
     reindexRepresentableIsoⱽ x (ueⱽ .fst)
@@ -132,18 +132,19 @@ module _
 
     module _ (Qᴰ : Presheafᴰ Q Dᴰ.Cᴰ ℓQᴰ) where
       reindex-reflects-UMPᴰ :
-        UniversalElementᴰ Dᴰ.Cᴰ Q Qᴰ
+        UniversalElementᴰ Dᴰ Q Qᴰ
           (preservesUniversalElement→UniversalElement FP ue FP-pres-ue)
-        → UniversalElementᴰ F*Dᴰ.Cᴰ P (reindPsh (π Dᴰ F /Fᴰ FP) Qᴰ) ue
+        → UniversalElementᴰ (reindexChosenReind Dᴰ F) P
+          (reindPsh (π Dᴰ F /Fᴰ FP) Qᴰ) ue
       reindex-reflects-UMPᴰ ueᴰ =
-        Representableᴰ→UniversalElementᴰOverUE F*Dᴰ.Cᴰ P
+        Representableᴰ→UniversalElementᴰOverUE (reindexChosenReind Dᴰ F) P
           (reindPsh (π Dᴰ F /Fᴰ FP) Qᴰ) substReindOver ue
           (ueᴰ .fst
           , (FiberwisePshIsoᴰ→PshIsoᴰ substReindOver $
             reindexRepresentableIsoⱽ Dᴰ F ue.vertex (ueᴰ .fst)
             ⋆PshIso reindPshIso (reindex-π-/ Dᴰ F ue.vertex)
               (PshIsoᴰ→FiberwisePshIsoᴰ
-                (UniversalElementᴰ→PshIsoᴰ Dᴰ.Cᴰ Q Qᴰ _ ueᴰ))
+                (UniversalElementᴰ→PshIsoᴰ Dᴰ Q Qᴰ _ ueᴰ))
             ⋆PshIso reindPsh-square _ _ _ _ _ reflect-UMP-square))
 
 module _
@@ -154,10 +155,10 @@ module _
   (F-1 : preservesUniversalElement {D = D} {F = F} {Q = UnitPsh}
            (pshhom (λ _ x → x) (λ _ _ _ _ → refl)) termC)
   (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ')
-  (Termᴰ : ∀ termD → Terminalᴰ (ChosenReindCategoryᴰ.Cᴰ Dᴰ) termD)
+  (Termᴰ : ∀ termD → Terminalᴰ Dᴰ termD)
   where
   ReindexTerminalᴰ :
-    Terminalᴰ (reindexChosenReind Dᴰ F .ChosenReindCategoryᴰ.Cᴰ) termC
+    Terminalᴰ (reindexChosenReind Dᴰ F) termC
   ReindexTerminalᴰ =
     reindex-reflects-UMPᴰ UnitPsh UnitPsh F
     (pshhom (λ _ _ → _) (λ _ _ _ _ → refl))

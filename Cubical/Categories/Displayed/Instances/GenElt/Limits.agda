@@ -17,14 +17,16 @@ open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Limits.Pullback.Alt
   using (Pullback; Pullbacks; Slice; Slice≡)
 open import Cubical.Categories.Instances.TotalCategory using (∫C)
-open import Cubical.Categories.Displayed.Instances.Graph.Presheaf using (Element)
+open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
+  using (Element)
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Instances.GenElt.Base
 open import Cubical.Categories.Displayed.Instances.Graph.Fibration
 open import Cubical.Categories.Bifunctor using (appR)
 open import Cubical.Categories.Adjoint.Identity
-open import Cubical.Categories.Displayed.Instances.Comma.Base using (CommaRelator)
+open import Cubical.Categories.Displayed.Instances.Comma.Base
+  using (CommaRelator)
 open import Cubical.Categories.Displayed.Instances.Comma.Properties
 open import Cubical.Foundations.Isomorphism
 
@@ -41,7 +43,7 @@ module _ {C : Category ℓC ℓC'} where
     module C = Category C
     module GenElt = Fibers (GENELT C)
 
-  TerminalsⱽGENELT : Terminalsⱽ (GENELT C)
+  TerminalsⱽGENELT : Terminalsⱽ (GENELTReind C)
   TerminalsⱽGENELT = TerminalsⱽComma Id Id IdentityAdjunction
 
   _ : ∀ x → TerminalsⱽGENELT x .fst ≡ (x , C.id)
@@ -56,11 +58,13 @@ module _ {C : Category ℓC ℓC'} where
     private
       module pbab = UniversalElementNotation pbab
 
-      Element≡ : ∀ {x y} {f g : ∫C (Element (appR (CommaRelator {C = C} Id Id) m)) [ x , y ]}
+      Element≡ : ∀ {x y}
+        {f g : ∫C (Element (appR (CommaRelator {C = C} Id Id) m)) [ x , y ]}
         → f .fst ≡ g .fst → f ≡ g
       Element≡ = ΣPathPProp (λ _ → C.isSetHom _ _)
 
-    PullbackElement : BinProduct (∫C (Element (appR (CommaRelator {C = C} Id Id) m))) (a , b)
+    PullbackElement :
+      BinProduct (∫C (Element (appR (CommaRelator {C = C} Id Id) m))) (a , b)
     PullbackElement .vertex = pbab .vertex
     PullbackElement .element = pbab .element
     PullbackElement .universal Γ = isoToIsEquiv (iso _
@@ -70,11 +74,13 @@ module _ {C : Category ℓC ℓC'} where
         , Element≡ (cong (λ q → q .snd .fst) pbab.β)))
       (λ h → pbab.intro≡ (ΣPathP (Slice≡ C refl , Slice≡ C refl))))
 
-    BinProductⱽGENELT : BinProductⱽ (GENELT C) a b
-    BinProductⱽGENELT = BinProductⱽ∫CᴰslGraph (CommaRelator {C = C} Id Id) a b PullbackElement
+    BinProductⱽGENELT : BinProductⱽ (GENELTReind C) a b
+    BinProductⱽGENELT = BinProductⱽ∫CᴰslGraph (CommaRelator {C = C} Id Id)
+      a b PullbackElement
 
-  bpsElement : Pullbacks C → ∀ m → BinProducts (∫C (Element (appR (CommaRelator {C = C} Id Id) m)))
+  bpsElement : Pullbacks C → ∀ m
+    → BinProducts (∫C (Element (appR (CommaRelator {C = C} Id Id) m)))
   bpsElement pb m (p , q) = PullbackElement p q (pb (p .snd) (q .snd))
 
-  BinProductsⱽGENELT : Pullbacks C → BinProductsⱽ (GENELT C)
+  BinProductsⱽGENELT : Pullbacks C → BinProductsⱽ (GENELTReind C)
   BinProductsⱽGENELT = BinProductsⱽComma Id Id IdentityAdjunction

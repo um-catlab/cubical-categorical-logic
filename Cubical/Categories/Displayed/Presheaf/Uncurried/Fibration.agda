@@ -17,6 +17,7 @@ open import Cubical.Categories.Presheaf.More
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 
@@ -32,23 +33,26 @@ open PshHom
 open PshIso
 open UniversalElement
 
-module _ {C : Category ℓC ℓC'}(P : Presheaf C ℓP)(Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'}(P : Presheaf C ℓP)
+  (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module P = PresheafNotation P
-  CartesianLiftPshSpec : ∀ {x} (Pᴰ : Presheafᴰ P Cᴰ ℓPᴰ) (p : P.p[ x ]) → Presheafⱽ x Cᴰ ℓPᴰ
+    module Cᴰ = ChosenReindCategoryᴰ Cᴰ
+  CartesianLiftPshSpec : ∀ {x} (Pᴰ : Presheafᴰ P Cᴰ.Cᴰ ℓPᴰ) (p : P.p[ x ])
+    → Presheafⱽ x Cᴰ.Cᴰ ℓPᴰ
   CartesianLiftPshSpec {x = x} Pᴰ p = reindPshᴰNatTrans (yoRec P p) Pᴰ
 
-  CartesianLiftPsh : ∀ {x} (Pᴰ : Presheafᴰ P Cᴰ ℓPᴰ) (p : P.p[ x ])
+  CartesianLiftPsh : ∀ {x} (Pᴰ : Presheafᴰ P Cᴰ.Cᴰ ℓPᴰ) (p : P.p[ x ])
     → Type _
   CartesianLiftPsh {x = x} Pᴰ p = Representableⱽ Cᴰ x $ CartesianLiftPshSpec Pᴰ p
 
-  isFibrationPshᴰ : Presheafᴰ P Cᴰ ℓPᴰ → Type _
+  isFibrationPshᴰ : Presheafᴰ P Cᴰ.Cᴰ ℓPᴰ → Type _
   isFibrationPshᴰ Pᴰ = ∀ x (p : P.p[ x ]) → CartesianLiftPsh Pᴰ p
 
-module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
   CartesianLift : ∀ {x y} (f : C [ x , y ]) (yᴰ : Cᴰ.ob[ y ])
     → Type _
   CartesianLift f yᴰ = CartesianLiftPsh (C [-, _ ]) Cᴰ (Cᴰ [-][-, yᴰ ]) f
@@ -56,30 +60,32 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
   -- TODO: more general RepresentableⱽNotation
 
   module CartesianLiftNotation {x y} {f : C [ x , y ]} {yᴰ : Cᴰ.ob[ y ]} (f*yᴰ : CartesianLift f yᴰ) where
-    introᴰ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g} → Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ] → Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ]
+    introᴰ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g} → Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ] →
+      Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ]
     introᴰ = f*yᴰ .snd .nIso (_ , _ , _) .fst
 
-    introⱽ : ∀ {xᴰ : Cᴰ.ob[ x ]} → Cᴰ [ f ][ xᴰ , yᴰ ] → Cᴰ.v[ x ] [ xᴰ , f*yᴰ .fst ]
+    introⱽ : ∀ {xᴰ : Cᴰ.ob[ x ]} → Cᴰ.Hom[ f ][ xᴰ , yᴰ ] → Cᴰ.v[ x ]
+      [ xᴰ , f*yᴰ .fst ]
     introⱽ = λ z → f*yᴰ .snd .nIso (x , _ , C.id) .fst (Cᴰ.idᴰ Cᴰ.⋆ᴰ z)
 
     _⋆πⱽ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g}
-        → Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ]
-        → Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ]
+        → Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ]
+        → Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ]
     gᴰ ⋆πⱽ = f*yᴰ .snd .trans .N-ob (_ , _ , _) gᴰ
 
-    πⱽ : Cᴰ [ C.id C.⋆ f ][ f*yᴰ .fst , yᴰ ]
+    πⱽ : Cᴰ.Hom[ C.id C.⋆ f ][ f*yᴰ .fst , yᴰ ]
     πⱽ = Cᴰ.idᴰ ⋆πⱽ
 
     _⋆ⱽπⱽ : ∀ {xᴰ : Cᴰ.ob[ x ]}
         → Cᴰ.v[ x ] [ xᴰ , f*yᴰ .fst ]
-        → Cᴰ [ f ][ xᴰ , yᴰ ]
+        → Cᴰ.Hom[ f ][ xᴰ , yᴰ ]
     gⱽ ⋆ⱽπⱽ = Cᴰ.reind (C.⋆IdL f) (gⱽ ⋆πⱽ)
 
     opaque
       congP-introᴰ :
         ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g g'}
-          → {gfᴰ : Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ]}
-          → {g'fᴰ : Cᴰ [ g' C.⋆ f ][ Γᴰ , yᴰ ]}
+          → {gfᴰ : Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ]}
+          → {g'fᴰ : Cᴰ.Hom[ g' C.⋆ f ][ Γᴰ , yᴰ ]}
           → {g≡g' : g ≡ g'}
           → (gfᴰ≡g'fᴰ : gfᴰ Cᴰ.≡[ C.⟨ g≡g' ⟩⋆⟨ refl ⟩ ] g'fᴰ)
           → introᴰ gfᴰ Cᴰ.≡[ g≡g' ] introᴰ g'fᴰ
@@ -87,8 +93,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
 
       cong-introᴰ :
         ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g g'}
-          → {gfᴰ : Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ]}
-          → {g'fᴰ : Cᴰ [ g' C.⋆ f ][ Γᴰ , yᴰ ]}
+          → {gfᴰ : Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ]}
+          → {g'fᴰ : Cᴰ.Hom[ g' C.⋆ f ][ Γᴰ , yᴰ ]}
           → (g≡g' : g ≡ g')
           → (gfᴰ≡g'fᴰ :
             Path Cᴰ.Hom[ _ , _ ]
@@ -101,8 +107,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
         ΣPathP (g≡g' , (congP-introᴰ (Cᴰ.rectify $ Cᴰ.≡out gfᴰ≡g'fᴰ)))
 
       ⟨_⟩⋆πⱽ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g g'}
-        → {gᴰ : Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ]}
-        → {gᴰ' : Cᴰ [ g' ][ Γᴰ , f*yᴰ .fst ]}
+        → {gᴰ : Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ]}
+        → {gᴰ' : Cᴰ.Hom[ g' ][ Γᴰ , f*yᴰ .fst ]}
         → Path Cᴰ.Hom[ _ , _ ]
             (_ , gᴰ)
             (_ , gᴰ')
@@ -114,44 +120,44 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
         f*yᴰ .snd .trans .N-ob (Γ , Γᴰ , gᴰ≡gᴰ' i .fst) (gᴰ≡gᴰ' i .snd)
 
       ⋆πⱽ-natural : ∀ {Δ Γ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γᴰ : Cᴰ.ob[ Γ ]}{γ g}
-        {γᴰ : Cᴰ [ γ ][ Δᴰ , Γᴰ ]}
-        {gᴰ : Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ]}
+        {γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ]}
+        {gᴰ : Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ]}
         → Path Cᴰ.Hom[ _ , _ ]
             (_ , (γᴰ Cᴰ.⋆ᴰ gᴰ) ⋆πⱽ)
             (_ , γᴰ Cᴰ.⋆ᴰ (gᴰ ⋆πⱽ))
       ⋆πⱽ-natural {Δ} {Γ} {Δᴰ} {Γᴰ} {γ} {g} {γᴰ} {gᴰ} =
-        ⟨ Cᴰ.reind-filler _ ⟩⋆πⱽ
+        ⟨ sym (Cᴰ.reind-∫≡ _ _) ⟩⋆πⱽ
         ∙ (Cᴰ.≡in $ f*yᴰ .snd .trans .N-hom (Δ , (Δᴰ , (γ C.⋆ g))) (Γ , (Γᴰ , g)) (γ , (γᴰ , refl)) gᴰ)
-        ∙ (sym $ Cᴰ.reind-filler _)
+        ∙ Cᴰ.reind-∫≡ _ _
 
 
       ⋆πⱽ≡⋆ᴰπⱽ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g}
-        → (gᴰ : Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ])
+        → (gᴰ : Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ])
         → Path Cᴰ.Hom[ _ , _ ] (_ , gᴰ ⋆πⱽ) (_ , gᴰ Cᴰ.⋆ᴰ πⱽ)
       ⋆πⱽ≡⋆ᴰπⱽ gᴰ = ⟨ sym $ Cᴰ.⋆IdR _ ⟩⋆πⱽ ∙ ⋆πⱽ-natural
 
-      βᴰ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g} → (gfᴰ : Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ])
+      βᴰ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g} → (gfᴰ : Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ])
         → Path Cᴰ.Hom[ _ , _ ]
             (_ , introᴰ gfᴰ ⋆πⱽ)
             (_ , gfᴰ)
       βᴰ gfᴰ = Cᴰ.≡in $ f*yᴰ .snd .nIso (_ , _ , _) .snd .fst gfᴰ
 
-      βᴰ' : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g} → (gfᴰ : Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ])
+      βᴰ' : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g} → (gfᴰ : Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ])
         → Path Cᴰ.Hom[ _ , _ ]
             (_ , introᴰ gfᴰ Cᴰ.⋆ᴰ πⱽ)
             (_ , gfᴰ)
       βᴰ' gfᴰ = sym (⋆πⱽ≡⋆ᴰπⱽ _) ∙ βᴰ gfᴰ
 
       ηᴰ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g}
-        → (gᴰ : Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ])
+        → (gᴰ : Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ])
         → Path Cᴰ.Hom[ _ , _ ]
             (_ , gᴰ)
             (_ , introᴰ (gᴰ ⋆πⱽ))
       ηᴰ gᴰ = Cᴰ.≡in $ sym $ f*yᴰ .snd .nIso (_ , _ , _) .snd .snd gᴰ
 
       extensionalityᴰ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g g'}
-        → {gᴰ : Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ]}
-        → {g'ᴰ : Cᴰ [ g' ][ Γᴰ , f*yᴰ .fst ]}
+        → {gᴰ : Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ]}
+        → {g'ᴰ : Cᴰ.Hom[ g' ][ Γᴰ , f*yᴰ .fst ]}
         → (g≡g' : g ≡ g')
         → Path Cᴰ.Hom[ _ , _ ]
             (g C.⋆ f , gᴰ ⋆πⱽ)
@@ -162,8 +168,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
       extensionalityᴰ g≡g' gᴰπⱽ≡g'ᴰπⱽ = ηᴰ _ ∙ cong-introᴰ g≡g' gᴰπⱽ≡g'ᴰπⱽ ∙ (sym $ ηᴰ _)
 
       extensionalityᴰin : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g g'}
-        → {gᴰ : Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ]}
-        → {g'ᴰ : Cᴰ [ g' ][ Γᴰ , f*yᴰ .fst ]}
+        → {gᴰ : Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ]}
+        → {g'ᴰ : Cᴰ.Hom[ g' ][ Γᴰ , f*yᴰ .fst ]}
         → (g≡g' : g ≡ g')
         → Path Cᴰ.Hom[ _ , _ ]
             (g C.⋆ f , gᴰ ⋆πⱽ)
@@ -172,8 +178,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
       extensionalityᴰin g≡g' gᴰπⱽ≡g'ᴰπⱽ = Cᴰ.rectify $ Cᴰ.≡out $ extensionalityᴰ g≡g' gᴰπⱽ≡g'ᴰπⱽ
 
       introᴰ≡ : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g}
-        → {gfᴰ : Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ]}
-        → {gᴰ : Cᴰ [ g ][ Γᴰ , f*yᴰ .fst ]}
+        → {gfᴰ : Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ]}
+        → {gᴰ : Cᴰ.Hom[ g ][ Γᴰ , f*yᴰ .fst ]}
         → Path Cᴰ.Hom[ _ , _ ]
             (g C.⋆ f , gfᴰ)
             (g C.⋆ f , gᴰ ⋆πⱽ)
@@ -183,8 +189,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
       introᴰ≡ gfᴰ≡gᴰπ = cong-introᴰ refl gfᴰ≡gᴰπ ∙ sym (ηᴰ _)
 
       introᴰ≡' : ∀ {Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{g g'}
-        → {gfᴰ : Cᴰ [ g C.⋆ f ][ Γᴰ , yᴰ ]}
-        → {gᴰ : Cᴰ [ g' ][ Γᴰ , f*yᴰ .fst ]}
+        → {gfᴰ : Cᴰ.Hom[ g C.⋆ f ][ Γᴰ , yᴰ ]}
+        → {gᴰ : Cᴰ.Hom[ g' ][ Γᴰ , f*yᴰ .fst ]}
         → g ≡ g'
         → Path Cᴰ.Hom[ _ , _ ]
             (g C.⋆ f , gfᴰ)
@@ -193,8 +199,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
             (g , introᴰ gfᴰ)
             (g' , gᴰ)
       introᴰ≡' g≡g' gfᴰ≡gᴰπⱽ =
-        introᴰ≡ (gfᴰ≡gᴰπⱽ ∙ ⟨ Cᴰ.reind-filler _ ⟩⋆πⱽ)
-        ∙ (sym $ Cᴰ.reind-filler (sym g≡g'))
+        introᴰ≡ (gfᴰ≡gᴰπⱽ ∙ ⟨ sym (Cᴰ.reind-∫≡ _ _) ⟩⋆πⱽ)
+        ∙ (sym $ sym (Cᴰ.reind-∫≡ (sym g≡g') _))
   CartesianLiftable : ∀ {y} (yᴰ : Cᴰ.ob[ y ])
     → Type _
   CartesianLiftable {y} yᴰ = ∀ {x} (f : C [ x , y ]) → CartesianLift f yᴰ
@@ -248,18 +254,20 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     {zᴰ : Cᴰ.ob[ z ]}
     (g*yᴰ : CartesianLift g yᴰ)
     (h*zᴰ : CartesianLift h zᴰ)
-    (kᴰ : Cᴰ [ k ][ yᴰ , zᴰ ])
+    (kᴰ : Cᴰ.Hom[ k ][ yᴰ , zᴰ ])
     where
     private
       module g*yᴰ = CartesianLiftNotation g*yᴰ
       module h*zᴰ = CartesianLiftNotation h*zᴰ
     -- the gen one is the most flexible, use it for theorems
-    cartLift-sq-filler-gen : (commutes : (C.id C.⋆ g) C.⋆ k ≡ f C.⋆ h) → Cᴰ [ f ][ g*yᴰ .fst , h*zᴰ .fst ]
+    cartLift-sq-filler-gen : (commutes : (C.id C.⋆ g) C.⋆ k ≡ f C.⋆ h) →
+      Cᴰ.Hom[ f ][ g*yᴰ .fst , h*zᴰ .fst ]
     cartLift-sq-filler-gen commutes =
       h*zᴰ.introᴰ (Cᴰ.reind commutes (g*yᴰ.πⱽ Cᴰ.⋆ᴰ kᴰ))
 
     -- this one is the most convenient to use bc the extra id isn't there.
-    cartLift-sq-filler : (commutes : g C.⋆ k ≡ f C.⋆ h) → Cᴰ [ f ][ g*yᴰ .fst , h*zᴰ .fst ]
+    cartLift-sq-filler : (commutes : g C.⋆ k ≡ f C.⋆ h) →
+      Cᴰ.Hom[ f ][ g*yᴰ .fst , h*zᴰ .fst ]
     cartLift-sq-filler commutes = cartLift-sq-filler-gen (C.⟨ C.⋆IdL g ⟩⋆⟨ refl ⟩ ∙ commutes)
 
   module _ {w x y z}{f f' : C [ w , x ]}{g : C [ w , y ]}{h : C [ x , z ]}{k k' : C [ y , z ]}
@@ -267,8 +275,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     {zᴰ : Cᴰ.ob[ z ]}
     (g*yᴰ : CartesianLift g yᴰ)
     (h*zᴰ : CartesianLift h zᴰ)
-    (kᴰ : Cᴰ [ k ][ yᴰ , zᴰ ])
-    (k'ᴰ : Cᴰ [ k' ][ yᴰ , zᴰ ])
+    (kᴰ : Cᴰ.Hom[ k ][ yᴰ , zᴰ ])
+    (k'ᴰ : Cᴰ.Hom[ k' ][ yᴰ , zᴰ ])
     (commutes : g C.⋆ k ≡ f C.⋆ h)
     (commutes' : g C.⋆ k' ≡ f' C.⋆ h)
     (f≡f' : f ≡ f')
@@ -304,7 +312,7 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
             (_ , cartLift-sq-filler-gen g*yᴰ g*yᴰ Cᴰ.idᴰ commutes)
             (_ , Cᴰ.idᴰ)
       cartLift-sq-id id'≡id = g*yᴰ.introᴰ≡' id'≡id
-        (sym (Cᴰ.reind-filler _) ∙ Cᴰ.⋆IdR _)
+        (Cᴰ.reind-∫≡ _ _ ∙ Cᴰ.⋆IdR _)
 
   module _ {w x y}{f : C [ w , x ]}{g : C [ w , y ]}{h : C [ x , y ]}
     {yᴰ : Cᴰ.ob[ y ]}
@@ -314,11 +322,13 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     private
       module g*yᴰ = CartesianLiftNotation g*yᴰ
       module h*yᴰ = CartesianLiftNotation h*yᴰ
-    cartLift-tri-filler-gen : (commutes : C.id C.⋆ g ≡ f C.⋆ h) → Cᴰ [ f ][ g*yᴰ .fst , h*yᴰ .fst ]
+    cartLift-tri-filler-gen : (commutes : C.id C.⋆ g ≡ f C.⋆ h) →
+      Cᴰ.Hom[ f ][ g*yᴰ .fst , h*yᴰ .fst ]
     cartLift-tri-filler-gen commutes =
       h*yᴰ.introᴰ (Cᴰ.reind commutes g*yᴰ.πⱽ)
 
-    cartLift-tri-filler : (commutes : g ≡ f C.⋆ h) → Cᴰ [ f ][ g*yᴰ .fst , h*yᴰ .fst ]
+    cartLift-tri-filler : (commutes : g ≡ f C.⋆ h) →
+      Cᴰ.Hom[ f ][ g*yᴰ .fst , h*yᴰ .fst ]
     cartLift-tri-filler commutes = cartLift-tri-filler-gen (C.⋆IdL g ∙ commutes)
 
     opaque
@@ -330,9 +340,9 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
             (f , cartLift-sq-filler-gen g*yᴰ h*yᴰ Cᴰ.idᴰ (C.⋆IdR _ ∙ tri))
       cartLift-tri-filler≡sq-filler =
         h*yᴰ.cong-introᴰ refl $
-          sym (Cᴰ.reind-filler _)
+          Cᴰ.reind-∫≡ _ _
           ∙ sym (Cᴰ.⋆IdR (_ , g*yᴰ.πⱽ))
-          ∙ Cᴰ.reind-filler _
+          ∙ sym (Cᴰ.reind-∫≡ _ _)
 
   --    f     f'
   -- w --> x --> x'
@@ -349,8 +359,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     (g*yᴰ : CartesianLift g yᴰ)
     (h*zᴰ : CartesianLift h zᴰ)
     (h'*z'ᴰ : CartesianLift h' z'ᴰ)
-    (kᴰ : Cᴰ [ k ][ yᴰ , zᴰ ])
-    (k'ᴰ : Cᴰ [ k' ][ zᴰ , z'ᴰ ])
+    (kᴰ : Cᴰ.Hom[ k ][ yᴰ , zᴰ ])
+    (k'ᴰ : Cᴰ.Hom[ k' ][ zᴰ , z'ᴰ ])
     where
     private
       module g*yᴰ = CartesianLiftNotation g*yᴰ
@@ -367,12 +377,12 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
             (ff'~ , cartLift-sq-filler-gen g*yᴰ h'*z'ᴰ (kᴰ Cᴰ.⋆ᴰ k'ᴰ) comm3)
             ((f C.⋆ f') , cartLift-sq-filler-gen g*yᴰ h*zᴰ kᴰ comm1 Cᴰ.⋆ᴰ cartLift-sq-filler-gen h*zᴰ h'*z'ᴰ k'ᴰ comm2)
       cartLift-sq-seq ff'~≡ff' = h'*z'ᴰ.introᴰ≡' ff'~≡ff'
-        (sym (Cᴰ.reind-filler _) ∙ (sym $
+        (Cᴰ.reind-∫≡ _ _ ∙ (sym $
           h'*z'ᴰ.⋆πⱽ-natural
-          ∙ Cᴰ.⟨ refl ⟩⋆⟨ h'*z'ᴰ.βᴰ _ ∙ (sym $ Cᴰ.reind-filler _) ⟩
+          ∙ Cᴰ.⟨ refl ⟩⋆⟨ h'*z'ᴰ.βᴰ _ ∙ Cᴰ.reind-∫≡ _ _ ⟩
           ∙ sym (Cᴰ.⋆Assoc _ _ _)
           ∙ Cᴰ.⟨
-              h*zᴰ.βᴰ' _ ∙ sym (Cᴰ.reind-filler _)
+              h*zᴰ.βᴰ' _ ∙ Cᴰ.reind-∫≡ _ _
                ⟩⋆⟨⟩
           ∙ Cᴰ.⋆Assoc _ _ _))
 
@@ -405,20 +415,21 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     module _ {w x y z}{f : C [ w , x ]}{g : C [ w , y ]}{h : C [ x , z ]}{k : C [ y , z ]}
       {yᴰ : Cᴰ.ob[ y ]}
       {zᴰ : Cᴰ.ob[ z ]}
-      (kᴰ : Cᴰ [ k ][ yᴰ , zᴰ ])
+      (kᴰ : Cᴰ.Hom[ k ][ yᴰ , zᴰ ])
       where
       -- -- the gen one is the most flexible, use it for theorems
       sq-filler-gen : (commutes : (C.id C.⋆ g) C.⋆ k ≡ f C.⋆ h)
-        → Cᴰ [ f ][ g * yᴰ , h * zᴰ ]
+        → Cᴰ.Hom[ f ][ g * yᴰ , h * zᴰ ]
       sq-filler-gen = cartLift-sq-filler-gen (cartLifts yᴰ w g) (cartLifts zᴰ x h) kᴰ
 
-      sq-filler : (commutes : g C.⋆ k ≡ f C.⋆ h) → Cᴰ [ f ][ g * yᴰ , h * zᴰ ]
+      sq-filler : (commutes : g C.⋆ k ≡ f C.⋆ h) →
+        Cᴰ.Hom[ f ][ g * yᴰ , h * zᴰ ]
       sq-filler = cartLift-sq-filler (cartLifts yᴰ w g) (cartLifts zᴰ x h) kᴰ
     module _ {w x y z}{f f' : C [ w , x ]}{g : C [ w , y ]}{h : C [ x , z ]}{k k' : C [ y , z ]}
       {yᴰ : Cᴰ.ob[ y ]}
       {zᴰ : Cᴰ.ob[ z ]}
-      (kᴰ : Cᴰ [ k ][ yᴰ , zᴰ ])
-      (k'ᴰ : Cᴰ [ k' ][ yᴰ , zᴰ ])
+      (kᴰ : Cᴰ.Hom[ k ][ yᴰ , zᴰ ])
+      (k'ᴰ : Cᴰ.Hom[ k' ][ yᴰ , zᴰ ])
       (commutes : g C.⋆ k ≡ f C.⋆ h)
       (commutes' : g C.⋆ k' ≡ f' C.⋆ h)
       (f≡f' : f ≡ f')
@@ -444,10 +455,11 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     module _ {w x y}{f : C [ w , x ]}{g : C [ w , y ]}{h : C [ x , y ]}
       {yᴰ : Cᴰ.ob[ y ]}
       where
-      tri-filler-gen : (commutes : C.id C.⋆ g ≡ f C.⋆ h) → Cᴰ [ f ][ g * yᴰ , h * yᴰ ]
+      tri-filler-gen : (commutes : C.id C.⋆ g ≡ f C.⋆ h) →
+        Cᴰ.Hom[ f ][ g * yᴰ , h * yᴰ ]
       tri-filler-gen = cartLift-tri-filler-gen (cartLifts yᴰ w g) (cartLifts yᴰ x h)
 
-      tri-filler : (commutes : g ≡ f C.⋆ h) → Cᴰ [ f ][ g * yᴰ , h * yᴰ ]
+      tri-filler : (commutes : g ≡ f C.⋆ h) → Cᴰ.Hom[ f ][ g * yᴰ , h * yᴰ ]
       tri-filler = cartLift-tri-filler (cartLifts yᴰ w g) (cartLifts yᴰ x h)
 
       opaque
@@ -464,8 +476,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
       {yᴰ : Cᴰ.ob[ y ]}
       {zᴰ : Cᴰ.ob[ z ]}
       {z'ᴰ : Cᴰ.ob[ z' ]}
-      (kᴰ : Cᴰ [ k ][ yᴰ , zᴰ ])
-      (k'ᴰ : Cᴰ [ k' ][ zᴰ , z'ᴰ ])
+      (kᴰ : Cᴰ.Hom[ k ][ yᴰ , zᴰ ])
+      (k'ᴰ : Cᴰ.Hom[ k' ][ zᴰ , z'ᴰ ])
       where
       sq-seq : ∀
         {ff'~}

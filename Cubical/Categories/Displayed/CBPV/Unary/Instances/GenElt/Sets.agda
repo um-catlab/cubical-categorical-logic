@@ -51,14 +51,14 @@ module _ (ℓ : Level) where
     module OpCart = CartesianCategoryⱽ
       (CartesianCategoryⱽReindex SETGenEltCCⱽ^op (SetCBPVΠTotal^op ℓ))
 
-  SetCBPVGenElt-Uⱽ : hasUⱽ SetCBPVGenElt.Cᴰ
+  SetCBPVGenElt-Uⱽ : hasUⱽ SetCBPVGenElt
   SetCBPVGenElt-Uⱽ f Bᴰ =
     reindexCartesianLift (GENELTReind (SET ℓ))
       (weakenΠ KIND (SET ℓ))
       (_ , f) Bᴰ
       (isFibrationGENELT PullbacksSET Bᴰ _ f)
 
-  SetCBPVGenElt-Fⱽ : hasFⱽ SetCBPVGenElt.Cᴰ
+  SetCBPVGenElt-Fⱽ : hasFⱽ SetCBPVGenElt
   SetCBPVGenElt-Fⱽ f Aᴰ =
     f*Aᴰ .fst ,
     pshiso
@@ -78,7 +78,7 @@ module _ (ℓ : Level) where
   SetCBPVGenEltⱽ .snd .fst = SetCBPVGenElt-Uⱽ
   SetCBPVGenEltⱽ .snd .snd = SetCBPVGenElt-Fⱽ
 
-  SetCBPVGenElt-Initialsⱽ : ValueInitialsⱽ SetCBPVGenElt.Cᴰ
+  SetCBPVGenElt-Initialsⱽ : ValueInitialsⱽ SetCBPVGenElt
   SetCBPVGenElt-Initialsⱽ A =
     init' .fst ,
     pshiso
@@ -89,7 +89,7 @@ module _ (ℓ : Level) where
     where
     init' = OpCart.termⱽ (𝓥 , A)
 
-  SetCBPVGenElt-BinCoProductsⱽ : ValueBinCoProductsⱽ SetCBPVGenElt.Cᴰ
+  SetCBPVGenElt-BinCoProductsⱽ : ValueBinCoProductsⱽ SetCBPVGenElt
   SetCBPVGenElt-BinCoProductsⱽ A₁ᴰ A₂ᴰ =
     bcp' .fst ,
     pshiso
@@ -101,7 +101,7 @@ module _ (ℓ : Level) where
     bcp' = OpCart.bpⱽ A₁ᴰ A₂ᴰ
 
   SetCBPVGenElt-OpcartesianLifts :
-    hasVerticalOpcartesianLiftsAt SetCBPVGenElt.Cᴰ 𝓥
+    hasVerticalOpcartesianLiftsAt SetCBPVGenElt 𝓥
   SetCBPVGenElt-OpcartesianLifts f Aᴰ =
     lift' .fst ,
     pshiso

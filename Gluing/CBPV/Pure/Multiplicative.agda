@@ -108,12 +108,12 @@ module EZ-Can where
 
   private
     [ret]' : Tm tt (gen Ans) ([F] (gen Ans))
-    [ret]' = CartesianLiftNotation.πⱽ (CBPV ^opᴰ)
+    [ret]' = CartesianLiftNotation.πⱽ (TransportReind (CBPV ^opᴰ))
       (MultCBPV .snd .snd (gen Ans))
 
     [ret]'≡ret : [ret]' ≡ [ret]
     [ret]'≡ret = cong snd
-      (CBPV^op.reind-filler⁻ _
+      (CBPV^op.reind-∫≡ _ _
       ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
 
   quoteBool : Bool → Tm tt (gen 𝟙) ([F] (gen Ans))

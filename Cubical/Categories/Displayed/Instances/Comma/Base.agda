@@ -67,10 +67,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}{E : Category ℓE �
   CommaReind = GraphReind CommaRelator
 
   CommaLegReind : ChosenReindCategoryᴰ D (ℓ-max ℓC ℓE') (ℓ-max ℓC' ℓE')
-  CommaLegReind .ChosenReindCategoryᴰ.Cᴰ = ∫Cᴰsl Commaᴰ
-  CommaLegReind .ChosenReindCategoryᴰ.chosenReind .ChosenReind.homReind
-    {a = a} {b} = squareReindOver (λ k → F ⟪ k ⟫ ⋆⟨ E ⟩ b .snd)
-      (λ k g → a .snd ⋆⟨ E ⟩ G ⟪ g ⟫)
+  CommaLegReind = ∫CᴰslReind CommaReind
 
   private
     module Commaᴰ = Categoryᴰ Commaᴰ
@@ -91,11 +88,11 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}{E : Category ℓE �
   _ = refl
 
   _ : ∀ {d d'} {g g' : D [ d , d' ]} {a b} (e : g ≡ g')
-    (φ : Commaᴰsl.Hom[ g ][ a , b ]) → Commaᴰsl.reind⟨ e ⟩ φ .fst ≡ φ .fst
+    (φ : Commaᴰsl.Hom[ g ][ a , b ]) → Commaᴰsl.reind e φ .fst ≡ φ .fst
   _ = λ e φ → refl
 
   _ : ∀ {c c'} {f f' : C [ c , c' ]} {a b} (e : f ≡ f')
-    (φ : Commaᴰsr.Hom[ f ][ a , b ]) → Commaᴰsr.reind⟨ e ⟩ φ .fst ≡ φ .fst
+    (φ : Commaᴰsr.Hom[ f ][ a , b ]) → Commaᴰsr.reind e φ .fst ≡ φ .fst
   _ = λ e φ → refl
 
   -- Universal Property: a functor into the comma category is
@@ -244,7 +241,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}{E : Category ℓE �
 
     _ : ∀ {b b'} {h h' : B [ b , b' ]} {a a'} (e : h ≡ h')
       (φ : Reindexed.Hom[ h ][ a , a' ])
-      → Reindexed.reind⟨ e ⟩ φ ≡ Composed.reind⟨ e ⟩ φ
+      → Reindexed.reind e φ ≡ Composed.reind e φ
     _ = λ e φ → refl
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}{E : Category ℓE ℓE'}

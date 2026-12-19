@@ -42,5 +42,5 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
 
   _ : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
     (φ : GraphFiberReind.Hom[ f ][ a , b ])
-    → GraphFiberReind.reind⟨ e ⟩ φ .fst ≡ φ .fst
+    → GraphFiberReind.reind e φ .fst ≡ φ .fst
   _ = λ e φ → refl

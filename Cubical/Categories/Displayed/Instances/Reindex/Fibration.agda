@@ -78,8 +78,8 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     module Dᴰ = ChosenReindNotation Dᴰ
 
   reindexCartesianLift : ∀ {x y} (f : C [ x , y ]) (Fyᴰ : Dᴰ.ob[ F ⟅ y ⟆ ])
-    → CartesianLift Dᴰ.Cᴰ (F ⟪ f ⟫) Fyᴰ
-    → CartesianLift (reindexChosenReind Dᴰ F .ChosenReindCategoryᴰ.Cᴰ) f Fyᴰ
+    → CartesianLift Dᴰ (F ⟪ f ⟫) Fyᴰ
+    → CartesianLift (reindexChosenReind Dᴰ F) f Fyᴰ
   reindexCartesianLift {x} {y} f Fyᴰ L = L .fst ,
     improvePshIso
       (reindexRepresentableIsoⱽ Dᴰ F _ _
@@ -87,24 +87,24 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
       ⋆PshIsoⱽ reindPsh-square (reindex-π-/ Dᴰ F x)
         (Idᴰ /Fⱽ yoRec (D [-, F-ob F y ]) (F-hom F f))
         (Idᴰ /Fⱽ yoRec (C [-, y ]) f) (reindex-π-/ Dᴰ F y)
-        (Dᴰ.Cᴰ [-][-, Fyᴰ ])
+        (Dᴰ [-][-, Fyᴰ ])
         (reindexRepresentable-seq (π Dᴰ F))
       ⋆PshIsoⱽ reindPshIso (Idᴰ /Fⱽ yoRec (C [-, y ]) f)
         (invPshIsoⱽ (reindexRepresentableIsoⱽ Dᴰ F y Fyᴰ)))
       ((λ (Γ , Γᴰ , g) gᴰ →
-        Dᴰ.reind⟨ sym (F .F-seq g f) ⟩ (gᴰ L.⋆πⱽ))
+        Dᴰ.reind (sym (F .F-seq g f)) (gᴰ L.⋆πⱽ))
       , funExt λ (Γ , Γᴰ , g) → funExt λ gᴰ →
-        Dᴰ.rectifyOut (sym (Dᴰ.F.reind-filler _) ∙ Dᴰ.⋆IdL _
+        Dᴰ.rectifyOut (Dᴰ.reind-∫≡ _ _ ∙ Dᴰ.⋆IdL _
           ∙ sym (Dᴰ.reind-∫≡ _ _)))
-      ((λ (Γ , Γᴰ , g) gfᴰ → L.introᴰ (Dᴰ.reind⟨ F .F-seq g f ⟩ gfᴰ))
+      ((λ (Γ , Γᴰ , g) gfᴰ → L.introᴰ (Dᴰ.reind (F .F-seq g f) gfᴰ))
       , funExt λ (Γ , Γᴰ , g) → funExt λ gfᴰ → Dᴰ.rectifyOut
         (L.cong-introᴰ refl
-          (sym (Dᴰ.F.reind-filler _) ∙ Dᴰ.⋆IdL _ ∙ sym (Dᴰ.reind-∫≡ _ _))))
+          (Dᴰ.reind-∫≡ _ _ ∙ Dᴰ.⋆IdL _ ∙ sym (Dᴰ.reind-∫≡ _ _))))
     where
-      module L = CartesianLiftNotation Dᴰ.Cᴰ L
+      module L = CartesianLiftNotation Dᴰ L
 
-  isFibrationReindex : isFibration Dᴰ.Cᴰ
-    → isFibration (reindexChosenReind Dᴰ F .ChosenReindCategoryᴰ.Cᴰ)
+  isFibrationReindex : isFibration Dᴰ
+    → isFibration (reindexChosenReind Dᴰ F)
   isFibrationReindex isFibDᴰ {y} Fyᴰ x f =
     reindexCartesianLift f Fyᴰ (isFibDᴰ Fyᴰ (F ⟅ x ⟆) (F ⟪ f ⟫))
 
@@ -113,13 +113,12 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   where
   private
     module Dᴰ = ChosenReindNotation Dᴰ
-    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ F)
     module Dop = Fibers (Dᴰ.Cᴰ ^opᴰ)
     module CRop = ChosenReindNotation (ChosenReind^op Dᴰ)
 
   reindexOpcartesianLift : ∀ {x y} (f : C [ y , x ]) (Fyᴰ : Dᴰ.ob[ F ⟅ y ⟆ ])
-    → CartesianLift (Dᴰ.Cᴰ ^opᴰ) (F ⟪ f ⟫) Fyᴰ
-    → CartesianLift (F*Dᴰ.Cᴰ ^opᴰ) f Fyᴰ
+    → CartesianLift (ChosenReind^op Dᴰ) (F ⟪ f ⟫) Fyᴰ
+    → CartesianLift (ChosenReind^op (reindexChosenReind Dᴰ F)) f Fyᴰ
   reindexOpcartesianLift f Fyᴰ f*Fyᴰ =
     lift' .fst ,
     pshiso
@@ -130,10 +129,10 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     lift' = reindexCartesianLift (ChosenReind^op Dᴰ) (F ^opFStrict) f Fyᴰ f*Fyᴰ
 
   reindexOpcartesianLift-πⱽ : ∀ {x y} (f : C [ y , x ]) (Fyᴰ : Dᴰ.ob[ F ⟅ y ⟆ ])
-    (f*Fyᴰ : CartesianLift (Dᴰ.Cᴰ ^opᴰ) (F ⟪ f ⟫) Fyᴰ)
-    → CartesianLiftNotation.πⱽ (F*Dᴰ.Cᴰ ^opᴰ)
+    (f*Fyᴰ : CartesianLift (ChosenReind^op Dᴰ) (F ⟪ f ⟫) Fyᴰ)
+    → CartesianLiftNotation.πⱽ (ChosenReind^op (reindexChosenReind Dᴰ F))
         (reindexOpcartesianLift f Fyᴰ f*Fyᴰ)
-      Dop.∫≡ CartesianLiftNotation.πⱽ (Dᴰ.Cᴰ ^opᴰ) f*Fyᴰ
+      Dop.∫≡ CartesianLiftNotation.πⱽ (ChosenReind^op Dᴰ) f*Fyᴰ
   reindexOpcartesianLift-πⱽ f Fyᴰ f*Fyᴰ =
     CRop.reind-∫≡ _ _
-    ∙ CartesianLiftNotation.⟨_⟩⋆πⱽ (Dᴰ.Cᴰ ^opᴰ) f*Fyᴰ (CRop.reind-∫≡ _ _)
+    ∙ CartesianLiftNotation.⟨_⟩⋆πⱽ (ChosenReind^op Dᴰ) f*Fyᴰ (CRop.reind-∫≡ _ _)

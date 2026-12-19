@@ -83,8 +83,7 @@ private
     EqPsh.UEⱽ→Reprⱽ _ (StateAlgIdR ℓ) ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh
-        {Cᴰ = STATEALGᴰ ℓ ℓ} {P = (STATEALG ℓ) [-, B ]})
+      (EqPsh.UnitⱽPsh (STATEALGᴰ ℓ ℓ) ((STATEALG ℓ) [-, B ]))
       (StateAlgIdR ℓ)
     ue .EqPsh.UEⱽ.v .fst x = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.v .snd = Unitⱽ (B .snd) ℓ
@@ -156,17 +155,17 @@ private
       (Y , Yᴰ , g) .snd .snd h =
         ∫Homoᴰ≡ _ h (λ y → Bᴰ' .fst (f .fst y) .snd) refl
 
-  StateAlgᴰTerminalsⱽ : ∀ ℓ → Terminalsⱽ (STATEALGᴰ ℓ ℓ)
+  StateAlgᴰTerminalsⱽ : ∀ ℓ → Terminalsⱽ (TransportReind (STATEALGᴰ ℓ ℓ))
   StateAlgᴰTerminalsⱽ ℓ =
     EqTerminalsⱽ→Terminalsⱽ (StateAlgAssoc ℓ) (STATEALGᴰ ℓ ℓ)
       (StateAlgᴰTerminalsEqⱽ ℓ)
 
-  StateAlgᴰBinProductsⱽ : ∀ ℓ → BinProductsⱽ (STATEALGᴰ ℓ ℓ)
+  StateAlgᴰBinProductsⱽ : ∀ ℓ → BinProductsⱽ (TransportReind (STATEALGᴰ ℓ ℓ))
   StateAlgᴰBinProductsⱽ ℓ =
     EqBinProductsⱽ→BinProductsⱽ (StateAlgAssoc ℓ) (STATEALGᴰ ℓ ℓ)
       (StateAlgᴰBinProductsEqⱽ ℓ)
 
-  StateAlgᴰFibration : ∀ ℓ → isFibration (STATEALGᴰ ℓ ℓ)
+  StateAlgᴰFibration : ∀ ℓ → isFibration (TransportReind (STATEALGᴰ ℓ ℓ))
   StateAlgᴰFibration ℓ =
     EqFibration→Fibration (StateAlgAssoc ℓ) (STATEALGᴰ ℓ ℓ)
       (StateAlgᴰFibrationEq ℓ)
@@ -200,16 +199,14 @@ private
 
   StateAlgCBPVValueTerminalsEqⱽ : ∀ ℓ A →
     EqPsh.Reprⱽ
-      (EqPsh.UnitⱽPsh
-        {Cᴰ = StateAlgCBPVᴰ ℓ ℓ}
-        {P = (∫C (StateAlgCBPV {ℓ = ℓ} .fst)) [-, (𝓥 , A) ]})
+      (EqPsh.UnitⱽPsh (StateAlgCBPVᴰ ℓ ℓ)
+        ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) [-, (𝓥 , A) ]))
   StateAlgCBPVValueTerminalsEqⱽ ℓ A =
     EqPsh.UEⱽ→Reprⱽ _ (StateAlgCBPVIdR ℓ) ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh
-        {Cᴰ = StateAlgCBPVᴰ ℓ ℓ}
-        {P = (∫C (StateAlgCBPV {ℓ = ℓ} .fst)) [-, (𝓥 , A) ]})
+      (EqPsh.UnitⱽPsh (StateAlgCBPVᴰ ℓ ℓ)
+        ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) [-, (𝓥 , A) ]))
       (StateAlgCBPVIdR ℓ)
     ue .EqPsh.UEⱽ.v _ = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.e = tt
@@ -269,13 +266,13 @@ private
     StateAlgᴰFibration ℓ
 
   StateAlgCBPVValueTerminalsⱽ :
-    ∀ ℓ → ValueTerminalsⱽ (StateAlgCBPVᴰ ℓ ℓ)
+    ∀ ℓ → ValueTerminalsⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
   StateAlgCBPVValueTerminalsⱽ ℓ A =
     EqTerminalⱽ→Terminalⱽ (StateAlgCBPVAssoc ℓ) (StateAlgCBPVᴰ ℓ ℓ)
       (StateAlgCBPVValueTerminalsEqⱽ ℓ A)
 
   StateAlgCBPVValueBinProductsⱽ :
-    ∀ ℓ → ValueBinProductsⱽ (StateAlgCBPVᴰ ℓ ℓ)
+    ∀ ℓ → ValueBinProductsⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
   StateAlgCBPVValueBinProductsⱽ ℓ {A} A₁ᴰ A₂ᴰ =
     EqBinProductⱽ→BinProductⱽ
       (StateAlgCBPVAssoc ℓ) (StateAlgCBPVᴰ ℓ ℓ)
@@ -294,10 +291,11 @@ private
     where module C = Category ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) ^op)
 
   StateAlgCBPVValueInitialsEqⱽ : ∀ ℓ →
-    ValueInitialsⱽ (StateAlgCBPVᴰ ℓ ℓ)
+    ValueInitialsⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
   StateAlgCBPVValueInitialsEqⱽ ℓ A =
-    EqTerminalⱽ→Terminalⱽ (StateAlgCBPVAssoc^op ℓ)
-      ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰ) (EqPsh.UEⱽ→Reprⱽ _ idR ue)
+    TransportReind^op→ChosenReind^op (StateAlgCBPVᴰ ℓ ℓ)
+      (EqTerminalⱽ→Terminalⱽ (StateAlgCBPVAssoc^op ℓ)
+        ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰ) (EqPsh.UEⱽ→Reprⱽ _ idR ue))
     where
     idR : EqPsh.EqIdR ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) ^op)
     idR {x = 𝓥 , X} {y = 𝓥 , Y} f = Eq.refl
@@ -305,8 +303,8 @@ private
     idR {x = 𝓥 , X} {y = 𝓒 , Y} ()
     idR {x = 𝓒 , X} {y = 𝓒 , Y} f = Eq.refl
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = (StateAlgCBPVᴰ ℓ ℓ) ^opᴰ}
-        {P = ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) ^op) [-, (𝓥 , A) ]}) idR
+      (EqPsh.UnitⱽPsh ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰ)
+        (((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) ^op) [-, (𝓥 , A) ])) idR
     ue .EqPsh.UEⱽ.v _ = ⊥* , isProp→isSet isProp⊥*
     ue .EqPsh.UEⱽ.e = tt
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso ((𝓥 , X) , Xᴰ , f) .fst _ _ ()
@@ -319,10 +317,11 @@ private
       funExt₂ λ _ ()
 
   StateAlgCBPVValueBinCoProductsEqⱽ : ∀ ℓ →
-    ValueBinCoProductsⱽ (StateAlgCBPVᴰ ℓ ℓ)
+    ValueBinCoProductsⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
   StateAlgCBPVValueBinCoProductsEqⱽ ℓ {A} A₁ᴰ A₂ᴰ =
-    EqBinProductⱽ→BinProductⱽ (StateAlgCBPVAssoc^op ℓ)
-      ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰ) (EqPsh.UEⱽ→Reprⱽ _ idR ue)
+    BinProductⱽTransportReind^op→ChosenReind^op (StateAlgCBPVᴰ ℓ ℓ)
+      (EqBinProductⱽ→BinProductⱽ (StateAlgCBPVAssoc^op ℓ)
+        ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰ) (EqPsh.UEⱽ→Reprⱽ _ idR ue))
     where
     idR : EqPsh.EqIdR ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) ^op)
     idR {x = 𝓥 , X} {y = 𝓥 , Y} f = Eq.refl
@@ -349,14 +348,14 @@ private
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso ((𝓒 , X) , Xᴰ , f) .snd .snd h = case-η h
 
   StateAlgCBPVComputationTerminalsⱽ : ∀ ℓ →
-    ComputationTerminalsⱽ (StateAlgCBPVᴰ ℓ ℓ)
+    ComputationTerminalsⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
   StateAlgCBPVComputationTerminalsⱽ ℓ B =
     EqTerminalⱽ→Terminalⱽ (StateAlgCBPVAssoc ℓ) (StateAlgCBPVᴰ ℓ ℓ)
       (EqPsh.UEⱽ→Reprⱽ _ (StateAlgCBPVIdR ℓ) ue)
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = StateAlgCBPVᴰ ℓ ℓ}
-        {P = (∫C (StateAlgCBPV {ℓ = ℓ} .fst)) [-, (𝓒 , B) ]})
+      (EqPsh.UnitⱽPsh (StateAlgCBPVᴰ ℓ ℓ)
+        ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) [-, (𝓒 , B) ]))
       (StateAlgCBPVIdR ℓ)
     ue .EqPsh.UEⱽ.v .fst _ = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.v .snd = Unitⱽ (B .snd) ℓ
@@ -373,7 +372,7 @@ private
       ∫Homoᴰ≡ _ h (λ _ → isSetUnit*) (funExt₂ λ _ _ → refl)
 
   StateAlgCBPVComputationBinProductsⱽ : ∀ ℓ →
-    ComputationBinProductsⱽ (StateAlgCBPVᴰ ℓ ℓ)
+    ComputationBinProductsⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
   StateAlgCBPVComputationBinProductsⱽ ℓ {B} B₁ᴰ B₂ᴰ =
     EqBinProductⱽ→BinProductⱽ (StateAlgCBPVAssoc ℓ) (StateAlgCBPVᴰ ℓ ℓ)
       (EqPsh.UEⱽ→Reprⱽ _ (StateAlgCBPVIdR ℓ) ue)
@@ -405,7 +404,7 @@ private
         (λ x → isSet× (B₁ᴰ .fst x .snd) (B₂ᴰ .fst x .snd)) refl
 
   StateAlgCBPVVerticalCartesianLifts : ∀ ℓ k →
-    hasVerticalCartesianLiftsAt (StateAlgCBPVᴰ ℓ ℓ) k
+    hasVerticalCartesianLiftsAt (TransportReind (StateAlgCBPVᴰ ℓ ℓ)) k
   StateAlgCBPVVerticalCartesianLifts ℓ 𝓥 {A} {B} f Bᴰ =
     EqCartesianLift→CartesianLift (StateAlgCBPVAssoc ℓ)
       (StateAlgCBPVᴰ ℓ ℓ) Bᴰ (𝓥 , A) (_ , f)
@@ -453,11 +452,12 @@ private
         ∫Homoᴰ≡ _ h (λ x → Bᴰ .fst (f .fst x) .snd) refl
 
   StateAlgCBPVValueOpcartesianLifts : ∀ ℓ →
-    hasVerticalOpcartesianLiftsAt (StateAlgCBPVᴰ ℓ ℓ) 𝓥
+    hasVerticalOpcartesianLiftsAt (TransportReind (StateAlgCBPVᴰ ℓ ℓ)) 𝓥
   StateAlgCBPVValueOpcartesianLifts ℓ {A} {B} f Aᴰ =
-    EqCartesianLift→CartesianLift (StateAlgCBPVAssoc^op ℓ)
-      ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰ) Aᴰ (𝓥 , B) (_ , f)
-      (EqPsh.UEⱽ→Reprⱽ _ idR ue)
+    CartesianLiftTransportReind^op→ChosenReind^op (StateAlgCBPVᴰ ℓ ℓ)
+      (EqCartesianLift→CartesianLift (StateAlgCBPVAssoc^op ℓ)
+        ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰ) Aᴰ (𝓥 , B) (_ , f)
+        (EqPsh.UEⱽ→Reprⱽ _ idR ue))
     where
     idR : EqPsh.EqIdR ((∫C (StateAlgCBPV {ℓ = ℓ} .fst)) ^op)
     idR {x = 𝓥 , X} {y = 𝓥 , Y} g = Eq.refl
@@ -511,7 +511,7 @@ module _ (ℓ : Level) where
   StateAlgValueTerminalEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KIND-idR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = C} {P = KIND [-, 𝓥 ]}) KIND-idR
+      (EqPsh.UnitⱽPsh C (KIND [-, 𝓥 ])) KIND-idR
     ue .EqPsh.UEⱽ.v = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.e = tt
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝓥 , A , f) .fst _ _ = tt*
@@ -537,7 +537,7 @@ module _ (ℓ : Level) where
   StateAlgValueInitialEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KIND^op-idR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = Cop} {P = (KIND ^op) [-, 𝓥 ]})
+      (EqPsh.UnitⱽPsh Cop ((KIND ^op) [-, 𝓥 ]))
       KIND^op-idR
     ue .EqPsh.UEⱽ.v = ⊥* , isProp→isSet isProp⊥*
     ue .EqPsh.UEⱽ.e = tt
@@ -581,7 +581,7 @@ module _ (ℓ : Level) where
   StateAlgComputationTerminalEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KIND-idR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = C} {P = KIND [-, 𝓒 ]}) KIND-idR
+      (EqPsh.UnitⱽPsh C (KIND [-, 𝓒 ])) KIND-idR
     ue .EqPsh.UEⱽ.v = StateAlgTerminal
     ue .EqPsh.UEⱽ.e = tt
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝓥 , A , f) .fst _ _ = tt*
@@ -654,7 +654,7 @@ module _ (ℓ : Level) where
   StateAlgHasAdd : hasAdd C
   StateAlgHasAdd = hasAddEq→hasAdd C StateAlgHasAddEq
 
-  StateAlgHasAddⱽ : hasAddⱽ (StateAlgCBPVᴰ ℓ ℓ)
+  StateAlgHasAddⱽ : hasAddⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
   StateAlgHasAddⱽ .fst = StateAlgCBPVValueTerminalsⱽ ℓ
   StateAlgHasAddⱽ .snd .fst = StateAlgCBPVValueBinProductsⱽ ℓ
   StateAlgHasAddⱽ .snd .snd .fst = StateAlgCBPVVerticalCartesianLifts ℓ 𝓥

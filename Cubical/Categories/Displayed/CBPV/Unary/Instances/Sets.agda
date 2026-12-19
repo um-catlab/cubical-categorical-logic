@@ -69,7 +69,7 @@ module _ (ℓ : Level) where
   SetCBPVValueTerminalEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KIND-idR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = C} {P = KIND [-, 𝓥 ]}) KIND-idR
+      (EqPsh.UnitⱽPsh C (KIND [-, 𝓥 ])) KIND-idR
     ue .EqPsh.UEⱽ.v = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.e = tt
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝓥 , A , f) .fst _ _ = tt*
@@ -95,7 +95,7 @@ module _ (ℓ : Level) where
   SetCBPVValueInitialEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KIND^op-idR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = Cop} {P = (KIND ^op) [-, 𝓥 ]})
+      (EqPsh.UnitⱽPsh Cop ((KIND ^op) [-, 𝓥 ]))
       KIND^op-idR
     ue .EqPsh.UEⱽ.v = ⊥* , isProp→isSet isProp⊥*
     ue .EqPsh.UEⱽ.e = tt
@@ -139,7 +139,7 @@ module _ (ℓ : Level) where
   SetCBPVComputationTerminalEqⱽ = EqPsh.UEⱽ→Reprⱽ _ KIND-idR ue
     where
     ue : EqPsh.UEⱽ
-      (EqPsh.UnitⱽPsh {Cᴰ = C} {P = KIND [-, 𝓒 ]}) KIND-idR
+      (EqPsh.UnitⱽPsh C (KIND [-, 𝓒 ])) KIND-idR
     ue .EqPsh.UEⱽ.v = Unit* , isSetUnit*
     ue .EqPsh.UEⱽ.e = tt
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso (𝓥 , A , f) .fst _ _ = tt*
@@ -189,7 +189,7 @@ SetCBPVReind : ∀ ℓ → ChosenReindCategoryᴰ (∫C (SetCBPV ℓ)) (ℓ-suc 
 SetCBPVReind ℓ =
   reindexChosenReind (TransportReind (SETᴰ ℓ ℓ)) (weakenΠ KIND (SET ℓ))
 
-SetCBPVᴰ : ∀ ℓ → CBPVCatᴰ (SetCBPV ℓ) (ℓ-suc ℓ) ℓ
+SetCBPVᴰ : ∀ ℓ → Categoryᴰ (∫C (SetCBPV ℓ)) (ℓ-suc ℓ) ℓ
 SetCBPVᴰ ℓ = SetCBPVReind ℓ .ChosenReindCategoryᴰ.Cᴰ
 
 module _ (C : CBPVCat ℓ ℓ') where
@@ -215,22 +215,22 @@ SetCBPVΠTotal^op ℓ .F-id = refl
 SetCBPVΠTotal^op ℓ .F-seq _ _ = refl
 
 private
-  SET-fib : ∀ ℓ → isFibration (SETᴰ ℓ ℓ)
+  SET-fib : ∀ ℓ → isFibration (TransportReind (SETᴰ ℓ ℓ))
   SET-fib ℓ =
     EqFibration→Fibration EqSET.SetAssoc (SETᴰ ℓ ℓ) EqSET.SetᴰFibration
 
-  SET-opfib : ∀ ℓ → isFibration ((SETᴰ ℓ ℓ) ^opᴰ)
+  SET-opfib : ∀ ℓ → isFibration (TransportReind ((SETᴰ ℓ ℓ) ^opᴰ))
   SET-opfib ℓ =
     EqFibration→Fibration EqSET.SetAssoc^op ((SETᴰ ℓ ℓ) ^opᴰ)
       EqSET.SetᴰFibration^op
 
-SetCBPV-Uⱽ : ∀ ℓ → hasUⱽ (SetCBPVᴰ ℓ)
+SetCBPV-Uⱽ : ∀ ℓ → hasUⱽ (SetCBPVReind ℓ)
 SetCBPV-Uⱽ ℓ f Bᴰ =
   reindexCartesianLift (TransportReind (SETᴰ ℓ ℓ)) (weakenΠ KIND (SET ℓ))
     (_ , f) Bᴰ
     (SET-fib ℓ Bᴰ _ f)
 
-SetCBPV-Fⱽ : ∀ ℓ → hasFⱽ (SetCBPVᴰ ℓ)
+SetCBPV-Fⱽ : ∀ ℓ → hasFⱽ (SetCBPVReind ℓ)
 SetCBPV-Fⱽ ℓ {A = A} {B = B} f Aᴰ =
   f*Aᴰ .fst ,
   pshiso
@@ -240,8 +240,7 @@ SetCBPV-Fⱽ ℓ {A = A} {B = B} f Aᴰ =
     (f*Aᴰ .snd .PshIso.nIso)
   where
   f*Aᴰ : CartesianLift
-    (reindexChosenReind (TransportReind ((SETᴰ ℓ ℓ) ^opᴰ)) (SetCBPVΠ^op ℓ)
-      .ChosenReindCategoryᴰ.Cᴰ)
+    (reindexChosenReind (TransportReind ((SETᴰ ℓ ℓ) ^opᴰ)) (SetCBPVΠ^op ℓ))
     {x = 𝓒 , B} {y = 𝓥 , A} (_ , f) Aᴰ
   f*Aᴰ =
     reindexCartesianLift (TransportReind ((SETᴰ ℓ ℓ) ^opᴰ))
@@ -260,7 +259,7 @@ module _ (ℓ : Level) where
     module OpCart = CartesianCategoryⱽ
       (CartesianCategoryⱽReindex EqSETᴰCCⱽ^op (SetCBPVΠTotal^op ℓ))
 
-  SetCBPV-Initialsⱽ : ValueInitialsⱽ (SetCBPVᴰ ℓ)
+  SetCBPV-Initialsⱽ : ValueInitialsⱽ (SetCBPVReind ℓ)
   SetCBPV-Initialsⱽ A =
     init' .fst ,
     pshiso
@@ -271,7 +270,7 @@ module _ (ℓ : Level) where
     where
     init' = OpCart.termⱽ (𝓥 , A)
 
-  SetCBPV-BinCoProductsⱽ : ValueBinCoProductsⱽ (SetCBPVᴰ ℓ)
+  SetCBPV-BinCoProductsⱽ : ValueBinCoProductsⱽ (SetCBPVReind ℓ)
   SetCBPV-BinCoProductsⱽ A₁ᴰ A₂ᴰ =
     bcp' .fst ,
     pshiso
@@ -283,7 +282,7 @@ module _ (ℓ : Level) where
     bcp' = OpCart.bpⱽ A₁ᴰ A₂ᴰ
 
   SetCBPV-OpcartesianLifts :
-    hasVerticalOpcartesianLiftsAt (SetCBPVᴰ ℓ) 𝓥
+    hasVerticalOpcartesianLiftsAt (SetCBPVReind ℓ) 𝓥
   SetCBPV-OpcartesianLifts f Aᴰ =
     lift' .fst ,
     pshiso

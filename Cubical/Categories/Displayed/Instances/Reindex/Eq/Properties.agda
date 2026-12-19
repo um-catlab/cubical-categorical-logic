@@ -36,6 +36,7 @@ open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Presheaf.StrictHom as StrictHom
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.HLevels
 open import Cubical.Categories.Displayed.Instances.TotalCategory
   hiding (introF; introS)
@@ -63,18 +64,22 @@ open UniversalElement
 
 module EqReindexProperties
   {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
-  (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ')
+  (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ')
   (F : Functor C D)
   (F-id'  : {x : C .ob} → D .id {x = F .F-ob x} Eq.≡ F .F-hom (C .id))
   (F-seq' : {x y z : C .ob} (f : C [ x , y ]) (g : C [ y , z ])
           → (F .F-hom f) ⋆⟨ D ⟩ (F .F-hom g) Eq.≡ F .F-hom (f ⋆⟨ C ⟩ g))
   where
-  open EqReindex Dᴰ F F-id' F-seq' public
+  open EqReindex (Dᴰ .ChosenReindCategoryᴰ.Cᴰ) F F-id' F-seq' public
   private
     module C = Category C
     module D = Category D
-    module Dᴰ = Fibers Dᴰ
-    F*Dᴰ = Reindex.reindex Dᴰ F
+    module Dᴰ = ChosenReindNotation Dᴰ
+
+  reindexReind : ChosenReindCategoryᴰ C ℓDᴰ ℓDᴰ'
+  reindexReind .ChosenReindCategoryᴰ.Cᴰ = reindex
+  reindexReind .ChosenReindCategoryᴰ.chosenReind .ChosenReind.homReind =
+    Dᴰ.homReindOver (F .F-hom)
 
   forgetReindexFullyFaithfulᴰ : FullyFaithfulᴰ forgetReindex
   forgetReindexFullyFaithfulᴰ f xᴰ yᴰ = (λ z → z) , ((λ _ → refl) , (λ _ → refl))
@@ -83,15 +88,17 @@ module EqReindexProperties
   --
   -- 1.
   forgetReindex/F : (x : C.ob)
-    → Functor (reindex / (C [-, x ])) (Dᴰ / (D [-, F ⟅ x ⟆ ]))
+    → Functor (reindex / (C [-, x ])) (Dᴰ.Cᴰ / (D [-, F ⟅ x ⟆ ]))
   forgetReindex/F x = forgetReindex /Fᴰ Functor→PshHet F x
 
   reindexRepresentableIsoⱽ : ∀ (x : C.ob)(Fxᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → PshIsoⱽ (reindex [-][-, Fxᴰ ]) (reindPsh (forgetReindex/F x) (Dᴰ [-][-, Fxᴰ ]))
+    → PshIsoⱽ (reindexReind [-][-, Fxᴰ ])
+      (reindPsh (forgetReindex/F x) (Dᴰ [-][-, Fxᴰ ]))
   reindexRepresentableIsoⱽ x Fxᴰ =
-    FFFunctorᴰ→PshIsoᴰ forgetReindex Fxᴰ forgetReindexFullyFaithfulᴰ
+    FFFunctorᴰ→PshIsoᴰ reindexReind Dᴰ forgetReindex Fxᴰ
+      forgetReindexFullyFaithfulᴰ
 
-  module _ {P : Presheaf C ℓP} {Q : Presheaf D ℓQ}{Qᴰ : Presheafᴰ Q Dᴰ ℓQᴰ}
+  module _ {P : Presheaf C ℓP} {Q : Presheaf D ℓQ}{Qᴰ : Presheafᴰ Q Dᴰ.Cᴰ ℓQᴰ}
     (α : PshHet F P Q)
     (ue : UniversalElement C P)
     (F⟨ue⟩ : preservesUniversalElement α ue)
@@ -99,7 +106,7 @@ module EqReindexProperties
     where
     private
       module Q = PresheafNotation Q
-      module Qᴰ = PresheafᴰNotation Dᴰ Q Qᴰ
+      module Qᴰ = PresheafᴰNotation Dᴰ.Cᴰ Q Qᴰ
 
     reflect-UMPᴰ-square :
       NatIso
@@ -116,8 +123,9 @@ module EqReindexProperties
     reflect-UMPᴰ-square .NatIso.nIso x .isIso.sec = Hom/≡ (Dᴰ.⋆IdL _)
     reflect-UMPᴰ-square .NatIso.nIso x .isIso.ret = Hom/≡ (Dᴰ.⋆IdL _)
 
-    reflectsUEᴰ : UniversalElementᴰ reindex P (reindPsh (forgetReindex /Fᴰ α) Qᴰ) ue
-    reflectsUEᴰ = Representableᴰ→UniversalElementᴰOverUE reindex P
+    reflectsUEᴰ : UniversalElementᴰ reindexReind P
+      (reindPsh (forgetReindex /Fᴰ α) Qᴰ) ue
+    reflectsUEᴰ = Representableᴰ→UniversalElementᴰOverUE reindexReind P
       (reindPsh (forgetReindex /Fᴰ α) Qᴰ) substReindOver ue
       ((ueᴰ⟨F⟨ue⟩⟩ .fst)
       , (FiberwisePshIsoᴰ→PshIsoᴰ substReindOver $
@@ -132,7 +140,7 @@ module EqReindexProperties
     reflectsTerminalᴰ :
       (F⟅term⟆ : preservesTerminal' F term)
       → Terminalᴰ Dᴰ (becomesUniversal→UniversalElement ((invPshIso (reindPsh-Unit F) .PshIso.trans)) F⟅term⟆)
-      → Terminalᴰ reindex term
+      → Terminalᴰ reindexReind term
     reflectsTerminalᴰ F⟅term⟆ termᴰ = reflectsUEᴰ _ term F⟅term⟆ termᴰ ◁UEᴰⱽ
       reindPsh-Unit _
 
@@ -162,7 +170,7 @@ module EqReindexProperties
     reflectsBPᴰ :
       (F⟅bp⟆ : preservesBinProduct F bp)
       → BinProductᴰ Dᴰ (becomesUniversal→UniversalElement (preservesBinProdCones F A B) F⟅bp⟆) Aᴰ Bᴰ
-      → BinProductᴰ reindex bp Aᴰ Bᴰ
+      → BinProductᴰ reindexReind bp Aᴰ Bᴰ
     reflectsBPᴰ F⟅bp⟆ bpᴰ⟨F⟅bp⟆⟩ = reflectsUEᴰ (preservesBinProdCones F A B) bp F⟅bp⟆ bpᴰ⟨F⟅bp⟆⟩ ◁UEᴰⱽ (
       reindPsh× _ _ _
       ⋆PshIso ×PshIso

@@ -338,7 +338,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
     valueHomD : ∀ {A B : hSet ℓ} → (⟨ A ⟩ → ⟨ B ⟩) → D [ (𝒱 , A) , (𝒱 , B) ]
     valueHomD f = ı tt , f
 
-  ValueTerminalsⱽUGenElt : ValueTerminalsⱽ UGenElt.Cᴰ
+  ValueTerminalsⱽUGenElt : ValueTerminalsⱽ UGenElt
   ValueTerminalsⱽUGenElt X =
     TerminalⱽChangeOfObjects (GENELTReind D) cmpU (𝒱 , X)
       (X , λ x → x) (TerminalsⱽGENELT (𝒱 , X) .snd)
@@ -348,7 +348,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       bp = BinProductⱽGENELT (cmpU {𝒱 , X} a) (cmpU {𝒱 , X} b)
         (ValuePullback U (cmpU {𝒱 , X} a .snd) (cmpU {𝒱 , X} b .snd))
 
-    ValueBinProductsⱽUGenElt : BinProductⱽ UGenElt.Cᴰ a b
+    ValueBinProductsⱽUGenElt : BinProductⱽ UGenElt a b
     ValueBinProductsⱽUGenElt =
       BinProductⱽChangeOfObjects (GENELTReind D) cmpU (𝒱 , X)
         (bp .fst .fst .snd , bp .fst .snd .snd) (bp .snd)
@@ -358,12 +358,12 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       cl = CartesianLiftGENELT (cmpU {𝒱 , A'} P) (𝒱 , A) (valueHomD f)
         (ValuePullback U (cmpU {𝒱 , A'} P .snd) (valueHomD f))
 
-    ValueCartesianLiftsUGenElt : CartesianLift UGenElt.Cᴰ (valueHomD f) P
+    ValueCartesianLiftsUGenElt : CartesianLift UGenElt (valueHomD f) P
     ValueCartesianLiftsUGenElt =
       CartesianLiftChangeOfObjects (GENELTReind D) cmpU (valueHomD f)
         (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
 
-  ValueInitialsⱽUGenElt : ValueInitialsⱽ UGenElt.Cᴰ
+  ValueInitialsⱽUGenElt : ValueInitialsⱽ UGenElt
   ValueInitialsⱽUGenElt X =
     InitialⱽChangeOfObjects (GENELTReind D) cmpU (𝒱 , X)
       (init .fst .fst .snd , init .fst .snd .snd) (init .snd)
@@ -374,7 +374,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       bcp = BinCoProductⱽGENELT (cmpU {𝒱 , X} a) (cmpU {𝒱 , X} b)
         (ValueBinCoProduct U (a .fst) (b .fst))
 
-    ValueBinCoProductsⱽUGenElt : BinCoProductⱽ UGenElt.Cᴰ a b
+    ValueBinCoProductsⱽUGenElt : BinCoProductⱽ UGenElt a b
     ValueBinCoProductsⱽUGenElt =
       BinCoProductⱽChangeOfObjects (GENELTReind D) cmpU (𝒱 , X)
         (bcp .fst .fst .snd , bcp .fst .snd .snd) (bcp .snd)
@@ -384,7 +384,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       ol = OpcartesianLiftGENELT (cmpU {𝒱 , A} P) (𝒱 , A') (valueHomD f)
 
     ValueOpcartesianLiftsUGenElt :
-      CartesianLift (UGenElt.Cᴰ ^opᴰ) (valueHomD f) P
+      CartesianLift (ChosenReind^op UGenElt) (valueHomD f) P
     ValueOpcartesianLiftsUGenElt =
       OpcartesianLiftChangeOfObjects (GENELTReind D) cmpU (valueHomD f)
         (ol .fst .fst .snd , ol .fst .snd .snd) (ol .snd)
@@ -398,18 +398,18 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       cl = CartesianLiftGENELT (cmpU {𝒞 , B} Bᴰ) (𝒱 , A) hetHom
         (ValuePullback U (cmpU {𝒞 , B} Bᴰ .snd) hetHom)
 
-    UGenElt-Uⱽ : CartesianLift UGenElt.Cᴰ hetHom Bᴰ
+    UGenElt-Uⱽ : CartesianLift UGenElt hetHom Bᴰ
     UGenElt-Uⱽ =
       CartesianLiftChangeOfObjects (GENELTReind D) cmpU hetHom
         (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
 
-  ComputationTerminalsⱽUGenElt : ComputationTerminalsⱽ UGenElt.Cᴰ
+  ComputationTerminalsⱽUGenElt : ComputationTerminalsⱽ UGenElt
   ComputationTerminalsⱽUGenElt B =
     TerminalⱽChangeOfObjects (GENELTReind D) cmpU (𝒞 , B)
       (B , C.id) (TerminalsⱽGENELT (𝒞 , B) .snd)
 
   module _ (F : LeftAdjoint U) (pbC : Pullbacks C) where
-    ComputationBinProductsⱽUGenElt : ComputationBinProductsⱽ UGenElt.Cᴰ
+    ComputationBinProductsⱽUGenElt : ComputationBinProductsⱽ UGenElt
     ComputationBinProductsⱽUGenElt {B} a b =
       BinProductⱽChangeOfObjects (GENELTReind D) cmpU (𝒞 , B)
         (bp .fst .fst .snd , bp .fst .snd .snd) (bp .snd)
@@ -417,7 +417,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       bp = BinProductⱽGENELT (cmpU {𝒞 , B} a) (cmpU {𝒞 , B} b)
         (ComputationPullback U F (pbC (a .snd) (b .snd)))
 
-    ComputationCartesianLiftsUGenElt : hasVerticalCartesianLiftsAt UGenElt.Cᴰ 𝒞
+    ComputationCartesianLiftsUGenElt : hasVerticalCartesianLiftsAt UGenElt 𝒞
     ComputationCartesianLiftsUGenElt {B} {B'} ϕ Bᴰ =
       CartesianLiftChangeOfObjects (GENELTReind D) cmpU ϕ'
         (cl .fst .fst .snd , cl .fst .snd .snd) (cl .snd)
@@ -479,7 +479,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
         FA.intro≡ refl))
       ext-ret {𝒱 , _} {g = ı () , _}
 
-      reflected : CartesianLift (UGenElt.Cᴰ ^opᴰ) hetHom Aᴰ
+      reflected : CartesianLift (ChosenReind^op UGenElt) hetHom Aᴰ
       reflected =
         ReflectedOpcartesianLiftChangeOfObjects (GENELTReind D) cmpU
           hetHom ol FLift η ext ext-sec ext-ret
@@ -488,7 +488,7 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
       σ .fst = ı tt , FA.element
       σ .snd = ΣPathP (refl , FA.β)
 
-      improved : CartesianLift (UGenElt.Cᴰ ^opᴰ) hetHom Aᴰ
+      improved : CartesianLift (ChosenReind^op UGenElt) hetHom Aᴰ
       improved .fst = FLift
       improved .snd = improvePshIso (reflected .snd)
         ( (λ _ hᴰ → σ UGenElt.⋆ᴰ hᴰ)
@@ -499,8 +499,8 @@ module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ)
         , funExt λ { ((𝒱 , W) , c , (ı () , _))
                    ; ((𝒞 , W) , c , k) → funExt λ gᴰ → GENELT≡ D refl refl })
 
-    UGenElt-Fⱽ : CartesianLift (UGenElt.Cᴰ ^opᴰᴰ) hetHom Aᴰ
-    UGenElt-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UGenElt.Cᴰ improved
+    UGenElt-Fⱽ : CartesianLift (ChosenReind^opᴰᴰ UGenElt) hetHom Aᴰ
+    UGenElt-Fⱽ = CartesianLift^opᴰ→^opᴰᴰ UGenElt improved
 
 module _ {ℓ : Level} {C : Category (ℓ-suc ℓ) ℓ} (U : Functor C (SET ℓ))
   (F : LeftAdjoint U) where

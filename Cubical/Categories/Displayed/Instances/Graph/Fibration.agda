@@ -25,11 +25,17 @@ open import Cubical.Categories.Limits.Pullback.Alt
   using (Pullbacks ; module PullbackNotation)
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
+open import Cubical.Categories.Displayed.Instances.Graph.ChosenReind using
+  (GraphReind)
+open import Cubical.Categories.Displayed.Instances.TotalCategory.ChosenReind
+  using (∫CᴰslReind)
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Instances.Graph.Base using (Graph)
-open import Cubical.Categories.Displayed.Instances.Graph.Presheaf using (Element)
+open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
+  using (Element)
 open import Cubical.Categories.Displayed.Instances.SimpleTotalCategoryL
 
 private
@@ -43,11 +49,13 @@ open PshIso
 open UniversalElement
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-* D) where
+  ∫CᴰslGraphReind : ChosenReindCategoryᴰ D (ℓ-max ℓC ℓS) (ℓ-max ℓC' ℓS)
+  ∫CᴰslGraphReind = ∫CᴰslReind (GraphReind R)
+
   private
     module C = Category C
     module D = Category D
-    module Graphsl = Fibers (∫Cᴰsl (Graph R))
-    module Graphsl^op = Fibers (∫Cᴰsl (Graph R) ^opᴰ)
+    module Graphsl = ChosenReindNotation ∫CᴰslGraphReind
 
   ∫CᴰslGraph≡ : ∀ {d d'} {g g' : D [ d , d' ]} {a b} (q : g ≡ g')
     {φ : Graphsl.Hom[ g ][ a , b ]} {ψ : Graphsl.Hom[ g' ][ a , b ]}
@@ -58,16 +66,6 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       (λ i → str (R ⟅ a .fst , d' ⟆b)
         ((R ⟪ p i ⟫l) (b .snd)) ((R ⟪ q i ⟫r) (a .snd)))
       (φ .snd) (ψ .snd) i
-
-  ∫CᴰslGraph-reind-fst : ∀ {d d'} {g g' : D [ d , d' ]} {a b} (e : g ≡ g')
-    (φ : Graphsl.Hom[ g ][ a , b ]) → Graphsl.reind e φ .fst ≡ φ .fst
-  ∫CᴰslGraph-reind-fst e φ =
-    cong (λ z → z .snd .fst) (sym (Graphsl.reind-filler e))
-
-  ∫CᴰslGraph^op-reind-fst : ∀ {d d'} {g g' : D [ d' , d ]} {a b} (e : g ≡ g')
-    (φ : Graphsl^op.Hom[ g ][ a , b ]) → Graphsl^op.reind e φ .fst ≡ φ .fst
-  ∫CᴰslGraph^op-reind-fst e φ =
-    cong (λ z → z .snd .fst) (sym (Graphsl^op.reind-filler e))
 
   module _ {d} (q : Graphsl.ob[ d ]) d' (g : D [ d , d' ]) where
     private
@@ -82,20 +80,20 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       isos _ .sec φ = ∫CᴰslGraph≡ refl refl
       isos _ .ret φ = ∫CᴰslGraph≡ refl refl
 
-    OpcartesianLift∫CᴰslGraph : CartesianLift (∫Cᴰsl (Graph R) ^opᴰ) g q
+    OpcartesianLift∫CᴰslGraph : CartesianLift (ChosenReind^op ∫CᴰslGraphReind) g
+      q
     OpcartesianLift∫CᴰslGraph .fst = q .fst , (R ⟪ g ⟫r) (q .snd)
     OpcartesianLift∫CᴰslGraph .snd = Isos→PshIso isos λ _ _ _ φ →
-      ∫CᴰslGraph≡ refl
-        (∫CᴰslGraph^op-reind-fst _ _ ∙ sym (∫CᴰslGraph^op-reind-fst _ _))
+      ∫CᴰslGraph≡ refl refl
 
-  isOpfibration∫CᴰslGraph : isFibration (∫Cᴰsl (Graph R) ^opᴰ)
+  isOpfibration∫CᴰslGraph : isFibration (ChosenReind^op ∫CᴰslGraphReind)
   isOpfibration∫CᴰslGraph q d' g = OpcartesianLift∫CᴰslGraph q d' g
 
   module _ (ue : ∀ d → UniversalElement C (appR R d)) where
     private
       module ue d = UniversalElementNotation (ue d)
 
-    Terminalsⱽ∫CᴰslGraph : Terminalsⱽ (∫Cᴰsl (Graph R))
+    Terminalsⱽ∫CᴰslGraph : Terminalsⱽ ∫CᴰslGraphReind
     Terminalsⱽ∫CᴰslGraph d .fst = ue d .vertex , ue d .element
     Terminalsⱽ∫CᴰslGraph d .snd .trans .N-ob _ _ = tt
     Terminalsⱽ∫CᴰslGraph d .snd .trans .N-hom _ _ _ _ = refl
@@ -151,18 +149,15 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
         (cong ue.intro (ΣPathP (refl , ΣPathPProp
           (λ _ → str (R ⟅ _ , d ⟆b) _ _) (sym (φ .snd)))) ∙ sym ue.η)
 
-    CartesianLift∫CᴰslGraph : CartesianLift (∫Cᴰsl (Graph R)) g q
+    CartesianLift∫CᴰslGraph : CartesianLift ∫CᴰslGraphReind g q
     CartesianLift∫CᴰslGraph .fst = liftOb
     CartesianLift∫CᴰslGraph .snd = Isos→PshIso isos λ _ _ _ φ →
-      ∫CᴰslGraph≡ refl
-        ( cong (C._⋆ π₁) (∫CᴰslGraph-reind-fst _ _)
-        ∙ C.⋆Assoc _ _ _
-        ∙ sym (∫CᴰslGraph-reind-fst _ _))
+      ∫CᴰslGraph≡ refl (C.⋆Assoc _ _ _)
 
   isFibration∫CᴰslGraph :
     (∀ {c d d'} (r : ⟨ R ⟅ c , d ⟆b ⟩) (g : D [ d' , d ])
       → UniversalElement C (GraphPullbackPsh r g))
-    → isFibration (∫Cᴰsl (Graph R))
+    → isFibration ∫CᴰslGraphReind
   isFibration∫CᴰslGraph ues q d' g =
     CartesianLift∫CᴰslGraph q d' g (ues (q .snd) g)
 
@@ -285,18 +280,18 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
     private
       pIso = UniversalElementNotation.asPshIso pab
 
-    BinProductⱽ∫CᴰslGraph : BinProductⱽ (∫Cᴰsl (Graph R)) a b
+    BinProductⱽ∫CᴰslGraph : BinProductⱽ ∫CᴰslGraphReind a b
     BinProductⱽ∫CᴰslGraph .fst = pab .vertex
     BinProductⱽ∫CᴰslGraph .snd .trans .N-ob (Γ , c , k) =
       pIso .trans .N-ob (c .fst , (R ⟪ k ⟫r) (c .snd))
     BinProductⱽ∫CᴰslGraph .snd .trans .N-hom
       (Δ , c' , k') (Γ , c , k) (γ , γᴰ , e) h =
       cong (pIso .trans .N-ob (c' .fst , (R ⟪ k' ⟫r) (c' .snd)))
-        (∫CᴰslGraph≡ refl (∫CᴰslGraph-reind-fst e _))
+        (∫CᴰslGraph≡ refl refl)
       ∙ pIso .trans .N-hom _ _ σ h
       ∙ ΣPathP
-        ( ∫CᴰslGraph≡ refl (sym (∫CᴰslGraph-reind-fst e _))
-        , ∫CᴰslGraph≡ refl (sym (∫CᴰslGraph-reind-fst e _)))
+        ( ∫CᴰslGraph≡ refl refl
+        , ∫CᴰslGraph≡ refl refl)
       where
       σ : ∫C (Element (appR R d))
         [ (c' .fst , (R ⟪ k' ⟫r) (c' .snd)) , (c .fst , (R ⟪ k ⟫r) (c .snd)) ]

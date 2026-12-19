@@ -47,7 +47,8 @@ module _ (ℓ : Level) where
   StateAlgGenEltⱽ : MultCBPVCatⱽ (StateAlgCBPV {ℓ = ℓ} .fst) (ℓ-suc ℓ) ℓ
   StateAlgGenEltⱽ = UGenEltⱽ U StateAlgFree
 
-  StateAlgGenEltState : StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ}) Tᴰ.Cᴰ
+  StateAlgGenEltState : StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ})
+    StateAlgGenElt
   StateAlgGenEltState .fst {A} {B} Aᴰ Bᴰ = eff
     where
     module B = StateAlg (B .snd)

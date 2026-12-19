@@ -14,6 +14,7 @@ open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Limits.Pullback.Alt
   using (Pullback; Pullbacks; Slice; module PullbackNotation)
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Instances.GenElt.Base
@@ -21,7 +22,8 @@ open import Cubical.Categories.Displayed.Instances.Graph.Fibration
 open import Cubical.Categories.Adjoint.Identity
 open import Cubical.Categories.Displayed.Instances.Comma.Properties
 open import Cubical.Categories.Functor.Base using (Id)
-open import Cubical.Categories.Displayed.Instances.Comma.Base using (CommaRelator)
+open import Cubical.Categories.Displayed.Instances.Comma.Base
+  using (CommaRelator)
 
 private
   variable
@@ -53,20 +55,21 @@ module _ {C : Category ℓC ℓC'} where
 
   module _ {x} (q : GenElt.ob[ x ]) y (f : C [ y , x ])
     (pbqf : Pullback C (q .snd) f) where
-    CartesianLiftGENELT : CartesianLift (GENELT C) f q
-    CartesianLiftGENELT = CartesianLift∫CᴰslGraph (CommaRelator {C = C} Id Id) q y f
+    CartesianLiftGENELT : CartesianLift (GENELTReind C) f q
+    CartesianLiftGENELT = CartesianLift∫CᴰslGraph (CommaRelator {C = C} Id Id)
+      q y f
       (PullbackUniversalElement (q .snd) f pbqf)
 
   pbsGENELT : Pullbacks C → ∀ {c d d'} (r : C [ c , d ]) (g : C [ d' , d ])
     → UniversalElement C (GraphPullbackPsh (CommaRelator {C = C} Id Id) r g)
   pbsGENELT = CommaPullbacks Id Id IdentityAdjunction
 
-  isFibrationGENELT : Pullbacks C → isFibration (GENELT C)
+  isFibrationGENELT : Pullbacks C → isFibration (GENELTReind C)
   isFibrationGENELT = isFibrationComma Id Id IdentityAdjunction
 
   OpcartesianLiftGENELT : ∀ {x} (q : GenElt.ob[ x ]) y (f : C [ x , y ])
-    → CartesianLift (GENELT C ^opᴰ) f q
+    → CartesianLift (ChosenReind^op (GENELTReind C)) f q
   OpcartesianLiftGENELT = OpcartesianLift∫CᴰslGraph (CommaRelator {C = C} Id Id)
 
-  isOpfibrationGENELT : isFibration (GENELT C ^opᴰ)
+  isOpfibrationGENELT : isFibration (ChosenReind^op (GENELTReind C))
   isOpfibrationGENELT = isOpfibrationComma Id Id IdentityAdjunction

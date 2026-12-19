@@ -43,6 +43,7 @@ open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Limits.Pullback.Alt using (Pullback; Pullbacks)
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Section.Base
 open import Cubical.Categories.Displayed.Instances.Reindex
@@ -307,9 +308,10 @@ module _ (C : CBPVCat ℓ ℓ') (CState : StateAlgEnrichment C) where
       (λ h → isPropHomo (points P .F-obᴰ B .fst .snd))
       (funExt (λ M → sym (C.⋆Assocᴰ M f g)))
 
-StateAlgCBPVᴰ : ∀ ℓ ℓᴰ → CBPVCatᴰ (StateAlgCBPV {ℓ = ℓ} .fst)
+StateAlgCBPVᴰ : ∀ ℓ ℓᴰ → Categoryᴰ (∫C (StateAlgCBPV {ℓ = ℓ} .fst))
   (ℓ-max ℓ (ℓ-suc ℓᴰ)) (ℓ-max ℓ ℓᴰ)
-StateAlgCBPVᴰ ℓ ℓᴰ = U→CBPVᴰ StateAlgForget (StateAlgForgetᴰ {ℓ = ℓ} {ℓᴰ = ℓᴰ})
+StateAlgCBPVᴰ ℓ ℓᴰ =
+  U→CBPVᴰ StateAlgForget (StateAlgForgetᴰ {ℓ = ℓ} {ℓᴰ = ℓᴰ})
 
 StateAlgCBPVState : StateAlgEnrichment (StateAlgCBPV {ℓ = ℓ} .fst)
 StateAlgCBPVState .fst A B .StateAlg.rd Mt Mf x =
@@ -346,7 +348,8 @@ module _ (C : CBPVCat ℓ ℓ') (CState : StateAlgEnrichment C)
     λ i V → Homo.wt-hom (CState .snd .fst V B) b M wtbx p i
 
 StateAlgCBPVStateᴰ : ∀ ℓ ℓᴰ →
-  StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ}) (StateAlgCBPVᴰ ℓ ℓᴰ)
+  StateAlgEnrichmentᴰ (StateAlgCBPVState {ℓ = ℓ})
+    (TransportReind (StateAlgCBPVᴰ ℓ ℓᴰ))
 StateAlgCBPVStateᴰ ℓ ℓᴰ .fst Aᴰ Bᴰ .StateAlgᴰ.rdᴰ Mtᴰ Mfᴰ x xᴰ =
   Bᴰ .snd .StateAlgᴰ.rdᴰ (Mtᴰ x xᴰ) (Mfᴰ x xᴰ)
 StateAlgCBPVStateᴰ ℓ ℓᴰ .fst Aᴰ Bᴰ .StateAlgᴰ.wtᴰ b Mᴰ x xᴰ =

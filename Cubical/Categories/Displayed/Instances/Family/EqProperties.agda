@@ -95,7 +95,8 @@ module _ {ℓ} (C : Category ℓC ℓC') where
     fibUE .UEⱽ.universal .isPshIsoEq.nIso c .snd .snd a = funExt (λ x₁ → ⋆IdR C _)
 
   FamTerminalsⱽ : Terminal' C → Terminalsⱽ (Fam {ℓ = ℓ} C)
-  FamTerminalsⱽ term X = UEⱽ→Reprⱽ (UnitⱽPsh {P = SET ℓ [-, X ]}) SetIdR ueⱽ
+  FamTerminalsⱽ term X =
+    UEⱽ→Reprⱽ (UnitⱽPsh (Fam {ℓ = ℓ} C) (SET ℓ [-, X ])) SetIdR ueⱽ
     where
       module term = TerminalNotation term
 
@@ -124,7 +125,9 @@ module _ {ℓ} (C : Category ℓC ℓC') where
         CΣ.intro≡ _ (funExt (λ { (x , Eq.refl) → refl {x = CΣ.app _ (x , Eq.refl) C.⋆ fᴰ (f x)} })))
 
   FamTerminalsⱽ^op : Terminal' (C ^op) → Terminalsⱽ ((Fam {ℓ = ℓ} C) ^opᴰ)
-  FamTerminalsⱽ^op init X = UEⱽ→Reprⱽ (UnitⱽPsh {P = (SET ℓ ^op) [-, X ]}) SetIdR^op ueⱽ
+  FamTerminalsⱽ^op init X =
+    UEⱽ→Reprⱽ (UnitⱽPsh ((Fam {ℓ = ℓ} C) ^opᴰ) ((SET ℓ ^op) [-, X ]))
+      SetIdR^op ueⱽ
     where
       module init = TerminalNotation init
 

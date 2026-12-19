@@ -44,6 +44,7 @@ import Cubical.Categories.Displayed.Instances.Sets.Base as Setᴰ
 open import Cubical.Categories.Displayed.Instances.BinProduct.More
 open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
 open import Cubical.Categories.Displayed.Instances.Reindex.Eq.Base
+open import Cubical.Categories.Displayed.Instances.Opposite
 
 import Cubical.Categories.Displayed.Presheaf.Base as Curried
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Base
@@ -73,7 +74,8 @@ module _ {C : Category ℓC ℓC'} {P : Presheaf C ℓP} (Cᴰ : Categoryᴰ C �
     module P = PresheafNotation P
     module Cᴰ = Fibers Cᴰ
 
-  EqUnitⱽ≅PathUnitⱽ : Path.PshIsoⱽ (EqPresheafᴰ→PathPresheafᴰ P Cᴰ UnitⱽPsh) Path.UnitPshᴰ
+  EqUnitⱽ≅PathUnitⱽ : Path.PshIsoⱽ
+    (EqPresheafᴰ→PathPresheafᴰ P Cᴰ (UnitⱽPsh Cᴰ P)) Path.UnitPshᴰ
   EqUnitⱽ≅PathUnitⱽ = reindPsh-Unit (Path/→Eq/ P Cᴰ)
 
   -- reindPsh F (Pᴰ ×ⱽPsh Qᴰ) ≅ reindPsh F Pᴰ ×ⱽPsh reindPsh F Qᴰ
@@ -98,18 +100,18 @@ module _ {C : Category ℓC ℓC'} (⋆AssocC : ReprEqAssoc C)(Cᴰ : Category�
   private
     module Cᴰ = Fibers Cᴰ
   EqTerminalⱽ→Terminalⱽ : ∀ {x} → Reprⱽ
-      (UnitⱽPsh {Cᴰ = Cᴰ} {P = C [-, x ]})
-    → Path.Terminalⱽ Cᴰ x
-  EqTerminalⱽ→Terminalⱽ termⱽ =
-    EqReprⱽ→PathReprⱽ UnitⱽPsh termⱽ
+      (UnitⱽPsh Cᴰ (C [-, x ]))
+    → Path.Terminalⱽ (TransportReind Cᴰ) x
+  EqTerminalⱽ→Terminalⱽ {x} termⱽ =
+    EqReprⱽ→PathReprⱽ (UnitⱽPsh Cᴰ (C [-, x ])) termⱽ
     Path.◁PshIsoⱽ EqUnitⱽ≅PathUnitⱽ Cᴰ
 
-  EqTerminalsⱽ→Terminalsⱽ : Terminalsⱽ Cᴰ → Path.Terminalsⱽ Cᴰ
+  EqTerminalsⱽ→Terminalsⱽ : Terminalsⱽ Cᴰ → Path.Terminalsⱽ (TransportReind Cᴰ)
   EqTerminalsⱽ→Terminalsⱽ termsⱽ x = EqTerminalⱽ→Terminalⱽ (termsⱽ x)
 
   EqBinProductⱽ→BinProductⱽ : ∀ {x} {xᴰ yᴰ : Cᴰ.ob[ x ]} → Reprⱽ
       ((Cᴰ [-][-, xᴰ ]) ×ⱽPsh (Cᴰ [-][-, yᴰ ]))
-    → Path.BinProductⱽ Cᴰ xᴰ yᴰ
+    → Path.BinProductⱽ (TransportReind Cᴰ) xᴰ yᴰ
   EqBinProductⱽ→BinProductⱽ {xᴰ = xᴰ} {yᴰ = yᴰ} bpⱽ =
     EqReprⱽ→PathReprⱽ
       ((Cᴰ [-][-, xᴰ ]) ×ⱽPsh (Cᴰ [-][-, yᴰ ]))
@@ -119,7 +121,7 @@ module _ {C : Category ℓC ℓC'} (⋆AssocC : ReprEqAssoc C)(Cᴰ : Category�
 
   EqBinProductⱽ→BinProductⱽ-π₁ : ∀ {x} {xᴰ yᴰ : Cᴰ.ob[ x ]}
     (bpⱽ : Reprⱽ ((Cᴰ [-][-, xᴰ ]) ×ⱽPsh (Cᴰ [-][-, yᴰ ])))
-    → Path.BinProductⱽNotation.π₁ Cᴰ
+    → Path.BinProductⱽNotation.π₁ (TransportReind Cᴰ)
         (EqBinProductⱽ→BinProductⱽ bpⱽ)
       ≡ bpⱽ .snd .PshIsoEq.isos (x , bpⱽ .fst , Category.id C)
           .Iso.fun Cᴰ.idᴰ .fst
@@ -127,33 +129,35 @@ module _ {C : Category ℓC ℓC'} (⋆AssocC : ReprEqAssoc C)(Cᴰ : Category�
 
   EqBinProductⱽ→BinProductⱽ-π₂ : ∀ {x} {xᴰ yᴰ : Cᴰ.ob[ x ]}
     (bpⱽ : Reprⱽ ((Cᴰ [-][-, xᴰ ]) ×ⱽPsh (Cᴰ [-][-, yᴰ ])))
-    → Path.BinProductⱽNotation.π₂ Cᴰ
+    → Path.BinProductⱽNotation.π₂ (TransportReind Cᴰ)
         (EqBinProductⱽ→BinProductⱽ bpⱽ)
       ≡ bpⱽ .snd .PshIsoEq.isos (x , bpⱽ .fst , Category.id C)
           .Iso.fun Cᴰ.idᴰ .snd
   EqBinProductⱽ→BinProductⱽ-π₂ bpⱽ = refl
 
-  EqBinProductsⱽ→BinProductsⱽ : BinProductsⱽ Cᴰ → Path.BinProductsⱽ Cᴰ
+  EqBinProductsⱽ→BinProductsⱽ : BinProductsⱽ Cᴰ → Path.BinProductsⱽ
+    (TransportReind Cᴰ)
   EqBinProductsⱽ→BinProductsⱽ bpⱽ xᴰ yᴰ =
     EqBinProductⱽ→BinProductⱽ (bpⱽ xᴰ yᴰ)
 
   EqCartesianLift→CartesianLift : ∀ {x} (xᴰ : Cᴰ.ob[ x ]) Γ (f : C [ Γ , x ])
     → CartesianLift Cᴰ ⋆AssocC f xᴰ
-    → Path.CartesianLift Cᴰ f xᴰ
+    → Path.CartesianLift (TransportReind Cᴰ) f xᴰ
   EqCartesianLift→CartesianLift {x} xᴰ Γ f f*xᴰ = EqReprⱽ→PathReprⱽ _ f*xᴰ
     Path.◁PshIsoⱽ reindPsh-square (Path/→Eq/ (C [-, Γ ]) Cᴰ) (Idᴰ /Fⱽ yoRecEq (C [-, x ]) (⋆AssocC x) f) (Idᴰ Path./Fⱽ yoRec (C [-, x ]) f) (Path/→Eq/ (C [-, x ]) Cᴰ) (Cᴰ [-][-, xᴰ ]) (fibrationNatIso Cᴰ ⋆AssocC f)
     Path.⋆PshIsoⱽ reindPshIso (Idᴰ Path./Fⱽ yoRec (C [-, x ]) f) Representable≅
 
   EqCartesianLift→CartesianLift-πⱽ : ∀ {x} (xᴰ : Cᴰ.ob[ x ]) Γ
     (f : C [ Γ , x ]) (f*xᴰ : CartesianLift Cᴰ ⋆AssocC f xᴰ)
-    → Path.CartesianLiftNotation.πⱽ Cᴰ
+    → Path.CartesianLiftNotation.πⱽ (TransportReind Cᴰ)
         (EqCartesianLift→CartesianLift xᴰ Γ f f*xᴰ)
       ≡ f*xᴰ .snd .PshIsoEq.isos (Γ , f*xᴰ .fst , Category.id C)
           .Iso.fun Cᴰ.idᴰ
   EqCartesianLift→CartesianLift-πⱽ {x} xᴰ Γ f f*xᴰ = P.⋆IdL _
     where module P = PresheafNotation (Cᴰ [-][-, xᴰ ])
 
-  EqFibration→Fibration : Fibration Cᴰ ⋆AssocC → Path.isFibration Cᴰ
+  EqFibration→Fibration : Fibration Cᴰ ⋆AssocC → Path.isFibration
+    (TransportReind Cᴰ)
   EqFibration→Fibration isFib {x} xᴰ Γ f = EqCartesianLift→CartesianLift xᴰ Γ f (isFib f xᴰ)
 
   EqCCⱽ→CCⱽ : isCartesianⱽ ⋆AssocC Cᴰ → Path.CartesianCategoryⱽ C ℓCᴰ ℓCᴰ'
@@ -163,3 +167,49 @@ module _ {C : Category ℓC ℓC'} (⋆AssocC : ReprEqAssoc C)(Cᴰ : Category�
     EqBinProductsⱽ→BinProductsⱽ (cartⱽCᴰ .snd .fst) xᴰ yᴰ
   EqCCⱽ→CCⱽ cartⱽCᴰ .Path.CartesianCategoryⱽ.cartesianLifts {x = x} xᴰ Γ f =
     EqFibration→Fibration (cartⱽCᴰ .snd .snd) xᴰ Γ f
+
+module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+  TransportReind^op→ChosenReind^op : ∀ {x} {Pⱽ : Path.Presheafⱽ x (Cᴰ ^opᴰ) ℓP}
+    → Path.Representableⱽ (TransportReind (Cᴰ ^opᴰ)) x Pⱽ
+    → Path.Representableⱽ (ChosenReind^op (TransportReind Cᴰ)) x Pⱽ
+  TransportReind^op→ChosenReind^op repr .fst = repr .fst
+  TransportReind^op→ChosenReind^op repr .snd =
+    pshiso
+      (pshhom (λ c → repr .snd .PshIso.trans .PshHom.N-ob c)
+        (λ c c' g p → repr .snd .PshIso.trans .PshHom.N-hom c c' g p))
+      (repr .snd .PshIso.nIso)
+
+  BinProductⱽTransportReind^op→ChosenReind^op : ∀ {x}
+    {xᴰ yᴰ : Categoryᴰ.ob[_] Cᴰ x}
+    → Path.BinProductⱽ (TransportReind (Cᴰ ^opᴰ)) xᴰ yᴰ
+    → Path.BinProductⱽ (ChosenReind^op (TransportReind Cᴰ)) xᴰ yᴰ
+  BinProductⱽTransportReind^op→ChosenReind^op bp .fst = bp .fst
+  BinProductⱽTransportReind^op→ChosenReind^op bp .snd =
+    pshiso
+      (pshhom (λ c → bp .snd .PshIso.trans .PshHom.N-ob c)
+        (λ c c' g p → bp .snd .PshIso.trans .PshHom.N-hom c c' g p))
+      (bp .snd .PshIso.nIso)
+
+  CartesianLiftTransportReind^op→ChosenReind^op :
+    ∀ {x y} {f : (C ^op) [ x , y ]} {yᴰ : Categoryᴰ.ob[_] Cᴰ y}
+    → Path.CartesianLift (TransportReind (Cᴰ ^opᴰ)) f yᴰ
+    → Path.CartesianLift (ChosenReind^op (TransportReind Cᴰ)) f yᴰ
+  CartesianLiftTransportReind^op→ChosenReind^op l .fst = l .fst
+  CartesianLiftTransportReind^op→ChosenReind^op l .snd =
+    pshiso
+      (pshhom (λ c → l .snd .PshIso.trans .PshHom.N-ob c)
+        (λ c c' g p → l .snd .PshIso.trans .PshHom.N-hom c c' g p))
+      (l .snd .PshIso.nIso)
+
+module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
+  (Cᴰᴰ : Categoryᴰ (∫C Cᴰ) ℓDᴰ ℓDᴰ') where
+  CartesianLiftTransportReind^opᴰᴰ→ChosenReind^opᴰᴰ :
+    ∀ {x y} {f : ∫C (Cᴰ ^opᴰ) [ x , y ]} {yᴰ : Categoryᴰ.ob[_] Cᴰᴰ y}
+    → Path.CartesianLift (TransportReind (Cᴰᴰ ^opᴰᴰ)) f yᴰ
+    → Path.CartesianLift (ChosenReind^opᴰᴰ (TransportReind Cᴰᴰ)) f yᴰ
+  CartesianLiftTransportReind^opᴰᴰ→ChosenReind^opᴰᴰ l .fst = l .fst
+  CartesianLiftTransportReind^opᴰᴰ→ChosenReind^opᴰᴰ l .snd =
+    pshiso
+      (pshhom (λ c → l .snd .PshIso.trans .PshHom.N-ob c)
+        (λ c c' g p → l .snd .PshIso.trans .PshHom.N-hom c c' g p))
+      (l .snd .PshIso.nIso)

@@ -19,7 +19,8 @@ open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Instances.Graph.Base using (Graph)
-open import Cubical.Categories.Displayed.Instances.Graph.Presheaf using (Element)
+open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
+  using (Element)
 open import Cubical.Categories.Displayed.Instances.Graph.ChosenReind
 open import Cubical.Categories.Displayed.Instances.Graph.Fibration
 open import Cubical.Categories.Displayed.Instances.SimpleTotalCategoryL
@@ -57,7 +58,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {B : Category ℓB 
 
   _ : ∀ {b b'} {h h' : B [ b , b' ]} {a a'} (e : h ≡ h')
     (φ : Reindexed.Hom[ h ][ a , a' ])
-    → Reindexed.reind⟨ e ⟩ φ ≡ Composed.reind⟨ e ⟩ φ
+    → Reindexed.reind e φ ≡ Composed.reind e φ
   _ = λ e φ → refl
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {A : Category ℓA ℓA'}
@@ -76,7 +77,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {A : Category ℓA 
 
   _ : ∀ {x y} {h h' : (A ×C D) [ x , y ]} {r s} (e : h ≡ h')
     (φ : Reindexed.Hom[ h ][ r , s ])
-    → Reindexed.reind⟨ e ⟩ φ ≡ Composed.reind⟨ e ⟩ φ
+    → Reindexed.reind e φ ≡ Composed.reind e φ
   _ = λ e φ → refl
 
 module _ {E : Category ℓC ℓC'} {B : Category ℓB ℓB'}
@@ -101,7 +102,7 @@ module _ {E : Category ℓC ℓC'} {B : Category ℓB ℓB'}
 
   _ : ∀ {b b'} {h h' : B [ b , b' ]} {a a'} (e : h ≡ h')
     (φ : Relations.Hom[ h ][ a , a' ])
-    → Relations.reind⟨ e ⟩ φ ≡ Spans.reind⟨ e ⟩ φ
+    → Relations.reind e φ ≡ Spans.reind e φ
   _ = λ e φ → refl
 
   _ : ∀ {b} → Diagonal.ob[ b ] ≡ IdentityExtension.ob[ b ]

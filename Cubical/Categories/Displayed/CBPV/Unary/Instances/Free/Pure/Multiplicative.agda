@@ -128,8 +128,8 @@ module CBPV (BaseTy : Kind → Type ℓ)
     CBPV .⋆Assocᴰ = AssocS
     CBPV .isSetHomᴰ = isSetTm
 
-    module CBPV = Fibers CBPV
-    module CBPV^op = Fibers (CBPV ^opᴰ)
+    module CBPV = ChosenReindNotation (TransportReind CBPV)
+    module CBPV^op = ChosenReindNotation (TransportReind (CBPV ^opᴰ))
 
     open EqPsh.UEⱽ
 
@@ -164,34 +164,35 @@ module CBPV (BaseTy : Kind → Type ℓ)
     [U]-UMPPath : hasU CBPV
     [U]-UMPPath B = UniversalElementⱽ'.REPRⱽ [U]-ue
       where
-      [U]-ue : UniversalElementⱽ' CBPV 𝓥
-        (CartesianLiftPshSpec (KIND [-, 𝓒 ]) CBPV (CBPV [-][-, B ]) (ı tt))
+      [U]-ue : UniversalElementⱽ' (TransportReind CBPV) 𝓥
+        (CartesianLiftPshSpec (KIND [-, 𝓒 ]) (TransportReind CBPV)
+          (TransportReind CBPV [-][-, B ]) (ı tt))
       [U]-ue .UniversalElementⱽ'.vertexⱽ = [U] B
       [U]-ue .UniversalElementⱽ'.elementⱽ = [force]
       [U]-ue .UniversalElementⱽ'.universalⱽ (𝓥 , A , f) .fst = [thunk]
       [U]-ue .UniversalElementⱽ'.universalⱽ (𝓥 , A , f) .snd .fst M =
         CBPV.rectifyOut {e' = refl}
-          (CBPV.reind-filler⁻ _ ∙ CBPV.≡in {pth = refl} ([Uβ] M))
+          (CBPV.reind-∫≡ _ _ ∙ CBPV.≡in {pth = refl} ([Uβ] M))
       [U]-ue .UniversalElementⱽ'.universalⱽ (𝓥 , A , f) .snd .snd V =
         cong [thunk]
-          (CBPV.rectifyOut {e' = refl} (CBPV.reind-filler⁻ _))
+          (CBPV.rectifyOut {e' = refl} (CBPV.reind-∫≡ _ _))
         ∙ sym ([Uη] V)
 
     [F]-UMPPath : hasF CBPV
     [F]-UMPPath A = UniversalElementⱽ'.REPRⱽ [F]-ue
       where
-      [F]-ue : UniversalElementⱽ' (CBPV ^opᴰ) 𝓒
-        (CartesianLiftPshSpec ((KIND ^op) [-, 𝓥 ]) (CBPV ^opᴰ)
-          ((CBPV ^opᴰ) [-][-, A ]) (ı tt))
+      [F]-ue : UniversalElementⱽ' (TransportReind (CBPV ^opᴰ)) 𝓒
+        (CartesianLiftPshSpec ((KIND ^op) [-, 𝓥 ]) (TransportReind (CBPV ^opᴰ))
+          (TransportReind (CBPV ^opᴰ) [-][-, A ]) (ı tt))
       [F]-ue .UniversalElementⱽ'.vertexⱽ = [F] A
       [F]-ue .UniversalElementⱽ'.elementⱽ = [ret]
       [F]-ue .UniversalElementⱽ'.universalⱽ (𝓒 , B , f) .fst = [bind]
       [F]-ue .UniversalElementⱽ'.universalⱽ (𝓒 , B , f) .snd .fst M =
         CBPV^op.rectifyOut {e' = refl}
-          (CBPV^op.reind-filler⁻ _ ∙ CBPV^op.≡in {pth = refl} ([Fβ] M))
+          (CBPV^op.reind-∫≡ _ _ ∙ CBPV^op.≡in {pth = refl} ([Fβ] M))
       [F]-ue .UniversalElementⱽ'.universalⱽ (𝓒 , B , f) .snd .snd K =
         cong [bind]
-          (CBPV^op.rectifyOut {e' = refl} (CBPV^op.reind-filler⁻ _))
+          (CBPV^op.rectifyOut {e' = refl} (CBPV^op.reind-∫≡ _ _))
         ∙ sym ([Fη] K)
 
     MultCBPV : MultCBPVCat _ _
@@ -199,13 +200,12 @@ module CBPV (BaseTy : Kind → Type ℓ)
 
     module Elim
       (Cᴰ : ChosenReindCategoryᴰ (∫C CBPV) ℓᴰ ℓᴰ')
-      (CᴰhasUᴰ : hasUᴰ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) (MultCBPV .snd .fst))
-      (CᴰhasFᴰ : hasFᴰ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) (MultCBPV .snd .snd))
+      (CᴰhasUᴰ : hasUᴰ Cᴰ (MultCBPV .snd .fst))
+      (CᴰhasFᴰ : hasFᴰ Cᴰ (MultCBPV .snd .snd))
       where
       private
-        module CR = ChosenReindNotation Cᴰ
-        module Cᴰ = Fibers CR.Cᴰ
-        module Cᴰ^op = Fibers (CR.Cᴰ ^opᴰᴰ)
+        module Cᴰ = ChosenReindNotation Cᴰ
+        module Cᴰ^op = Fibers (Cᴰ.Cᴰ ^opᴰᴰ)
 
       module _
         (ı-Ob : ∀ {k} (X : BaseTy k) → Cᴰ.ob[ k , gen X ])
@@ -216,8 +216,8 @@ module CBPV (BaseTy : Kind → Type ℓ)
         elim-F-obᴰ ([U] B) = CᴰhasUᴰ (elim-F-obᴰ B) .fst
 
         retᴰ : ∀ {A : VTy} → Cᴰ.Hom[ ı tt , [ret] ][ elim-F-obᴰ A , elim-F-obᴰ ([F] A) ]
-        retᴰ = CR.reind⟨_⟩
-          (CBPV^op.reind-filler⁻ _
+        retᴰ = Cᴰ.reind
+          (CBPV^op.reind-∫≡ _ _
           ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
           (CᴰhasFᴰ (elim-F-obᴰ _) .snd .fst .PshHom.N-ob _ Cᴰ^op.idᴰ)
 
@@ -251,32 +251,32 @@ module CBPV (BaseTy : Kind → Type ℓ)
           elim-F-homᴰ [ret] = retᴰ
           elim-F-homᴰ ([bind] M) = bindᴰ M (elim-F-homᴰ M)
           elim-F-homᴰ ([Fβ] M i) =
-            Fβᴰ CR.Cᴰ (MultCBPV .snd .snd) CᴰhasFᴰ CR.chosenReind
-              (CBPV^op.reind-filler⁻ _
+            Fβᴰ Cᴰ (MultCBPV .snd .snd) CᴰhasFᴰ
+              (CBPV^op.reind-∫≡ _ _
               ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
               M (λ i → ı tt , [Fβ] M i) (elim-F-homᴰ M) i
           elim-F-homᴰ ([Fη] K i) =
-            Fηᴰ CR.Cᴰ (MultCBPV .snd .snd) CᴰhasFᴰ CR.chosenReind
-              (CBPV^op.reind-filler⁻ _
+            Fηᴰ Cᴰ (MultCBPV .snd .snd) CᴰhasFᴰ
+              (CBPV^op.reind-∫≡ _ _
               ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
               K (λ i → Category.id KIND , [Fη] K i) (elim-F-homᴰ K) i
-          elim-F-homᴰ [force] = CR.reind⟨_⟩
-            (CBPV.reind-filler⁻ _ ∙ CBPV.≡in {pth = refl} (IdLS [force]))
-            (forceᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ)
+          elim-F-homᴰ [force] = Cᴰ.reind
+            (CBPV.reind-∫≡ _ _ ∙ CBPV.≡in {pth = refl} (IdLS [force]))
+            (forceᴰ Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ)
           elim-F-homᴰ ([thunk] M) =
-            thunkᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ M (elim-F-homᴰ M)
+            thunkᴰ Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ M (elim-F-homᴰ M)
           elim-F-homᴰ ([Uβ] M i) =
-            Uβᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ CR.chosenReind
-              (CBPV.reind-filler⁻ _
+            Uβᴰ Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ
+              (CBPV.reind-∫≡ _ _
               ∙ CBPV.≡in {pth = refl} (IdLS [force]))
               M (λ i → ı tt , [Uβ] M i) (elim-F-homᴰ M) i
           elim-F-homᴰ ([Uη] V i) =
-            Uηᴰ CR.Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ CR.chosenReind
-              (CBPV.reind-filler⁻ _
+            Uηᴰ Cᴰ (MultCBPV .snd .fst) CᴰhasUᴰ
+              (CBPV.reind-∫≡ _ _
               ∙ CBPV.≡in {pth = refl} (IdLS [force]))
               V (λ i → Category.id KIND , [Uη] V i) (elim-F-homᴰ V) i
 
-          elim : GlobalSection CR.Cᴰ
+          elim : GlobalSection Cᴰ.Cᴰ
           elim .F-obᴰ d = elim-F-obᴰ (d .snd)
           elim .F-homᴰ f = elim-F-homᴰ (f .snd)
           elim .F-idᴰ = refl

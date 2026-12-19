@@ -44,7 +44,7 @@ module _ {ℓO ℓA ℓE ℓEA} (T : Theory ℓO ℓA ℓE ℓEA) where
   private
     module Tᴰ = ChosenReindNotation ModelGenElt
 
-  ModelGenEltModel : ModelEnrichmentᴰ T (ModelCBPVModel T) Tᴰ.Cᴰ
+  ModelGenEltModel : ModelEnrichmentᴰ T (ModelCBPVModel T) ModelGenElt
   ModelGenEltModel .fst {A} {B} Aᴰ Bᴰ = eff , effEq
     where
     P = PowerModel ⟨ A ⟩ B

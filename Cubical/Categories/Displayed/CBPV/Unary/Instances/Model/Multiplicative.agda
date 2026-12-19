@@ -69,7 +69,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
   ModelCBPVValueLiftUE f Bᴰ .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
     ((𝒱 , X) , Xᴰ , g) .snd .snd _ = refl
 
-  ModelCBPV-Uⱽ : hasUⱽ Cᴰ
+  ModelCBPV-Uⱽ : hasUⱽ (TransportReind Cᴰ)
   ModelCBPV-Uⱽ {A = A} {B = B} f Bᴰ =
     EqCartesianLift→CartesianLift CBPVAssoc Cᴰ Bᴰ (𝒱 , A) (_ , f)
       (EqPsh.UEⱽ→Reprⱽ _ CBPVIdR ue)
@@ -83,10 +83,11 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
       carrier .EqPsh.UEⱽ.universal .isPshIsoEq.nIso ((𝒱 , Z) , Zᴰ , g)
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso ((𝒞 , Z) , Zᴰ , ())
 
-  ModelCBPV-Fⱽ : hasFⱽ Cᴰ
+  ModelCBPV-Fⱽ : hasFⱽ (TransportReind Cᴰ)
   ModelCBPV-Fⱽ {A = A} {B = B} f Aᴰ =
-    EqCartesianLift→CartesianLift CBPVAssocᵒᵖ (Cᴰ ^opᴰᴰ) Aᴰ (𝒞 , B) (_ , f)
-      (EqPsh.UEⱽ→Reprⱽ _ CBPVIdRᵒᵖ ue)
+    CartesianLiftTransportReind^opᴰᴰ→ChosenReind^opᴰᴰ Cᴰ
+      (EqCartesianLift→CartesianLift CBPVAssocᵒᵖ (Cᴰ ^opᴰᴰ) Aᴰ (𝒞 , B) (_ , f)
+        (EqPsh.UEⱽ→Reprⱽ _ CBPVIdRᵒᵖ ue))
     module ModelCBPV-F where
     ∫Aᴰ : hSet L
     ∫Aᴰ = (Σ[ a ∈ ⟨ A ⟩ ] ⟨ Aᴰ a ⟩) , isSetΣ (A .snd) (λ a → Aᴰ a .snd)
@@ -143,7 +144,7 @@ module _ (T : Theory ℓO ℓA ℓE ℓEA) where
     ue .EqPsh.UEⱽ.universal .isPshIsoEq.nIso
       ((𝒱 , Z) , Zᴰ , ()) .snd .snd
 
-    πⱽ≡elem : CartesianLiftNotation.πⱽ (Cᴰ ^opᴰᴰ)
+    πⱽ≡elem : CartesianLiftNotation.πⱽ (TransportReind (Cᴰ ^opᴰᴰ))
         (EqCartesianLift→CartesianLift CBPVAssocᵒᵖ (Cᴰ ^opᴰᴰ) Aᴰ (𝒞 , B)
           (_ , f) (EqPsh.UEⱽ→Reprⱽ _ CBPVIdRᵒᵖ ue))
       ≡ elem

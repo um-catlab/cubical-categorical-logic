@@ -38,12 +38,17 @@ module _ (CC : CartesianCategory ℓC ℓC') where
       → Path.BiCartesianClosedCategoryⱽ CC ℓCᴰ ℓCᴰ'
     EqBCCCⱽ→BCCCⱽ isCCCⱽ isCartⱽ^op .Path.BiCartesianClosedCategoryⱽ.CCCⱽ =
       EqCCCⱽ→CCCⱽ CC ⋆AssocC ⋆IdLC π₁NatEqC ×aF-seqC Cᴰ isCCCⱽ
-    EqBCCCⱽ→BCCCⱽ isCCCⱽ isCartⱽ^op .Path.BiCartesianClosedCategoryⱽ.initⱽ =
-      ccⱽ^op .Path.CartesianCategoryⱽ.termⱽ
+    EqBCCCⱽ→BCCCⱽ isCCCⱽ isCartⱽ^op .Path.BiCartesianClosedCategoryⱽ.initⱽ x =
+      TransportReind^op→ChosenReind^op Cᴰ
+        (ccⱽ^op .Path.CartesianCategoryⱽ.termⱽ x)
       where ccⱽ^op = EqCCⱽ→CCⱽ ⋆AssocC^op (Cᴰ ^opᴰ) isCartⱽ^op
-    EqBCCCⱽ→BCCCⱽ isCCCⱽ isCartⱽ^op .Path.BiCartesianClosedCategoryⱽ.bcpⱽ =
-      ccⱽ^op .Path.CartesianCategoryⱽ.bpⱽ
+    EqBCCCⱽ→BCCCⱽ isCCCⱽ isCartⱽ^op .Path.BiCartesianClosedCategoryⱽ.bcpⱽ xᴰ yᴰ
+      =
+      BinProductⱽTransportReind^op→ChosenReind^op Cᴰ
+        (ccⱽ^op .Path.CartesianCategoryⱽ.bpⱽ xᴰ yᴰ)
       where ccⱽ^op = EqCCⱽ→CCⱽ ⋆AssocC^op (Cᴰ ^opᴰ) isCartⱽ^op
-    EqBCCCⱽ→BCCCⱽ isCCCⱽ isCartⱽ^op .Path.BiCartesianClosedCategoryⱽ.opcartesianLifts =
-      ccⱽ^op .Path.CartesianCategoryⱽ.cartesianLifts
+    EqBCCCⱽ→BCCCⱽ isCCCⱽ isCartⱽ^op
+      .Path.BiCartesianClosedCategoryⱽ.opcartesianLifts xᴰ Γ f =
+      CartesianLiftTransportReind^op→ChosenReind^op Cᴰ
+        (ccⱽ^op .Path.CartesianCategoryⱽ.cartesianLifts xᴰ Γ f)
       where ccⱽ^op = EqCCⱽ→CCⱽ ⋆AssocC^op (Cᴰ ^opᴰ) isCartⱽ^op

@@ -47,6 +47,7 @@ open import Cubical.Categories.Presheaf.More
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
@@ -64,72 +65,85 @@ private
 open PshHom
 open PshIso
 open UniversalElement
-module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
 
 -- Representability condition to get UMP for ⇒ⱽSmall
 module _
-  {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
+  {C : Category ℓC ℓC'}(Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ')
   {P : Presheaf C ℓP}
   where
   private
-    module Cᴰ = Fibers Cᴰ using (ob[_])
+    module Cᴰ = ChosenReindNotation Cᴰ
     module P = PresheafNotation P using (p[_])
 
-  LocallyRepresentableⱽ : Presheafᴰ P Cᴰ ℓPᴰ → Type _
+  LocallyRepresentableⱽ : Presheafᴰ P Cᴰ.Cᴰ ℓPᴰ → Type _
   LocallyRepresentableⱽ Pᴰ = ∀ {x} (xᴰ : Cᴰ.ob[ x ])(p : P.p[ x ])
     → Representableⱽ Cᴰ x ((Cᴰ [-][-, xᴰ ]) ×Psh reindPshᴰNatTrans (yoRec P p) Pᴰ)
 
-  LocallyRepresentableⱽ→LocallyRepresentable : {Pᴰ : Presheafᴰ P Cᴰ ℓPᴰ}
-    → LocallyRepresentableⱽ Pᴰ
+module _
+  {C : Category ℓC ℓC'}{Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'}
+  {P : Presheaf C ℓP}
+  where
+  private
+    module Cᴰ = ChosenReindNotation Cᴰ
+    module P = PresheafNotation P using (p[_])
+
+  LocallyRepresentableⱽ→LocallyRepresentable : {Pᴰ : Presheafᴰ P Cᴰ.Cᴰ ℓPᴰ}
+    → LocallyRepresentableⱽ Cᴰ Pᴰ
     → LocallyRepresentable Pᴰ
   LocallyRepresentableⱽ→LocallyRepresentable {Pᴰ = Pᴰ} _×ⱽ_*Pᴰ (Γ , Γᴰ , p) =
-    RepresentationPshIso→UniversalElement (((Cᴰ / P) [-, Γ , Γᴰ , p ]) ×Psh Pᴰ)
+    RepresentationPshIso→UniversalElement
+      (((Cᴰ.Cᴰ / P) [-, Γ , Γᴰ , p ]) ×Psh Pᴰ)
       ((_ , (Γᴰ ×ⱽ p *Pᴰ) .fst , p) ,
       -- Cᴰ / P [-, Γ , (Γᴰ ×ⱽ p *Pᴰ) , p ]
-      push-repr
+      push-repr Cᴰ
       -- pushⱽ p (Cᴰ [-][-, (Γᴰ ×ⱽ p *Pᴰ) ])
       ⋆PshIso push-PshIsoⱽ (yoRec P p) ((Γᴰ ×ⱽ p *Pᴰ) .snd)
       -- pushⱽ p (Cᴰ [-][-, Γᴰ ] ×ⱽ (reindPshᴰNatTrans (yoRec p) Pᴰ))
       ⋆PshIso FrobeniusReciprocity (yoRec P p) (Cᴰ [-][-, Γᴰ ]) Pᴰ
       -- pushⱽ p (Cᴰ [-][-, Γᴰ ]) ×ⱽ Pᴰ
-      ⋆PshIso ×PshIso (invPshIso push-repr) idPshIso
+      ⋆PshIso ×PshIso (invPshIso (push-repr Cᴰ)) idPshIso
       -- (Cᴰ / P [-][-, Γ , Γᴰ , p ]) ×ⱽ Pᴰ
       )
 
-LRⱽPresheafᴰ : {C : Category ℓC ℓC'}(P : Presheaf C ℓP) (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') (ℓPᴰ : Level) → Type _
-LRⱽPresheafᴰ P Cᴰ ℓPᴰ = Σ (Presheafᴰ P Cᴰ ℓPᴰ) LocallyRepresentableⱽ
+LRⱽPresheafᴰ : {C : Category ℓC ℓC'}(P : Presheaf C ℓP)
+  (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') (ℓPᴰ : Level) → Type _
+LRⱽPresheafᴰ P Cᴰ ℓPᴰ = Σ (Presheafᴰ P (Cᴰ .ChosenReindCategoryᴰ.Cᴰ) ℓPᴰ)
+  (LocallyRepresentableⱽ Cᴰ)
 
 
-module LRⱽPresheafᴰNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') {P : Presheaf C ℓP} (Pᴰ : LRⱽPresheafᴰ P Cᴰ ℓPᴰ) where
+module LRⱽPresheafᴰNotation {C : Category ℓC ℓC'}
+  (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') {P : Presheaf C ℓP}
+    (Pᴰ : LRⱽPresheafᴰ P Cᴰ ℓPᴰ) where
   private
     module C = Category C using (id; _⋆_; ob; ⋆IdL)
-    module Cᴰ = Fibers Cᴰ using (ob[_]; Hom[_][_,_]; ⋆IdR; Hom[_,_]; idᴰ; _≡[_]_; _∫≡_; ≡in; ≡out; rectify; _⋆ᴰ_; reind; reind-filler)
+    module Cᴰ = ChosenReindNotation Cᴰ
     module P = PresheafNotation P using (p[_]; _⋆_)
-  open PresheafᴰNotation Cᴰ P (Pᴰ .fst)
+  open PresheafᴰNotation Cᴰ.Cᴰ P (Pᴰ .fst)
   _×ⱽ_* : ∀ {Γ} (Γᴰ : Cᴰ.ob[ Γ ])(p : P.p[ Γ ]) → Cᴰ.ob[ Γ ]
   Γᴰ ×ⱽ p * = Pᴰ .snd Γᴰ p .fst
 
   introᴰ : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ}{p : P.p[ Γ ]}
     → (γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ])
     → p[ γ P.⋆ p ][ Δᴰ ]
-    → Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]
+    → Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]
   introᴰ {Δ} {Δᴰ} {Γ} {Γᴰ} {γ} {p} γᴰ γpᴰ = Pᴰ .snd Γᴰ p .snd .nIso (Δ , Δᴰ , γ) .fst
     (γᴰ , γpᴰ)
 
   _⋆π₁ⱽ : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ}{p : P.p[ Γ ]}
-    → Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]
-    → Cᴰ [ γ ][ Δᴰ , Γᴰ ]
+    → Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]
+    → Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ]
   γᴰ ⋆π₁ⱽ = Pᴰ .snd _ _ .snd .trans .N-ob (_ , _ , _) γᴰ .fst
 
 
-  π₁ⱽ : ∀ {Γ Γᴰ p} → Cᴰ [ C.id {Γ} ][ Γᴰ ×ⱽ p * , Γᴰ ]
+  π₁ⱽ : ∀ {Γ Γᴰ p} → Cᴰ.Hom[ C.id {Γ} ][ Γᴰ ×ⱽ p * , Γᴰ ]
   π₁ⱽ = Cᴰ.idᴰ ⋆π₁ⱽ
 
   _⋆π₂ⱽ : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ}{p : P.p[ Γ ]}
-    → Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]
+    → Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]
     → p[ γ P.⋆ p ][ Δᴰ ]
   γᴰ ⋆π₂ⱽ = Pᴰ .snd _ _ .snd .trans .N-ob (_ , _ , _) γᴰ .snd
 
@@ -160,19 +174,21 @@ module LRⱽPresheafᴰNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C 
       Cᴰ.≡in $ congP-introᴰ (PathPΣ γᴰ≡γᴰ' .fst) (Cᴰ.≡out γᴰ≡γᴰ') (rectify $ ≡out $ γpᴰ≡γ'pᴰ)
 
     ⟨_⟩⋆π₁ⱽ : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ γ'}{p : P.p[ Γ ]}
-      → {γᴰ : Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]}
-      → {γᴰ' : Cᴰ [ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
+      → {γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]}
+      → {γᴰ' : Cᴰ.Hom[ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
       → (Path (Cᴰ.Hom[ _ , _ ]) (_ , γᴰ) (_ , γᴰ'))
       → (Path (Cᴰ.Hom[ _ , _ ]) (_ , γᴰ ⋆π₁ⱽ) (_ , γᴰ' ⋆π₁ⱽ))
     ⟨ γᴰ≡γᴰ' ⟩⋆π₁ⱽ i = (γᴰ≡γᴰ' i .fst) , (γᴰ≡γᴰ' i .snd ⋆π₁ⱽ)
 
     ⋆π₁ⱽ-natural : ∀ {Θ Δ Γ}{Θᴰ : Cᴰ.ob[ Θ ]}{Δᴰ : Cᴰ.ob[ Δ ]}{Γᴰ : Cᴰ.ob[ Γ ]}{δ γ}{p : P.p[ Γ ]}
-      → (δᴰ : Cᴰ [ δ ][ Θᴰ , Δᴰ ])
-      → (γᴰ : Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ])
+      → (δᴰ : Cᴰ.Hom[ δ ][ Θᴰ , Δᴰ ])
+      → (γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ])
       → Path Cᴰ.Hom[ _ , _ ] (_ , (δᴰ Cᴰ.⋆ᴰ γᴰ) ⋆π₁ⱽ) (_ , δᴰ Cᴰ.⋆ᴰ (γᴰ ⋆π₁ⱽ))
     ⋆π₁ⱽ-natural {Θ} {Δ} {Γ} {Θᴰ} {Δᴰ} {Γᴰ} {δ} {γ} {p} δᴰ γᴰ =
-      ⟨ Cᴰ.reind-filler refl ⟩⋆π₁ⱽ ∙ Cᴰ.≡in (cong fst (Pᴰ .snd Γᴰ p .snd .trans .N-hom _ _ (δ , δᴰ , (λ i → δ C.⋆ γ)) _))
-      ∙ (sym $ Cᴰ.reind-filler _)
+      ⟨ sym (Cᴰ.reind-∫≡ refl _) ⟩⋆π₁ⱽ ∙ Cᴰ.≡in
+        (cong fst
+          (Pᴰ .snd Γᴰ p .snd .trans .N-hom _ _ (δ , δᴰ , (λ i → δ C.⋆ γ)) _))
+      ∙ (Cᴰ.reind-∫≡ _ _)
 
     β₁ⱽ' : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ}{p : P.p[ Γ ]}
       → (γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ])
@@ -189,18 +205,18 @@ module LRⱽPresheafᴰNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C 
       (sym $ ⋆π₁ⱽ-natural (introᴰ γᴰ γpᴰ) Cᴰ.idᴰ) ∙ ⟨ Cᴰ.⋆IdR _ ⟩⋆π₁ⱽ ∙ β₁ⱽ' γᴰ γpᴰ
 
     ⟨_⟩⋆π₂ⱽ : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ γ'}{p : P.p[ Γ ]}
-      → {γᴰ : Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]}
-      → {γᴰ' : Cᴰ [ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
+      → {γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]}
+      → {γᴰ' : Cᴰ.Hom[ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
       → (Path (Cᴰ.Hom[ _ , _ ]) (_ , γᴰ) (_ , γᴰ'))
       → (γᴰ ⋆π₂ⱽ) ∫≡ (γᴰ' ⋆π₂ⱽ)
     ⟨ γᴰ≡γᴰ' ⟩⋆π₂ⱽ i = (γᴰ≡γᴰ' i .fst P.⋆ _) , (γᴰ≡γᴰ' i .snd ⋆π₂ⱽ)
 
     ⋆π₂ⱽ-natural : ∀ {Θ Δ Γ}{Θᴰ : Cᴰ.ob[ Θ ]}{Δᴰ : Cᴰ.ob[ Δ ]}{Γᴰ : Cᴰ.ob[ Γ ]}{δ γ}{p : P.p[ Γ ]}
-      → (δᴰ : Cᴰ [ δ ][ Θᴰ , Δᴰ ])
-      → (γᴰ : Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ])
+      → (δᴰ : Cᴰ.Hom[ δ ][ Θᴰ , Δᴰ ])
+      → (γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ])
       → ((δᴰ Cᴰ.⋆ᴰ γᴰ) ⋆π₂ⱽ) ∫≡ (δᴰ ⋆ᴰ (γᴰ ⋆π₂ⱽ))
     ⋆π₂ⱽ-natural {Θ} {Δ} {Γ} {Θᴰ} {Δᴰ} {Γᴰ} {δ} {γ} {p} δᴰ γᴰ =
-      ⟨ Cᴰ.reind-filler _ ⟩⋆π₂ⱽ
+      ⟨ sym (Cᴰ.reind-∫≡ _ _) ⟩⋆π₂ⱽ
       ∙ (≡in $ (PathPΣ (Pᴰ .snd Γᴰ p .snd .trans .N-hom _ _ (δ , δᴰ , refl) _)) .snd)
       ∙ ⋆ᴰ-reind _ _ _
 
@@ -223,7 +239,7 @@ module LRⱽPresheafᴰNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C 
       ∙ β₂ⱽ' γᴰ γpᴰ
 
     ηⱽ' : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ}{p : P.p[ Γ ]}
-      → (γᴰ : Cᴰ [ γ ][ Δᴰ , Γᴰ ×ⱽ p * ])
+      → (γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ])
       → Path Cᴰ.Hom[ _ , _ ] (_ , introᴰ (γᴰ ⋆π₁ⱽ) (γᴰ ⋆π₂ⱽ)) (_ , γᴰ)
     ηⱽ' {Δ} {Δᴰ} {Γ} {Γᴰ} {γ} {p} γᴰ =
       Cᴰ.≡in $ Pᴰ .snd Γᴰ p .snd .nIso (Δ , Δᴰ , γ) .snd .snd γᴰ
@@ -231,7 +247,7 @@ module LRⱽPresheafᴰNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C 
     introᴰ≡ : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ γ'}{p : P.p[ Γ ]}
       → {γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ]}
       → {γpᴰ : p[ γ P.⋆ p ][ Δᴰ ]}
-      → {γᴰ' : Cᴰ [ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
+      → {γᴰ' : Cᴰ.Hom[ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
       → Path Cᴰ.Hom[ _ , _ ] (_ , γᴰ) (_ , (γᴰ' ⋆π₁ⱽ))
       → (γpᴰ ∫≡ (γᴰ' ⋆π₂ⱽ))
       → Path Cᴰ.Hom[ _ , _ ] (_ , introᴰ γᴰ γpᴰ) (_ , γᴰ')
@@ -241,31 +257,32 @@ module LRⱽPresheafᴰNotation {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C 
 
     extensionalityᴰ : ∀ {Δ}{Δᴰ : Cᴰ.ob[ Δ ]}{Γ}{Γᴰ : Cᴰ.ob[ Γ ]}{γ γ'}{p : P.p[ Γ ]}
       → {γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ×ⱽ p * ]}
-      → {γᴰ' : Cᴰ [ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
+      → {γᴰ' : Cᴰ.Hom[ γ' ][ Δᴰ , Γᴰ ×ⱽ p * ]}
       → (γᴰ ⋆π₁ⱽ Cᴰ.∫≡ γᴰ' ⋆π₁ⱽ)
       → (γᴰ ⋆π₂ⱽ ∫≡ γᴰ' ⋆π₂ⱽ)
       → γᴰ Cᴰ.∫≡ γᴰ'
     extensionalityᴰ γᴰ1≡ γᴰ2≡ = (sym $ introᴰ≡ (sym $ γᴰ1≡) (sym $ γᴰ2≡)) ∙ ηⱽ' _
 
-    asLR : LRPresheaf (Cᴰ / P) ℓPᴰ
-    asLR = (Pᴰ .fst) , (LocallyRepresentableⱽ→LocallyRepresentable (Pᴰ .snd))
+    asLR : LRPresheaf (Cᴰ.Cᴰ / P) ℓPᴰ
+    asLR = (Pᴰ .fst) ,
+      (LocallyRepresentableⱽ→LocallyRepresentable (Pᴰ .snd))
 module _
-  {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
+  {C : Category ℓC ℓC'}{Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'}
   {P : Presheaf C ℓP} (Pᴰ : LRⱽPresheafᴰ P Cᴰ ℓPᴰ) where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
     module P = PresheafNotation P
-    module Pᴰ = PresheafᴰNotation Cᴰ P (Pᴰ .fst)
+    module Pᴰ = PresheafᴰNotation Cᴰ.Cᴰ P (Pᴰ .fst)
     module ×ⱽPᴰ = LRⱽPresheafᴰNotation Cᴰ Pᴰ
     -- module ⇒ⱽPshSmall = P⇒Large-cocontinuous-repr (-×Psh (Pᴰ .fst)) (-×Psh (Pᴰ .fst) -cocontinuous)
     --   (λ Γ → LocallyRepresentableⱽ→LocallyRepresentable (Pᴰ .snd) Γ
     --     ◁PshIso eqToPshIso (F-ob ((-×Psh Pᴰ .fst) ∘F (CurryBifunctorL $ HomBif (Cᴰ / P))) Γ) Eq.refl Eq.refl)
-  ×LRⱽPshᴰ : Functor (Cᴰ / P) (Cᴰ / P)
+  ×LRⱽPshᴰ : Functor (Cᴰ.Cᴰ / P) (Cᴰ.Cᴰ / P)
   ×LRⱽPshᴰ = LRPsh→Functor (Pᴰ .fst , LocallyRepresentableⱽ→LocallyRepresentable (Pᴰ .snd))
 
   private
-    test-ob : ∀ ((Γ , Γᴰ , p) : (Cᴰ / P) .Category.ob) →
+    test-ob : ∀ ((Γ , Γᴰ , p) : (Cᴰ.Cᴰ / P) .Category.ob) →
       ×LRⱽPshᴰ .Functor.F-ob (Γ , Γᴰ , p) ≡ (Γ , ((Γᴰ ×ⱽPᴰ.×ⱽ p *) , p))
     test-ob (Γ , Γᴰ , p) = refl
 
@@ -289,9 +306,9 @@ module _
   --   ∙ (Cᴰ / P) .⋆IdL _
   --   ; nIso = λ x → idCatIso {C = Cᴰ / P} .snd }
 
-  module _ (Qᴰ : Presheafᴰ P Cᴰ ℓQᴰ) where
+  module _ (Qᴰ : Presheafᴰ P Cᴰ.Cᴰ ℓQᴰ) where
 
-    _⇒ⱽPshSmall_ : Presheafᴰ P Cᴰ ℓQᴰ
+    _⇒ⱽPshSmall_ : Presheafᴰ P Cᴰ.Cᴰ ℓQᴰ
     _⇒ⱽPshSmall_ = reindPsh ×LRⱽPshᴰ Qᴰ
 
     -- ⇒ⱽPshSmall-UMP : ∀ {Rᴰ : Presheafᴰ P Cᴰ ℓRᴰ}
@@ -302,46 +319,47 @@ module _
 
 
 module _
-  {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
+  {C : Category ℓC ℓC'}{Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'}
   {P : Presheaf C ℓP} (Pᴰ : LRⱽPresheafᴰ P Cᴰ ℓPᴰ) (Qᴰ : LRⱽPresheafᴰ P Cᴰ ℓQᴰ) where
   ×LRⱽPshᴰ-Iso : (α : PshIsoⱽ (Pᴰ .fst) (Qᴰ .fst))
     → NatIso (×LRⱽPshᴰ Pᴰ) (×LRⱽPshᴰ Qᴰ)
   ×LRⱽPshᴰ-Iso α = LRPshIso→NatIso _ _ α
 
 module _
-  {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
-  {D : Category ℓD ℓD'}{Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'}
+  {C : Category ℓC ℓC'}(Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ')
+  {D : Category ℓD ℓD'}(Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ')
   {P : Presheaf C ℓP}
   {Q : Presheaf D ℓQ}
-  (F : Functor (Cᴰ / P) (Dᴰ / Q))
+  (F : Functor ((Cᴰ .ChosenReindCategoryᴰ.Cᴰ) / P)
+    ((Dᴰ .ChosenReindCategoryᴰ.Cᴰ) / Q))
   (Pᴰ : LRⱽPresheafᴰ P Cᴰ ℓPᴰ)
   (Qᴰ : LRⱽPresheafᴰ Q Dᴰ ℓQᴰ)
   (αᴰ : PshHomⱽ (Pᴰ .fst) (reindPsh F (Qᴰ .fst)))
   where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
     module D = Category D
-    module Dᴰ = Fibers Dᴰ
+    module Dᴰ = ChosenReindNotation Dᴰ
     module ×ⱽPᴰ = LRⱽPresheafᴰNotation Cᴰ Pᴰ
     module ×ⱽQᴰ = LRⱽPresheafᴰNotation Dᴰ Qᴰ
-    module Qᴰ = PresheafᴰNotation Dᴰ Q (Qᴰ .fst)
+    module Qᴰ = PresheafᴰNotation Dᴰ.Cᴰ Q (Qᴰ .fst)
     module F = Functor F
   open Category
   open PresheafNotation renaming (p[_] to [_]p[_])
 
   strictPresLRⱽ→NatIso :
-    (F⟅c×P⟆≡Fc×Q : (c : Category.ob (Cᴰ / P)) →
+    (F⟅c×P⟆≡Fc×Q : (c : Category.ob (Cᴰ.Cᴰ / P)) →
       F ⟅ LocallyRepresentableⱽ→LocallyRepresentable (Pᴰ .snd) c .vertex
       ⟆
       Eq.≡
       LocallyRepresentableⱽ→LocallyRepresentable (Qᴰ .snd) (F ⟅ c ⟆)
       .vertex)
-    → (((c : Category.ob (Cᴰ / P)) →
+    → (((c : Category.ob (Cᴰ.Cᴰ / P)) →
       Eq.mixedHEq
       (Eq.ap
        (λ Fc×Q →
-          ((Dᴰ / Q) [ Fc×Q , F ⟅ c ⟆ ]) × PresheafNotation.p[ Qᴰ .fst ] Fc×Q)
+          ((Dᴰ.Cᴰ / Q) [ Fc×Q , F ⟅ c ⟆ ]) × PresheafNotation.p[ Qᴰ .fst ] Fc×Q)
        (F⟅c×P⟆≡Fc×Q c))
       (F ⟪
        LocallyRepresentableⱽ→LocallyRepresentable (Pᴰ .snd) c .element
@@ -362,13 +380,13 @@ module _
     F⟅c×P⟆≡Fc×Q
     F⟅π⟆≡π
 
-module _ {C : Category ℓC ℓC'}(Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'}(Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
 
   isLRⱽObᴰ : ∀ {x} (xᴰ : Cᴰ.ob[ x ]) → Type _
-  isLRⱽObᴰ {x} xᴰ = LocallyRepresentableⱽ (Cᴰ [-][-, xᴰ ])
+  isLRⱽObᴰ {x} xᴰ = LocallyRepresentableⱽ Cᴰ (Cᴰ [-][-, xᴰ ])
 
   LRⱽObᴰ : ∀ (x : C.ob) → Type _
   LRⱽObᴰ x = Σ[ xᴰ ∈ Cᴰ.ob[ x ] ] isLRⱽObᴰ xᴰ
@@ -399,3 +417,25 @@ module _ {C : Category ℓC ℓC'}(Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
 
   Exponentialsⱽ : AllLRⱽ → Type _
   Exponentialsⱽ lrⱽ = ∀ {x} (xᴰ yᴰ : Cᴰ.ob[ x ]) → Exponentialⱽ (xᴰ , lrⱽ xᴰ) yᴰ
+
+-- The action of ×LRⱽPshᴰ on a morphism, through its projections
+module _ {C : Category ℓC ℓC'} {Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'} {x}
+  (xᴰ : Categoryᴰ.ob[_] (Cᴰ .ChosenReindCategoryᴰ.Cᴰ) x) (lr : isLRⱽObᴰ Cᴰ xᴰ)
+    where
+  private
+    module LR = LRⱽPresheafᴰNotation Cᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr))
+    module Pᴰ = PresheafᴰNotation (Cᴰ .ChosenReindCategoryᴰ.Cᴰ) (C [-, x ])
+      (Cᴰ [-][-, xᴰ ])
+    module Cᴰ = ChosenReindNotation Cᴰ
+
+  module _ {Δ Γ} {Δᴰ : Cᴰ.ob[ Δ ]} {Γᴰ : Cᴰ.ob[ Γ ]}
+    {δ : C [ Δ , x ]} {γ : C [ Γ , x ]}
+    (m : (Cᴰ.Cᴰ / (C [-, x ])) [ (Δ , Δᴰ , δ) , (Γ , Γᴰ , γ) ]) where
+    private
+      L = ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Cᴰ (xᴰ , lr)) .Functor.F-hom m .snd .fst
+
+    ×LRⱽPshᴰ-β₁ⱽ : (L LR.⋆π₁ⱽ) Cᴰ.∫≡ (LR.π₁ⱽ Cᴰ.⋆ᴰ m .snd .fst)
+    ×LRⱽPshᴰ-β₁ⱽ = LR.β₁ⱽ' _ _
+
+    ×LRⱽPshᴰ-β₂ⱽ : (L LR.⋆π₂ⱽ) Pᴰ.∫≡ LR.π₂ⱽ
+    ×LRⱽPshᴰ-β₂ⱽ = LR.β₂ⱽ' _ _ ∙ Pᴰ.reind-filler⁻ _ ∙ Pᴰ.reind-filler⁻ _

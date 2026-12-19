@@ -74,11 +74,11 @@ module _ {CC : CartesianCategory ℓC ℓC'} {CD : CartesianCategory ℓD ℓD'}
   (F : CartesianFunctor CC (CD .C)) where
 
   private
-    Dᴰ' = TransportReind (Dᴰ .fst)
+    Dᴰ' = Dᴰ .fst
 
   ClosedⱽReindex : ClosedCategoryⱽ CC ℓDᴰ ℓDᴰ'
   ClosedⱽReindex =
-    reindexChosenReind Dᴰ' (F .fst) .ChosenReindCategoryᴰ.Cᴰ
+    reindexChosenReind Dᴰ' (F .fst)
     , isFibrationReindex Dᴰ' (F .fst) (Dᴰ .snd .fst)
     , AllLRⱽReindex Dᴰ' (F .fst) (Dᴰ .snd .snd .fst)
     , ExponentialsⱽReindex Dᴰ' (F .fst) (Dᴰ .snd .snd .fst)

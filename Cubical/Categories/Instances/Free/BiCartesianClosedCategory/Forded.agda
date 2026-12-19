@@ -211,7 +211,8 @@ module _ (Q : +×⇒Quiver ℓQ ℓQ') where
     open BiCartesianClosedCategoryᴰ BCCCᴰ
 
     private
-      module initᴰ = UniversalElementᴰNotation (Cᴰ ^opᴰ) _ _ initᴰ
+      module initᴰ = UniversalElementᴰNotation (ChosenReind^op chosenReindCᴰ) _
+        _ initᴰ
 
     module _ (ı-ob : ∀ o → Cᴰ.ob[ ↑ o ]) where
       elimOb : ∀ A → Cᴰ.ob[ A ]

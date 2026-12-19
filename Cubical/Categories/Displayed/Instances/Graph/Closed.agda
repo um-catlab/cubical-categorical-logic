@@ -25,12 +25,14 @@ open import Cubical.Categories.Exponentials.Small
 open import
   Cubical.Categories.Presheaf.Constructions.BinProduct.LocalRepresentability
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import
   Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.Exponential
 open import Cubical.Categories.Displayed.Instances.Graph.Base using (Graph)
-open import Cubical.Categories.Displayed.Instances.Graph.Presheaf using (Element)
+open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
+  using (Element)
 open import Cubical.Categories.Displayed.Instances.Graph.Fibration
 open import Cubical.Categories.Displayed.Instances.SimpleTotalCategoryL
 
@@ -48,7 +50,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
   private
     module C = Category C
     module D = Category D
-    module Graphsl = Fibers (∫Cᴰsl (Graph R))
+    module Graphsl = ChosenReindNotation (∫CᴰslGraphReind R)
 
     L-seq : ∀ {a b e d₀} (f : C [ a , b ]) (f' : C [ b , e ])
       (x : ⟨ R ⟅ e , d₀ ⟆b ⟩)
@@ -136,21 +138,24 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       isos _ .ret h = ∫CᴰslGraph≡ R refl
         (cong fst (W.,p≡ {g = toE h} (Element≡ refl) (Element≡ refl)))
 
-    AllLRⱽ∫CᴰslGraph : Representableⱽ (∫Cᴰsl (Graph R)) Γ
-      ((∫Cᴰsl (Graph R) [-][-, c ])
-        ×Psh reindPshᴰNatTrans (yoRec (D [-, x ]) k) (∫Cᴰsl (Graph R) [-][-, a ]))
+    AllLRⱽ∫CᴰslGraph : Representableⱽ (∫CᴰslGraphReind R) Γ
+      ((∫CᴰslGraphReind R [-][-, c ])
+        ×Psh reindPshᴰNatTrans (yoRec (D [-, x ]) k)
+          (∫CᴰslGraphReind R [-][-, a ]))
     AllLRⱽ∫CᴰslGraph .fst = Wᴰ
     AllLRⱽ∫CᴰslGraph .snd = Isos→PshIso isos λ _ _ _ h → ΣPathP
       ( ∫CᴰslGraph≡ R refl
-        ( cong (C._⋆ W.π₁ .fst) (∫CᴰslGraph-reind-fst R _ _)
+        ( cong (C._⋆ W.π₁ .fst) refl
         ∙ C.⋆Assoc _ _ _
-        ∙ sym (∫CᴰslGraph-reind-fst R _ _))
+        ∙ sym refl)
       , ∫CᴰslGraph≡ R refl
-        ( cong (C._⋆ W.π₂ .fst) (∫CᴰslGraph-reind-fst R _ _)
+        ( cong (C._⋆ W.π₂ .fst) refl
         ∙ C.⋆Assoc _ _ _
-        ∙ sym (∫CᴰslGraph-reind-fst R _ _)))
+        ∙ sym refl))
 
-  module _ (exps : ∀ d → AllExponentiable (∫C (Element (appR R d))) (bps d)) where
+  module _
+    (exps : ∀ d → AllExponentiable (∫C (Element (appR R d))) (bps d))
+    where
 
     module _ {x} (a b : Graphsl.ob[ x ]) where
       private
@@ -158,13 +163,13 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
         module S = Category S
         module X = UniversalElementNotation (exps x a b)
         E = X.vertex
-        LRa = LRⱽObᴰ→LRⱽ (∫Cᴰsl (Graph R)) (a , AllLRⱽ∫CᴰslGraph a)
+        LRa = LRⱽObᴰ→LRⱽ (∫CᴰslGraphReind R) (a , AllLRⱽ∫CᴰslGraph a)
         ues = LocallyRepresentableⱽ→LocallyRepresentable (LRa .snd)
         module LRu (c : (∫Cᴰsl (Graph R) / (D [-, x ])) .Category.ob) =
           UniversalElementNotation (ues c)
         module Pa = PresheafᴰNotation (∫Cᴰsl (Graph R)) (D [-, x ]) (LRa .fst)
         ×LR = ×LRⱽPshᴰ LRa
-        Q = LRa ⇒ⱽPshSmall (∫Cᴰsl (Graph R) [-][-, b ])
+        Q = LRa ⇒ⱽPshSmall (∫CᴰslGraphReind R [-][-, b ])
         module Q = PresheafNotation Q
 
         expT : ∀ {Z} → S [ Z , E ] → S [ bps x (Z , a) .vertex , b ]
@@ -229,23 +234,24 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
               ∙ cong (L .fst C.⋆_) (εfst₁ c k))
               ( cong (λ u → u .snd .fst) sliceβ
               ∙ sym (εfst₂ d k')
-              ∙ sym ( sym (∫CᴰslGraph-reind-fst R _ _)
+              ∙ sym ( sym refl
                     ∙ cong (λ u → u .snd .fst) LRβ)
               ∙ cong (L .fst C.⋆_) (εfst₂ c k))
 
           nat : (h : Graphsl.Hom[ k ][ c , E ])
-            → isos (Δ , d , k') .fun ((∫Cᴰsl (Graph R) [-][-, E ]) .Functor.F-hom f h)
+            → isos (Δ , d , k') .fun
+              ((∫CᴰslGraphReind R [-][-, E ]) .Functor.F-hom f h)
               ≡ Q .Functor.F-hom f (isos (Γ , c , k) .fun h)
           nat h = ∫CᴰslGraph≡ R refl
             ( cong (λ u → expT u .fst)
                 (Element≡
                   {f = Graphsl.reind (f .snd .snd) (f .snd .fst Graphsl.⋆ᴰ h)}
-                  {g = Φγ S.⋆ h} (∫CᴰslGraph-reind-fst R _ _))
+                  {g = Φγ S.⋆ h} refl)
             ∙ cong fst (X.asPshIso .trans .N-hom _ _ Φγ h)
             ∙ cong (C._⋆ expT h .fst) LRF≡×LR
-            ∙ sym (∫CᴰslGraph-reind-fst R _ _))
+            ∙ sym refl)
 
       Exponentialⱽ∫CᴰslGraph :
-        Exponentialⱽ (∫Cᴰsl (Graph R)) (a , AllLRⱽ∫CᴰslGraph a) b
+        Exponentialⱽ (∫CᴰslGraphReind R) (a , AllLRⱽ∫CᴰslGraph a) b
       Exponentialⱽ∫CᴰslGraph .fst = E
       Exponentialⱽ∫CᴰslGraph .snd = Isos→PshIso isos λ _ _ f h → nat f h

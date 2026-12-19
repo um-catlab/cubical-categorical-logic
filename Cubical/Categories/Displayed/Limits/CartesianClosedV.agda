@@ -45,9 +45,9 @@ record CartesianClosedCategoryⱽ (CC : CartesianCategory ℓC ℓC') (ℓCᴰ �
     CCⱽ : CartesianCategoryⱽ C ℓCᴰ ℓCᴰ'
   open CartesianCategoryⱽ CCⱽ public
   field
-    lrⱽ : AllLRⱽ Cᴰ
-    expⱽ : Exponentialsⱽ Cᴰ lrⱽ
-    forallⱽ : UniversalQuantifiers Cᴰ bp cartesianLifts
+    lrⱽ : AllLRⱽ chosenReindCᴰ
+    expⱽ : Exponentialsⱽ chosenReindCᴰ lrⱽ
+    forallⱽ : UniversalQuantifiers chosenReindCᴰ bp cartesianLifts
 
 record CartesianClosedCategoryᴰ (CCC : CartesianClosedCategory ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level) : Type ((ℓ-max (ℓ-max (ℓ-max (ℓ-suc ℓC) (ℓ-suc ℓC')) (ℓ-suc ℓCᴰ)) (ℓ-suc ℓCᴰ'))) where
   open CartesianClosedCategory CCC
@@ -56,13 +56,13 @@ record CartesianClosedCategoryᴰ (CCC : CartesianClosedCategory ℓC ℓC') (�
 
   open CartesianCategoryᴰ CCᴰ public
   field
-    expᴰ : AllExponentiableᴰ Cᴰ bp bpᴰ exps
+    expᴰ : AllExponentiableᴰ chosenReindCᴰ bp bpᴰ exps
 
-  open ExponentialsᴰNotation {C = C}{Cᴰ = Cᴰ} bp bpᴰ exps expᴰ public
+  open ExponentialsᴰNotation chosenReindCᴰ bp bpᴰ exps expᴰ public
 
 module _ (CCC : CartesianClosedCategory ℓC ℓC') (CCCⱽ : CartesianClosedCategoryⱽ (CartesianClosedCategory.CC CCC) ℓCᴰ ℓCᴰ') where
   open CartesianClosedCategoryⱽ CCCⱽ
-  open CartesianClosedCategoryᴰ hiding (Cᴰ)
+  open CartesianClosedCategoryᴰ hiding (Cᴰ ; chosenReindCᴰ)
   open CartesianClosedCategory CCC
   CartesianClosedCategoryⱽ→CartesianClosedCategoryᴰ :
     CartesianClosedCategoryᴰ CCC ℓCᴰ ℓCᴰ'

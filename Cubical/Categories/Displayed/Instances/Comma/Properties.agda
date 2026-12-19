@@ -32,7 +32,8 @@ open import Cubical.Categories.Displayed.Instances.Graph.RightAdjoint
 open import Cubical.Categories.Limits.Cartesian.Base
 open import Cubical.Categories.Limits.LocallyCartesianClosed
 open import Cubical.Categories.Adjoint.BinProducts
-open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.Exponential
+open import
+  Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.Exponential
   using (AllLRⱽ ; Exponentialsⱽ)
 open import Cubical.Categories.Displayed.Instances.Comma.Base
 open import Cubical.Categories.Displayed.Instances.Graph.Base using (Graph)
@@ -100,13 +101,13 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {E : Category ℓE 
     (λ g → U ⟪ G ⟪ g ⟫ ⟫) CommaRightAdjointHom≡ CommaUhom⋆ (_♯ adj)
     CommaTranspose≡
 
-  TerminalsⱽComma : Terminalsⱽ (∫Cᴰsl (Commaᴰ F G))
+  TerminalsⱽComma : Terminalsⱽ (CommaLegReind F G)
   TerminalsⱽComma = Terminalsⱽ∫CᴰslGraph R CommaRightAdjoint
 
-  isFibrationComma : Pullbacks C → isFibration (∫Cᴰsl (Commaᴰ F G))
+  isFibrationComma : Pullbacks C → isFibration (CommaLegReind F G)
   isFibrationComma pb = isFibration∫CᴰslGraph R (CommaPullbacks pb)
 
-  BinProductsⱽComma : Pullbacks C → BinProductsⱽ (∫Cᴰsl (Commaᴰ F G))
+  BinProductsⱽComma : Pullbacks C → BinProductsⱽ (CommaLegReind F G)
   BinProductsⱽComma pb a b = BinProductⱽ∫CᴰslGraph R a b
     (RightAdjointBinProducts R CommaRightAdjoint pb CommaIntro⋆ (_♯ adj)
       CommaTranspose≡ _
@@ -117,20 +118,20 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {E : Category ℓE 
     (CommaLegReind F G) TerminalsⱽComma (BinProductsⱽComma pb)
     (isFibrationComma pb)
 
-  isOpfibrationComma : isFibration (∫Cᴰsl (Commaᴰ F G) ^opᴰ)
+  isOpfibrationComma : isFibration (ChosenReind^op (CommaLegReind F G))
   isOpfibrationComma = isOpfibration∫CᴰslGraph R
 
   module _ (init : Initial' C) where
     private
       module init = UniversalElementNotation init
 
-    InitialsⱽComma : Initialsⱽ (∫Cᴰsl (Commaᴰ F G))
+    InitialsⱽComma : Initialsⱽ (CommaLegReind F G)
     InitialsⱽComma = Initialsⱽ∫CᴰslGraph R init λ d →
       _♯ adj (init.intro tt)
       , λ r → cong (_♯ adj) (init.intro≡ refl) ∙ adj .adjIso .Iso.ret r
 
   module _ (cps : BinCoProducts C) where
-    BinCoProductsⱽComma : BinCoProductsⱽ (∫Cᴰsl (Commaᴰ F G))
+    BinCoProductsⱽComma : BinCoProductsⱽ (CommaLegReind F G)
     BinCoProductsⱽComma a b = BinCoProductⱽ∫CᴰslGraph R a b cp λ d →
       isoToIsEquiv (iso _
         (λ (s₁ , s₂) → _♯ adj (cp.intro (_♭ adj s₁ , _♭ adj s₂)))
@@ -205,7 +206,8 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {E : Category ℓE 
       Fγ = V ⟪ (×A.π₁ D.⋆ γ) ×A.,p ×A.π₂ ⟫
 
       RQ : C [ Lc.vert , Q.vert ]
-      RQ = comparison (CommaRelator F G) (CommaPullbacks F G adj pb) -×A c γ .fst
+      RQ = comparison (CommaRelator F G) (CommaPullbacks F G adj pb)
+        -×A c γ .fst
 
       RQπ₁ : RQ C.⋆ Q.pbπ₁ ≡ Lc.pbπ₁
       RQπ₁ = Q.pbβ₁
@@ -288,11 +290,11 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {E : Category ℓE 
     bps = RightAdjointBinProducts R (CommaRightAdjoint F G adj) pb
       (CommaIntro⋆ F G adj) (_♯ adj) (CommaTranspose≡ F G adj)
 
-  AllLRⱽComma : AllLRⱽ (∫Cᴰsl (Commaᴰ F G))
+  AllLRⱽComma : AllLRⱽ (CommaLegReind F G)
   AllLRⱽComma = AllLRⱽ∫CᴰslGraph R bps
 
   ExponentialsⱽComma : SliceExponentials C pb
-    → Exponentialsⱽ (∫Cᴰsl (Commaᴰ F G)) AllLRⱽComma
+    → Exponentialsⱽ (CommaLegReind F G) AllLRⱽComma
   ExponentialsⱽComma exps = Exponentialⱽ∫CᴰslGraph R bps
     (RightAdjointExponentials R (CommaRightAdjoint F G adj) pb
       (CommaIntro⋆ F G adj) (_♯ adj) (CommaTranspose≡ F G adj)
@@ -312,7 +314,7 @@ module _ {C : Category ℓC ℓC'} (EC : CartesianCategory ℓE ℓE')
       (CommaTranspose≡ F Id adj)
 
   UniversalQuantifiersComma : UniversalQuantifiers
-    (∫Cᴰsl (Commaᴰ F Id)) EC.bp (isFibrationComma F Id adj pb)
+    (CommaLegReind F Id) EC.bp (isFibrationComma F Id adj pb)
   UniversalQuantifiersComma =
     UniversalQuantifiers∫CᴰslGraph R EC.bp pbs
     (λ A c γ → BeckChevalleyComma F Id adj pb (λ c → EC.bp (c , A))
@@ -341,5 +343,6 @@ module _ {C : Category ℓC ℓC'} (EC : CartesianCategory ℓE ℓE')
       InitialsⱽComma F Id adj init
     BiCartesianClosedCategoryⱽComma .BiCartesianClosedCategoryⱽ.bcpⱽ =
       BinCoProductsⱽComma F Id adj cps
-    BiCartesianClosedCategoryⱽComma .BiCartesianClosedCategoryⱽ.opcartesianLifts =
+    BiCartesianClosedCategoryⱽComma
+      .BiCartesianClosedCategoryⱽ.opcartesianLifts =
       isOpfibrationComma F Id adj

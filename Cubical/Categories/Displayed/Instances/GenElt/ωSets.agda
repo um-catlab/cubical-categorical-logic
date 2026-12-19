@@ -63,7 +63,7 @@ module _ (ℓ : Level) where
 
 module _ {ℓ : Level} where
   private
-    module GenElt = Fibers (GENELT (ωSET ℓ))
+    module GenElt = ChosenReindNotation (GENELTReind (ωSET ℓ))
 
   module _ {B : ωSet ℓ} {a : GenElt.ob[ B ]}
     (f : GenElt.v[ B ] [ ▷GENELT PullbacksωSET ▷F nextNT a , a ]) where
@@ -106,7 +106,7 @@ module _ {ℓ : Level} where
       gfixGENELT-fixed-pt (suc n) b = cong (f .fst .fst (suc n))
         (Pext (≡-× (gfixGENELT-nat n b) (gfixGENELT-it (suc n) b .snd)))
 
-    guarded-fixed-pointsⱽωSET : fixed-pointⱽ (GENELT (ωSET ℓ)) B
+    guarded-fixed-pointsⱽωSET : fixed-pointⱽ (GENELTReind (ωSET ℓ)) B
       (TerminalsⱽGENELT B .fst)
       (nextGENELTHom PullbacksωSET ▷F nextNT a GenElt.⋆ⱽ f)
     guarded-fixed-pointsⱽωSET =

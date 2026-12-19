@@ -65,7 +65,7 @@ module _ (C : CBPVCat ℓ ℓ') where
 module _ {C : CBPVCat ℓ ℓ'}
   (CState : StateAlgEnrichment C)
   (Cᴰ : CBPVCatᴰ C ℓᴰ ℓᴰ') where
-  private module Cᴰ = Fibers Cᴰ
+  private module Cᴰ = ChosenReindNotation Cᴰ
 
   StateAlgEnrichmentᴰ : Type _
   StateAlgEnrichmentᴰ =
@@ -106,13 +106,12 @@ module _
   (CState : StateAlgEnrichment C) (DState : StateAlgEnrichment D)
   (FState : PreservesStateAlgEnrichment F CState DState)
   (Dᴰ : ChosenReindCategoryᴰ (∫C D) ℓCᴰ ℓCᴰ')
-  (DᴰState : StateAlgEnrichmentᴰ DState (ChosenReindCategoryᴰ.Cᴰ Dᴰ))
+  (DᴰState : StateAlgEnrichmentᴰ DState Dᴰ)
   where
   private
     module C = Fibers C
     module D = Fibers D
-    module CR = ChosenReindNotation Dᴰ
-    module Dᴰ = Fibers CR.Cᴰ
+    module Dᴰ = ChosenReindNotation Dᴰ
     module F = Functorᴰ F
 
     isSetDHom : ∀ {A : D.ob[ 𝒱 ]} {B : D.ob[ 𝒞 ]}
@@ -121,7 +120,7 @@ module _
 
     rD : ∀ {A B} {Aᴰ : Dᴰ.ob[ 𝒱 , A ]} {Bᴰ : Dᴰ.ob[ 𝒞 , B ]}
       → ReindOver (λ M → Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ])
-    rD = CR.homReindOver (λ M → _ , M)
+    rD = Dᴰ.homReindOver (λ M → _ , M)
 
   StateAlgEffᴰReindex : ∀ {A : C.ob[ 𝒱 ]} {B : C.ob[ 𝒞 ]}
     (Aᴰ : Dᴰ.ob[ _ , F.F-obᴰ A ]) (Bᴰ : Dᴰ.ob[ _ , F.F-obᴰ B ])
@@ -203,7 +202,7 @@ module _
 
   StateAlgEnrichmentᴰReindex :
     StateAlgEnrichmentᴰ CState
-      (reindexChosenReind Dᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
+      (reindexChosenReind Dᴰ (∫F F))
   StateAlgEnrichmentᴰReindex .fst = StateAlgEffᴰReindex
   StateAlgEnrichmentᴰReindex .snd .fst Vᴰ =
     reindexHomoᴰ (DᴰState .snd .fst Vᴰ)

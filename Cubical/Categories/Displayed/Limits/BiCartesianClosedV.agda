@@ -31,9 +31,9 @@ record BiCartesianClosedCategoryⱽ
     CCCⱽ : CartesianClosedCategoryⱽ CC ℓCᴰ ℓCᴰ'
   open CartesianClosedCategoryⱽ CCCⱽ public
   field
-    initⱽ : Initialsⱽ Cᴰ
-    bcpⱽ  : BinCoProductsⱽ Cᴰ
-    opcartesianLifts : isFibration (Cᴰ ^opᴰ)
+    initⱽ : Initialsⱽ chosenReindCᴰ
+    bcpⱽ  : BinCoProductsⱽ chosenReindCᴰ
+    opcartesianLifts : isFibration (ChosenReind^op chosenReindCᴰ)
 
 record BiCartesianClosedCategoryᴰ
   (BCCC : BiCartesianClosedCategory ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level)
@@ -45,10 +45,10 @@ record BiCartesianClosedCategoryᴰ
 
   open CartesianClosedCategoryᴰ CCCᴰ public
   field
-    initᴰ : Initialᴰ Cᴰ init
-    bcpᴰ  : BinCoProductsᴰ Cᴰ sums
+    initᴰ : Initialᴰ chosenReindCᴰ init
+    bcpᴰ  : BinCoProductsᴰ chosenReindCᴰ sums
 
-  open BinCoProductsᴰNotation Cᴰ sums bcpᴰ public
+  open BinCoProductsᴰNotation chosenReindCᴰ sums bcpᴰ public
 
 module _ (BCCC : BiCartesianClosedCategory ℓC ℓC')
   (BCCCⱽ : BiCartesianClosedCategoryⱽ

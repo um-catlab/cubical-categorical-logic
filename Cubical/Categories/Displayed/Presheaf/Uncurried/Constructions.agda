@@ -55,6 +55,7 @@ open import Cubical.Categories.Profunctor.Constructions.Extension
 open import Cubical.Categories.Yoneda.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
 open import Cubical.Categories.Displayed.BinProduct
@@ -353,19 +354,6 @@ module _ {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} where
       λ (Δ , Δᴰ , q)(Γ , Γᴰ , q') (γ , γᴰ , γ⋆q≡q')(p , pᴰ , q'≡αp) → ΣPathP (refl , (ΣPathPProp (λ _ → PresheafNotation.isSetPsh Q _ _)
       (β .trans .N-hom _ _ _ _)))
 
-  module _ {P : Presheaf C ℓP} where
-    private
-      module P = PresheafNotation P
-
-    push-repr : ∀ {x xᴰ p}
-      → PshIsoⱽ ((Cᴰ / P) [-, x , xᴰ , p ]) (pushⱽ P p (Cᴰ [-][-, xᴰ ]))
-    push-repr {x} {xᴰ} {p} .trans .N-ob (Γ , Γᴰ , q) (γ , γᴰ , γ⋆p≡q) = γ , γᴰ , (sym γ⋆p≡q)
-    push-repr {x} {xᴰ} {p} .trans .N-hom _ _ _ _ =
-      ΣPathP (refl , (ΣPathPProp (λ _ → P.isSetPsh _ _) (Cᴰ.rectify $ Cᴰ.≡out $ Cᴰ.reind-filler _)))
-    push-repr {x} {xᴰ} {p} .nIso =
-      λ (Γ , Γᴰ , q) → (λ (f , fᴰ , q≡f⋆p) → f , (fᴰ , (sym $ q≡f⋆p)))
-        , (λ _ → refl) , (λ _ → refl)
-
 module _ {C : Category ℓC ℓC'} where
   module _ {P : Presheaf C ℓP}{Q : Presheaf C ℓQ}{R : Presheaf C ℓR}
     (α : PshHom P R)
@@ -413,11 +401,28 @@ module _ {C : Category ℓC ℓC'} where
           ΣPathP ((β' .N-hom Δ Γ γ s) , ΣPathPProp (λ _ → R.isSetPsh _ _)
           (Pᴰ.rectify $ Pᴰ.≡out $ Pᴰ.⋆ᴰ-reind _ _ _ ∙ (sym $ Pᴰ.⋆ᴰ-reind _ _ _)))
 
-module _ {C : Category ℓC ℓC'}(Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ')
+  {P : Presheaf C ℓP} where
+  private
+    module Cᴰ = ChosenReindNotation Cᴰ
+    module P = PresheafNotation P
+
+  push-repr : ∀ {x xᴰ p}
+    → PshIsoⱽ ((Cᴰ.Cᴰ / P) [-, x , xᴰ , p ]) (pushⱽ P p (Cᴰ [-][-, xᴰ ]))
+  push-repr {x} {xᴰ} {p} .trans .N-ob (Γ , Γᴰ , q) (γ , γᴰ , γ⋆p≡q) =
+    γ , γᴰ , (sym γ⋆p≡q)
+  push-repr {x} {xᴰ} {p} .trans .N-hom _ _ _ _ =
+    ΣPathP (refl , (ΣPathPProp (λ _ → P.isSetPsh _ _)
+      (Cᴰ.rectify $ Cᴰ.≡out $ sym (Cᴰ.reind-∫≡ _ _))))
+  push-repr {x} {xᴰ} {p} .nIso =
+    λ (Γ , Γᴰ , q) → (λ (f , fᴰ , q≡f⋆p) → f , (fᴰ , (sym $ q≡f⋆p)))
+      , (λ _ → refl) , (λ _ → refl)
+
+module _ {C : Category ℓC ℓC'}(Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ')
   where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
   open UniversalElementNotation
   LocallyRepresentable∀ : Presheaf C ℓP → Type _
   LocallyRepresentable∀ P = Σ[ _×P ∈ LocallyRepresentable P ]
@@ -450,31 +455,38 @@ module _ {C : Category ℓC ℓC'}(Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
         (intro≡ (_ ×Q) (ΣPathP (refl , (PathPΣ p',q≡γ⋆π₁⋆p,γ⋆π₂ .snd))))
 
     LR∀-repr : ∀ {Γ} (Γᴰ : Cᴰ.ob[ Γ ]) (p : P.p[ Γ ])
-      → UniversalElement (Cᴰ / (P ×Psh Q)) (wkPshᴰ Q ⟅ (Cᴰ / P) [-, Γ , Γᴰ , p ] ⟆)
-    LR∀-repr {Γ} Γᴰ p = RepresentationPshIso→UniversalElement (wkPshᴰ Q ⟅ (Cᴰ / P) [-, _ , Γᴰ , p ] ⟆)
+      → UniversalElement (Cᴰ.Cᴰ / (P ×Psh Q))
+        (wkPshᴰ Q ⟅ (Cᴰ.Cᴰ / P) [-, Γ , Γᴰ , p ] ⟆)
+    LR∀-repr {Γ} Γᴰ p = RepresentationPshIso→UniversalElement
+      (wkPshᴰ Q ⟅ (Cᴰ.Cᴰ / P) [-, _ , Γᴰ , p ] ⟆)
       (((Γ ×Q) .vertex , (π₁* Γᴰ .fst , (((Γ ×Q) .element .fst P.⋆ p) , (Γ ×Q) .element .snd)))
       ,
-      -- Cᴰ / P [-, Γ ×Q , π₁* Γᴰ , π₁⋆p , π₂ ]
-      push-repr
+      -- Cᴰ.Cᴰ / P [-, Γ ×Q , π₁* Γᴰ , π₁⋆p , π₂ ]
+      push-repr Cᴰ
       -- pushⱽ (π₁⋆p , π₂) Cᴰ [-][-, π₁* Γᴰ ]
       ⋆PshIso push-PshIsoⱽ (yoRec (P ×Psh Q) (((Γ ×Q) .element .fst) P.⋆ p , (Γ ×Q) .element .snd)) ((π₁* Γᴰ) .snd)
       -- pushⱽ (π₁⋆p , π₂) $ reindPshᴰNatTrans π₁ $ Cᴰ [-][-, Γᴰ ]
       ⋆PshIso BeckChevalley (yoRec P p) (π₁ P Q) (yoRec (P ×Psh Q) (((Γ ×Q) .element .fst) P.⋆ p , (Γ ×Q) .element .snd)) (yoRec (C [-, Γ ]) ((Γ ×Q) .element .fst)) (LR∀-pullback Γᴰ p) (Cᴰ [-][-, Γᴰ ])
       -- reindPshᴰNatTrans π₁ $ pushⱽ p $ Cᴰ [-][-, Γᴰ ]
-      ⋆PshIso reindPshIso (Idᴰ /Fⱽ π₁ P Q) (invPshIso push-repr)
-      -- reindPshᴰNatTrans π₁ $ (Cᴰ / P) [-, Γ , Γᴰ , p ]
+      ⋆PshIso reindPshIso (Idᴰ /Fⱽ π₁ P Q) (invPshIso (push-repr Cᴰ))
+      -- reindPshᴰNatTrans π₁ $ (Cᴰ.Cᴰ / P) [-, Γ , Γᴰ , p ]
       )
 
     private
-      module ∀PshSmall = P⇒Large-cocontinuous-repr {C = Cᴰ / P}{D = Cᴰ / (P ×Psh Q)} (wkPshᴰ Q) (wkPshᴰ-cocont Q) (λ (Γ , Γᴰ , p) → LR∀-repr Γᴰ p
-        ◁PshIso eqToPshIso (F-ob (wkPshᴰ Q ∘F (CurryBifunctorL $ HomBif (Cᴰ / P))) _) Eq.refl Eq.refl)
-    wkLR∀ : Functor (Cᴰ / P) (Cᴰ / (P ×Psh Q))
+      module ∀PshSmall = P⇒Large-cocontinuous-repr
+        {C = Cᴰ.Cᴰ / P}{D = Cᴰ.Cᴰ / (P ×Psh Q)} (wkPshᴰ Q) (wkPshᴰ-cocont Q)
+          (λ (Γ , Γᴰ , p) → LR∀-repr Γᴰ p
+        ◁PshIso eqToPshIso
+          (F-ob (wkPshᴰ Q ∘F (CurryBifunctorL $ HomBif (Cᴰ.Cᴰ / P))) _) Eq.refl
+            Eq.refl)
+    wkLR∀ : Functor (Cᴰ.Cᴰ / P) (Cᴰ.Cᴰ / (P ×Psh Q))
     wkLR∀ = ∀PshSmall.P-F
 
-    ∀PshSmall : (Pᴰ : Presheafᴰ (P ×Psh Q) Cᴰ ℓPᴰ) → Presheafᴰ P Cᴰ ℓPᴰ
+    ∀PshSmall : (Pᴰ : Presheafᴰ (P ×Psh Q) Cᴰ.Cᴰ ℓPᴰ) → Presheafᴰ P Cᴰ.Cᴰ ℓPᴰ
     ∀PshSmall = reindPsh wkLR∀
 
-    -- ∀PshSmall-UMP : ∀ (Pᴰ : Presheafᴰ (P ×Psh Q) Cᴰ ℓPᴰ) {Rᴰ : Presheafᴰ P Cᴰ ℓRᴰ}
+    -- ∀PshSmall-UMP : ∀ (Pᴰ : Presheafᴰ (P ×Psh Q) Cᴰ.Cᴰ ℓPᴰ)
+    --   {Rᴰ : Presheafᴰ P Cᴰ ℓRᴰ}
     --   → Iso (PshHom Rᴰ (∀PshSmall Pᴰ)) (PshHom (wkPshᴰ Q ⟅ Rᴰ ⟆) Pᴰ)
     -- ∀PshSmall-UMP Pᴰ = ∀PshSmall.P⇒Small-UMP Pᴰ _
 

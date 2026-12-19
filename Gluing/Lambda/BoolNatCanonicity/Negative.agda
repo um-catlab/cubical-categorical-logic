@@ -106,7 +106,8 @@ module _ where
   GLUE = F*Cᴰ SETCC Pts F-× SETGenEltCCCⱽ .ChosenReindCategoryᴰ.Cᴰ
 
   ⟦_⟧ : ∀ Γ → Categoryᴰ.ob[ GLUE ] Γ
-  ⟦_⟧ = elimCtx GLUE (F*Termᴰ SETCC Pts F-× SETGenEltCCCⱽ)
+  ⟦_⟧ = elimCtx (F*Cᴰ SETCC Pts F-× SETGenEltCCCⱽ)
+    (F*Termᴰ SETCC Pts F-× SETGenEltCCCⱽ)
     (F*BPᴰ SETCC Pts F-× SETGenEltCCCⱽ) (F*Expᴰ SETCC Pts F-× SETGenEltCCCⱽ)
     (F*1ᴰ SETCC Pts F-× SETGenEltCCCⱽ) (F*×ᴰ SETCC Pts F-× SETGenEltCCCⱽ)
     (λ A → (CanonicalForm A , isSetCanonicalForm A) , quoteCan)
@@ -131,7 +132,7 @@ module _ where
   ıc (fl Eq.refl) = (λ _ → false) , funExt λ _ → canLem
   ıc (ze Eq.refl) = (λ _ → zero) , funExt λ _ → canLem
   ıc (su Eq.refl) =
-    ChosenReindNotation.reind⟨_⟩ (F*Cᴰ SETCC Pts F-× SETGenEltCCCⱽ)
+    ChosenReindNotation.reind (F*Cᴰ SETCC Pts F-× SETGenEltCCCⱽ)
       (sym (⇒η [su]))
       (⇒ᴰ.λᴰ ⟦ x: (↑ nat) ⟧ ⟦ x: (↑ nat) ⟧ sucBody)
 

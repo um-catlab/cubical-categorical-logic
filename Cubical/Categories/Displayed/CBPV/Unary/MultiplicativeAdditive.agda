@@ -31,17 +31,17 @@ forgetMultAddEq C .snd = hasAddEq→hasAdd (C .fst .fst) (C .snd)
 MultAddCBPVCatᴰ : ∀ (C : MultAddCBPVCat ℓ ℓ') ℓᴰ ℓᴰ' → Type _
 MultAddCBPVCatᴰ C ℓᴰ ℓᴰ' =
   Σ[ Cᴰ ∈ MultCBPVCatᴰ (C .fst) ℓᴰ ℓᴰ' ]
-    hasAddᴰ (ChosenReindCategoryᴰ.Cᴰ (Cᴰ .fst)) (C .snd)
+    hasAddᴰ (Cᴰ .fst) (C .snd)
 
 module MultAddCBPVCatᴰNotation
   (C : MultAddCBPVCat ℓ ℓ') (Cᴰ : MultAddCBPVCatᴰ C ℓᴰ ℓᴰ') where
-  open hasAddᴰNotation (ChosenReindCategoryᴰ.Cᴰ (Cᴰ .fst .fst)) (C .snd)
+  open hasAddᴰNotation (Cᴰ .fst .fst) (C .snd)
     (Cᴰ .snd) public
 
 MultAddCBPVCatⱽ : ∀ (C : CBPVCat ℓ ℓ') ℓᴰ ℓᴰ' → Type _
 MultAddCBPVCatⱽ C ℓᴰ ℓᴰ' =
   Σ[ Cⱽ ∈ MultCBPVCatⱽ C ℓᴰ ℓᴰ' ]
-    hasAddⱽ (ChosenReindCategoryᴰ.Cᴰ (Cⱽ .fst))
+    hasAddⱽ (Cⱽ .fst)
 
 MultAddCBPVCatⱽ→ᴰ : {C : MultAddCBPVCat ℓ ℓ'}
   → MultAddCBPVCatⱽ (C .fst .fst) ℓᴰ ℓᴰ'

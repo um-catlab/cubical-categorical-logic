@@ -30,5 +30,5 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (F : Functor C D) w
 
   _ : ∀ {x y} {f g : D [ x , y ]} {a b} (e : f ≡ g)
     (φ : IsoFiberReind.Hom[ f ][ a , b ])
-    → IsoFiberReind.reind⟨ e ⟩ φ .fst ≡ φ .fst
+    → IsoFiberReind.reind e φ .fst ≡ φ .fst
   _ = λ e φ → refl

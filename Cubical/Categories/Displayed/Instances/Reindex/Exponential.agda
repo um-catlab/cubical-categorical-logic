@@ -74,25 +74,25 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     module C = Category C
     module D = Category D
     module Dᴰ = ChosenReindNotation Dᴰ
-    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ F)
 
-  reindexExponentialⱽ : ∀ {x} (Fxᴰ : LRⱽObᴰ Dᴰ.Cᴰ (F ⟅ x ⟆))
+  reindexExponentialⱽ : ∀ {x} (Fxᴰ : LRⱽObᴰ Dᴰ (F ⟅ x ⟆))
     (Fyᴰ : Dᴰ.ob[ F ⟅ x ⟆ ])
-    → Exponentialⱽ Dᴰ.Cᴰ Fxᴰ Fyᴰ
-    → Exponentialⱽ F*Dᴰ.Cᴰ (LRⱽObᴰReindex Dᴰ F Fxᴰ) Fyᴰ
+    → Exponentialⱽ Dᴰ Fxᴰ Fyᴰ
+    → Exponentialⱽ (reindexChosenReind Dᴰ F) (LRⱽObᴰReindex Dᴰ F Fxᴰ) Fyᴰ
   reindexExponentialⱽ {x} Fxᴰ Fyᴰ Fxᴰ⇒ⱽFyᴰ = Fxᴰ⇒ⱽFyᴰ .fst
     , reindexRepresentableIsoⱽ Dᴰ F x (Fxᴰ⇒ⱽFyᴰ .fst)
     ⋆PshIsoⱽ reindPshIso (reindex-π-/ Dᴰ F x) (Fxᴰ⇒ⱽFyᴰ .snd)
-    ⋆PshIsoⱽ reindRepresentable-square Dᴰ (reindex-π-/ Dᴰ F x)
-      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ.Cᴰ Fxᴰ))
-      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ F*Dᴰ.Cᴰ (LRⱽObᴰReindex Dᴰ F Fxᴰ)))
-      (reindex-π-/ Dᴰ F x) Fyᴰ (reindex-×LRⱽObᴰ-commute Dᴰ F Fxᴰ)
+    ⋆PshIsoⱽ reindPsh-square (reindex-π-/ Dᴰ F x)
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Dᴰ Fxᴰ))
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (reindexChosenReind Dᴰ F) (LRⱽObᴰReindex Dᴰ F Fxᴰ)))
+      (reindex-π-/ Dᴰ F x) (Dᴰ [-][-, Fyᴰ ])
+      (reindex-×LRⱽObᴰ-commute Dᴰ F Fxᴰ)
     ⋆PshIsoⱽ reindPshIso
-      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ F*Dᴰ.Cᴰ (LRⱽObᴰReindex Dᴰ F Fxᴰ)))
+      (×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ (reindexChosenReind Dᴰ F) (LRⱽObᴰReindex Dᴰ F Fxᴰ)))
       (invPshIso (reindexRepresentableIsoⱽ Dᴰ F x Fyᴰ))
 
-  ExponentialsⱽReindex : ∀ (allLRⱽ : AllLRⱽ Dᴰ.Cᴰ)
-    → Exponentialsⱽ Dᴰ.Cᴰ allLRⱽ
-    → Exponentialsⱽ F*Dᴰ.Cᴰ (AllLRⱽReindex Dᴰ F allLRⱽ)
+  ExponentialsⱽReindex : ∀ (allLRⱽ : AllLRⱽ Dᴰ)
+    → Exponentialsⱽ Dᴰ allLRⱽ
+    → Exponentialsⱽ (reindexChosenReind Dᴰ F) (AllLRⱽReindex Dᴰ F allLRⱽ)
   ExponentialsⱽReindex allLRⱽ expsⱽ xᴰ yᴰ =
     reindexExponentialⱽ (xᴰ , allLRⱽ xᴰ) yᴰ (expsⱽ xᴰ yᴰ)

@@ -211,8 +211,8 @@ module _ {C : Category ℓC ℓC'}
   α *Presheafᴰ Qᴰ = reindPsh (Idᴰ /Fⱽ α) Qᴰ
 
 module _
-  {C : Category ℓC ℓC'}{Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
-  {P : Presheaf C ℓP} where
+  {C : Category ℓC ℓC'}(Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ')
+  (P : Presheaf C ℓP) where
   UnitⱽPsh : Presheafᴰ P Cᴰ ℓ-zero
   UnitⱽPsh = UnitPsh
 
@@ -311,7 +311,7 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
     module C = Category C
     module Cᴰ = Fibers Cᴰ
   Terminalsⱽ : Type (ℓ-max (ℓ-max (ℓ-max ℓC ℓC') ℓCᴰ) ℓCᴰ')
-  Terminalsⱽ = ∀ (x : C.ob) → Reprⱽ (UnitⱽPsh {Cᴰ = Cᴰ}{P = C [-, x ]})
+  Terminalsⱽ = ∀ (x : C.ob) → Reprⱽ (UnitⱽPsh Cᴰ (C [-, x ]))
 
   BinProductsⱽ : Type (ℓ-max (ℓ-max (ℓ-max ℓC ℓC') ℓCᴰ) ℓCᴰ')
   BinProductsⱽ = ∀ {x : C.ob} (xᴰ yᴰ : Cᴰ.ob[ x ]) → Reprⱽ ((Cᴰ [-][-, xᴰ ]) ×ⱽPsh (Cᴰ [-][-, yᴰ ]))

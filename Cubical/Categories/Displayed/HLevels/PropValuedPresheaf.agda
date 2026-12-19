@@ -17,6 +17,7 @@ open import Cubical.Categories.Presheaf.Representable hiding (Elements)
 open import Cubical.Categories.Presheaf.Representable.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
@@ -33,20 +34,20 @@ open UniversalElementNotation
 open PshIso
 open PshHom
 
-module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   open Category
   private
-    module Cᴰ = Categoryᴰ Cᴰ
-  module _ (hasContrHom : hasContrHoms Cᴰ) {v} (vᴰ : Cᴰ.ob[ v ]) where
+    module Cᴰ = ChosenReindNotation Cᴰ
+  module _ (hasContrHom : hasContrHoms Cᴰ.Cᴰ) {v} (vᴰ : Cᴰ.ob[ v ]) where
     hasContrHoms→Reprᴰ≅1 : PshIso (UnitPshᴰ {P = C [-, v ]}) (Cᴰ [-][-, vᴰ ])
     hasContrHoms→Reprᴰ≅1 =
       Isos→PshIso (λ _ → isContr→Iso isContrUnit (hasContrHom _ _ _))
         (λ _ _ _ _ → isContr→isProp (hasContrHom _ _ _) _ _)
 
-  module _ (hasContrHom : hasContrHoms Cᴰ)
-      {P : Presheaf C ℓP} {Pᴰ : Presheafᴰ P Cᴰ ℓPᴰ} where
+  module _ (hasContrHom : hasContrHoms Cᴰ.Cᴰ)
+      {P : Presheaf C ℓP} (Pᴰ : Presheafᴰ P Cᴰ.Cᴰ ℓPᴰ) where
     private
-      module Pᴰ = PresheafᴰNotation Cᴰ P Pᴰ
+      module Pᴰ = PresheafᴰNotation Cᴰ.Cᴰ P Pᴰ
     module _
         (isPropPshᴰ : ∀ {Γ} (Γᴰ : Cᴰ.ob[ Γ ]) → ∀ {e}
           → isProp (Pᴰ.p[ e ][ Γᴰ ]))

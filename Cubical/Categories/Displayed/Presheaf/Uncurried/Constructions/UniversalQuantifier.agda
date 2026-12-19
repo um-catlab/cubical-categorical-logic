@@ -87,6 +87,7 @@ open import Cubical.Categories.Profunctor.Constructions.Extension
 open import Cubical.Categories.Yoneda.More
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
 open import Cubical.Categories.Displayed.BinProduct
@@ -118,30 +119,36 @@ open PshHom
 open PshIso
 open UniversalElementNotation
 
-module _ {C : Category ℓC ℓC'} {F : Functor C C} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') (π : NatTrans F Id) where
+module _ {C : Category ℓC ℓC'} {F : Functor C C}
+  (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') (π : NatTrans F Id) where
   -- Weakening is right adjoint to projection
-  wkProf : ∀ Γ → Profunctor (Cᴰ / (C [-, Γ ])) (Cᴰ / (C [-, F ⟅ Γ ⟆ ])) (ℓ-max ℓC' (ℓ-max ℓC' ℓCᴰ'))
+  wkProf : ∀ Γ → Profunctor ((Cᴰ .ChosenReindCategoryᴰ.Cᴰ) / (C [-, Γ ]))
+    ((Cᴰ .ChosenReindCategoryᴰ.Cᴰ) / (C [-, F ⟅ Γ ⟆ ]))
+      (ℓ-max ℓC' (ℓ-max ℓC' ℓCᴰ'))
   wkProf Γ = RightAdjointProf (Idᴰ /Fⱽ yoRec (C [-, Γ ]) (π ⟦ Γ ⟧))
 
-module _ {C : Category ℓC ℓC'}{D : Category ℓD ℓD'} (F : Functor C D)(G : Functor C D) (Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ') where
+module _ {C : Category ℓC ℓC'}{D : Category ℓD ℓD'}
+  (F : Functor C D)(G : Functor C D) (Dᴰ : ChosenReindCategoryᴰ D ℓDᴰ ℓDᴰ')
+    where
   QuadrableTrans : Type _
   QuadrableTrans = Σ[ α ∈ NatTrans F G ] (∀ Γ → Quadrable Dᴰ (α ⟦ Γ ⟧))
 
-module _ {C : Category ℓC ℓC'} {F : Functor C C} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}
+module _ {C : Category ℓC ℓC'} {F : Functor C C}
+  {Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'}
   ((π , π*) : QuadrableTrans F Id Cᴰ)
   where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
     module π* {Γ} = QuadrableNotation Cᴰ (π* Γ)
 
   wkFᴰ-homᴰ : {x y : C.ob} {f : C [ x , y ]} {xᴰ : Cᴰ.ob[ x ]}
     {yᴰ : Cᴰ.ob[ y ]} →
-    Cᴰ [ f ][ xᴰ , yᴰ ] →
-    Cᴰ [ F .F-hom f ][ π* x xᴰ .fst , π* y yᴰ .fst ]
+    Cᴰ.Hom[ f ][ xᴰ , yᴰ ] →
+    Cᴰ.Hom[ F .F-hom f ][ π* x xᴰ .fst , π* y yᴰ .fst ]
   wkFᴰ-homᴰ {f = f} fᴰ = cartLift-sq-filler Cᴰ (π* _ _) (π* _ _) fᴰ (sym $ π .N-hom f)
 
-  wkFᴰ : Functorᴰ F Cᴰ Cᴰ
+  wkFᴰ : Functorᴰ F Cᴰ.Cᴰ Cᴰ.Cᴰ
   wkFᴰ = record { F-obᴰ = λ {Γ} Γᴰ → π* Γ Γᴰ .fst
     ; F-homᴰ = wkFᴰ-homᴰ
     ; F-idᴰ = λ {x}{xᴰ} → Cᴰ.rectify $ Cᴰ.≡out $ cartLift-sq-id Cᴰ (π* _ _) (F .F-id)
@@ -149,10 +156,10 @@ module _ {C : Category ℓC ℓC'} {F : Functor C C} {Cᴰ : Categoryᴰ C ℓC�
       cartLift-sq-seq Cᴰ (π* _ xᴰ) (π* _ _) (π* _ _) fᴰ gᴰ (F .F-seq f g)
     }
 
-  wkF : ∀ Γ → Functor (Cᴰ / (C [-, Γ ])) (Cᴰ / (C [-, F ⟅ Γ ⟆ ]))
-  wkF Γ = _/Fᴰ_ {F = F} wkFᴰ (Functor→PshHet F Γ) --
+  wkF : ∀ Γ → Functor (Cᴰ.Cᴰ / (C [-, Γ ])) (Cᴰ.Cᴰ / (C [-, F ⟅ Γ ⟆ ]))
+  wkF Γ = wkFᴰ /Fᴰ Functor→PshHet F Γ
 
-  ∀FPshⱽ : ∀ {Γ} → Cᴰ.ob[ F ⟅ Γ ⟆ ] → Presheafⱽ Γ Cᴰ ℓCᴰ'
+  ∀FPshⱽ : ∀ {Γ} → Cᴰ.ob[ F ⟅ Γ ⟆ ] → Presheafⱽ Γ Cᴰ.Cᴰ ℓCᴰ'
   ∀FPshⱽ Aᴰ = reindPsh (wkF _) (Cᴰ [-][-, Aᴰ ])
 
   ∀FOb : ∀ {Γ} → Cᴰ.ob[ F ⟅ Γ ⟆ ] → Type _
@@ -167,25 +174,26 @@ module _ {C : Category ℓC ℓC'} {F : Functor C C} {Cᴰ : Categoryᴰ C ℓC�
   -- UniversalQuantifier-UMP = {!!}
 
 -- The "ordinary" Universal Quantifier quantifying over a product in the base
-module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
   module _ (A : C.ob) (-×A : BinProductsWith C A) where
     private
       module -×A = BinProductsWithNotation -×A
 
-    wkASpec : ∀ Γ → Profunctor (Cᴰ / (C [-, Γ ])) (Cᴰ / (C [-, Γ -×A.×a ])) _
+    wkASpec : ∀ Γ → Profunctor (Cᴰ.Cᴰ / (C [-, Γ ]))
+      (Cᴰ.Cᴰ / (C [-, Γ -×A.×a ])) _
     wkASpec Γ = RightAdjointProf (Idᴰ /Fⱽ yoRec (C [-, Γ ]) -×A.π₁)
 
     module _ (π* : ∀ Γ → Quadrable Cᴰ (-×A.π₁ {b = Γ})) where
       π₁Quadrable : QuadrableTrans -×A.×aF Id Cᴰ
       π₁Quadrable = -×A.π₁Nat , π*
 
-      wkA : ∀ Γ → Functor (Cᴰ / (C [-, Γ ])) (Cᴰ / (C [-, Γ -×A.×a ]))
+      wkA : ∀ Γ → Functor (Cᴰ.Cᴰ / (C [-, Γ ])) (Cᴰ.Cᴰ / (C [-, Γ -×A.×a ]))
       wkA Γ = wkF {F = BinProductWithF C -×A}{Cᴰ = Cᴰ} π₁Quadrable Γ
 
-      ∀Pshⱽ : ∀ {Γ} → Cᴰ.ob[ Γ -×A.×a ] → Presheafⱽ Γ Cᴰ _
+      ∀Pshⱽ : ∀ {Γ} → Cᴰ.ob[ Γ -×A.×a ] → Presheafⱽ Γ Cᴰ.Cᴰ _
       ∀Pshⱽ {Γ = Γ} Aᴰ = reindPsh (wkA Γ) (Cᴰ [-][-, Aᴰ ])
 
       UniversalQuantifier : ∀ {Γ} → Cᴰ.ob[ Γ -×A.×a ] → Type _
@@ -200,10 +208,10 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
           (λ Δ yᴰ → isFib yᴰ (Δ bp.× A) bp.π₁) Aᴰ
 
 -- The UniversalQuantifier quantifying over a locally representable presheaf
-module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
   LRᴰPresheaf : (ℓP : Level) → Type _
   LRᴰPresheaf ℓP = Σ[ P ∈ LRPresheaf C ℓP ] ∀ Γ → Quadrable Cᴰ (πLRF P .N-ob Γ)
   module _ ((P , π*) : LRᴰPresheaf ℓP) where
@@ -215,7 +223,7 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
         module R = PresheafNotation R
         module π* {Γ} = QuadrableNotation Cᴰ (π* Γ)
 
-      π*Fᴰ : Functorᴰ (LRPsh→Functor P) Cᴰ Cᴰ
+      π*Fᴰ : Functorᴰ (LRPsh→Functor P) Cᴰ.Cᴰ Cᴰ.Cᴰ
       π*Fᴰ .F-obᴰ {Γ} Γᴰ = π* Γ Γᴰ .fst
       π*Fᴰ .F-homᴰ {f = γ} γᴰ = cartLift-sq-filler Cᴰ (π* _ _) (π* _ _) γᴰ
         (sym $ fst $ PathPΣ $ β $ P .snd _)
@@ -230,8 +238,8 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
           , P.⋆Assoc _ _ _ ∙ P.⟨⟩⋆⟨ snd $ PathPΣ $ β $ P .snd z ⟩
           ∙ (snd $ PathPΣ $ β $ P .snd y))))
 
-      wkPsh : Functor (Cᴰ / R) (Cᴰ / (R ×Psh P .fst))
-      wkPsh = _/Fᴰ_ {F = LRPsh→Functor P} π*Fᴰ (⟪-⟫×P P)
+      wkPsh : Functor (Cᴰ.Cᴰ / R) (Cᴰ.Cᴰ / (R ×Psh P .fst))
+      wkPsh = π*Fᴰ /Fᴰ ⟪-⟫×P P
 
-      ∀Pshᴰ : (Pᴰ : Presheafᴰ (R ×Psh P .fst) Cᴰ ℓPᴰ) → Presheafᴰ R Cᴰ ℓPᴰ
+      ∀Pshᴰ : (Pᴰ : Presheafᴰ (R ×Psh P .fst) Cᴰ.Cᴰ ℓPᴰ) → Presheafᴰ R Cᴰ.Cᴰ ℓPᴰ
       ∀Pshᴰ = reindPsh wkPsh

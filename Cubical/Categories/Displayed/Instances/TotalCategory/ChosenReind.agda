@@ -43,8 +43,11 @@ module _ {C : Category ℓC ℓC'}
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} where
   ∫CᴰsrReind : ChosenReindCategoryᴰ (C ×C D) ℓCᴰ ℓCᴰ'
     → ChosenReindCategoryᴰ C (ℓ-max ℓD ℓCᴰ) (ℓ-max ℓD' ℓCᴰ')
-  ∫CᴰsrReind Cᴰ = ∫CᴰReind (weakenReind C D)
-    (eqReindexChosenReind Cᴰ ∫wk→× Eq.refl (λ _ _ → Eq.refl))
+  ∫CᴰsrReind Cᴰ .ChosenReindCategoryᴰ.Cᴰ = ∫Cᴰsr (ChosenReindCategoryᴰ.Cᴰ Cᴰ)
+  ∫CᴰsrReind Cᴰ .ChosenReindCategoryᴰ.chosenReind =
+    ∫CᴰReind (weakenReind C D)
+      (eqReindexChosenReind Cᴰ ∫wk→× Eq.refl (λ _ _ → Eq.refl))
+      .ChosenReindCategoryᴰ.chosenReind
 
   _ : ∀ (Cᴰ : ChosenReindCategoryᴰ (C ×C D) ℓCᴰ ℓCᴰ')
     → ChosenReindCategoryᴰ.Cᴰ (∫CᴰsrReind Cᴰ)
@@ -53,9 +56,13 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} where
 
   ∫CᴰslReind : ChosenReindCategoryᴰ (D ×C C) ℓCᴰ ℓCᴰ'
     → ChosenReindCategoryᴰ C (ℓ-max ℓD ℓCᴰ) (ℓ-max ℓD' ℓCᴰ')
-  ∫CᴰslReind Cᴰ = ∫CᴰReind (weakenReind C D)
-    (eqReindexChosenReind Cᴰ (BinProduct.Sym {C = C} {D = D} ∘F ∫wk→×)
-      Eq.refl (λ _ _ → Eq.refl))
+  ∫CᴰslReind Cᴰ .ChosenReindCategoryᴰ.Cᴰ =
+    ∫Cᴰsl {C = C} {D = D} (ChosenReindCategoryᴰ.Cᴰ Cᴰ)
+  ∫CᴰslReind Cᴰ .ChosenReindCategoryᴰ.chosenReind =
+    ∫CᴰReind (weakenReind C D)
+      (eqReindexChosenReind Cᴰ (BinProduct.Sym {C = C} {D = D} ∘F ∫wk→×)
+        Eq.refl (λ _ _ → Eq.refl))
+      .ChosenReindCategoryᴰ.chosenReind
 
   _ : ∀ (Cᴰ : ChosenReindCategoryᴰ (D ×C C) ℓCᴰ ℓCᴰ')
     → ChosenReindCategoryᴰ.Cᴰ (∫CᴰslReind Cᴰ)

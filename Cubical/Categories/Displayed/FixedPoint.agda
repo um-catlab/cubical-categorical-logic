@@ -40,10 +40,10 @@ private
   variable
     ℓC ℓC' ℓCᴰ ℓCᴰ' ℓD ℓD' ℓDᴰ ℓDᴰ' : Level
 
-module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
+module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
   fixed-pointᴰ : ∀ {𝟙 x}{f : C [ x , x ]}
     → fixed-point C 𝟙 f
     → (𝟙ᴰ : Cᴰ.ob[ 𝟙 ])
@@ -60,12 +60,12 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
   module _ (EqId⋆ : ∀ {x} → C.id {x} C.⋆ C.id Eq.≡ C.id) (y : C.ob) (𝟙ⱽ : Cᴰ.ob[ y ]) {xⱽ : Cᴰ.ob[ y ]}
     (fⱽ : Cᴰ.v[ y ] [ xⱽ , xⱽ ]) where
     fixed-pointⱽEq : Type _
-    fixed-pointⱽEq = fixed-point (Cᴰ.Eqv[ EqId⋆ ] y) 𝟙ⱽ fⱽ
+    fixed-pointⱽEq = fixed-point (Cᴰ.F.Eqv[ EqId⋆ ] y) 𝟙ⱽ fⱽ
 
     fixed-pointⱽEq→ⱽ : fixed-pointⱽEq → fixed-pointⱽ y 𝟙ⱽ fⱽ
     fixed-pointⱽEq→ⱽ fix⟨fⱽ⟩ .fst = fix⟨fⱽ⟩ .fst
     fixed-pointⱽEq→ⱽ fix⟨fⱽ⟩ .snd = Cᴰ.rectifyOut
-      (Cᴰ.reind-filler⁻ _ ∙ Cᴰ.reindEq-filler _ ∙ Cᴰ.≡in (fix⟨fⱽ⟩ .snd))
+      (Cᴰ.reind-∫≡ _ _ ∙ Cᴰ.F.reindEq-filler _ ∙ Cᴰ.≡in (fix⟨fⱽ⟩ .snd))
 
   -- TODO: this is probably a way better definition to use in practice bc of the lack of reind
   fixed-pointⱽ' : (y : C.ob) (𝟙ⱽ : Cᴰ.ob[ y ]) {xⱽ : Cᴰ.ob[ y ]} →
@@ -84,13 +84,13 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ') where
   module _ (y : C.ob) (𝟙ⱽ : Cᴰ.ob[ y ]) {xⱽ : Cᴰ.ob[ y ]} (fⱽ : Cᴰ.v[ y ] [ xⱽ , xⱽ ]) where
     fixed-pointⱽ'→ⱽ : fixed-pointⱽ' y 𝟙ⱽ fⱽ → fixed-pointⱽ y 𝟙ⱽ fⱽ
     fixed-pointⱽ'→ⱽ fpⱽ' .fst = fpⱽ' .fst
-    fixed-pointⱽ'→ⱽ fpⱽ' .snd = Cᴰ.rectifyOut (Cᴰ.reind-filler⁻ _ ∙ (Cᴰ.≡in $ fpⱽ' .snd))
+    fixed-pointⱽ'→ⱽ fpⱽ' .snd = Cᴰ.rectifyOut
+      (Cᴰ.reind-∫≡ _ _ ∙ (Cᴰ.≡in $ fpⱽ' .snd))
 
 module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') where
   private
     module C = Category C
-    module CR = ChosenReindNotation Cᴰ
-    module Cᴰ = Fibers CR.Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
 
   -- Theorem: To construct a displayed fixed point it is
   -- sufficient to have a vertical fixed point for a cartesian
@@ -100,23 +100,23 @@ module _ {C : Category ℓC ℓC'} (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓC
       (𝟙ᴰ : Cᴰ.ob[ 𝟙 ])
       {xᴰ : Cᴰ.ob[ x ]}
       (fᴰ : Cᴰ.Hom[ f ][ xᴰ , xᴰ ])
-      (fix⟨f⟩*xᴰ : CartesianLift CR.Cᴰ (fix⟨f⟩ .fst) xᴰ) where
-    private module fix⟨f⟩*xᴰ = CartesianLiftNotation CR.Cᴰ fix⟨f⟩*xᴰ
+      (fix⟨f⟩*xᴰ : CartesianLift Cᴰ (fix⟨f⟩ .fst) xᴰ) where
+    private module fix⟨f⟩*xᴰ = CartesianLiftNotation Cᴰ fix⟨f⟩*xᴰ
     fixed-pointⱽ→ᴰ :
-      fixed-pointⱽ CR.Cᴰ 𝟙 𝟙ᴰ {xⱽ = fix⟨f⟩*xᴰ .fst}
-        (fix⟨f⟩*xᴰ.introᴰ (CR.reind⟨ C.⟨ C.⋆IdL _ ⟩⋆⟨ refl ⟩
-            ∙ fix⟨f⟩ .snd ∙ sym (C.⋆IdL _) ⟩
+      fixed-pointⱽ Cᴰ 𝟙 𝟙ᴰ {xⱽ = fix⟨f⟩*xᴰ .fst}
+        (fix⟨f⟩*xᴰ.introᴰ (Cᴰ.reind (C.⟨ C.⋆IdL _ ⟩⋆⟨ refl ⟩
+            ∙ fix⟨f⟩ .snd ∙ sym (C.⋆IdL _))
           (fix⟨f⟩*xᴰ.πⱽ Cᴰ.⋆ᴰ fᴰ)))
-      → fixed-pointᴰ CR.Cᴰ fix⟨f⟩ 𝟙ᴰ fᴰ
+      → fixed-pointᴰ Cᴰ fix⟨f⟩ 𝟙ᴰ fᴰ
     fixed-pointⱽ→ᴰ fixⱽ⟨f⟩ .fst =
-      CR.reind⟨ C.⋆IdL _ ⟩ $ fixⱽ⟨f⟩ .fst fix⟨f⟩*xᴰ.⋆πⱽ
+      Cᴰ.reind (C.⋆IdL _) $ fixⱽ⟨f⟩ .fst fix⟨f⟩*xᴰ.⋆πⱽ
     fixed-pointⱽ→ᴰ fixⱽ⟨f⟩ .snd = Cᴰ.rectifyOut
-      (Cᴰ.⟨ CR.reind-∫≡ _ _ ⟩⋆⟨⟩
+      (Cᴰ.⟨ Cᴰ.reind-∫≡ _ _ ⟩⋆⟨⟩
       ∙ (Cᴰ.⟨ fix⟨f⟩*xᴰ.⋆πⱽ≡⋆ᴰπⱽ _ ⟩⋆⟨⟩ ∙ Cᴰ.⋆Assoc _ _ _)
-      ∙ Cᴰ.⟨⟩⋆⟨ sym (CR.reind-∫≡ _ _) ∙ (sym $ fix⟨f⟩*xᴰ.βᴰ _) ⟩
+      ∙ Cᴰ.⟨⟩⋆⟨ sym (Cᴰ.reind-∫≡ _ _) ∙ (sym $ fix⟨f⟩*xᴰ.βᴰ _) ⟩
       ∙ sym fix⟨f⟩*xᴰ.⋆πⱽ-natural
-      ∙ fix⟨f⟩*xᴰ.⟨ Cᴰ.reind-filler _ ∙ (Cᴰ.≡in $ fixⱽ⟨f⟩ .snd) ⟩⋆πⱽ
-      ∙ sym (CR.reind-∫≡ _ _))
+      ∙ fix⟨f⟩*xᴰ.⟨ sym (Cᴰ.reind-∫≡ _ _) ∙ (Cᴰ.≡in $ fixⱽ⟨f⟩ .snd) ⟩⋆πⱽ
+      ∙ sym (Cᴰ.reind-∫≡ _ _))
 
 -- Guarded fixed point version of the theorem
 --
@@ -129,51 +129,50 @@ record GuardedLogic (C : Category ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level) : Type 
   field
     ▷ⱽ : Functorⱽ Cᴰ Cᴰ
     next : NatTransᴰ (idTrans Id) Idᴰ ▷ⱽ
-    isFibCᴰ : isFibration Cᴰ
-    termⱽ : Terminalsⱽ Cᴰ
+    isFibCᴰ : isFibration chosenReindCᴰ
+    termⱽ : Terminalsⱽ chosenReindCᴰ
   module C = Category C
-  module Cᴰ = Fibers Cᴰ
+  module Cᴰ = ChosenReindNotation chosenReindCᴰ
 
   field
     gfpⱽ :
     -- ⋆ⱽ here is killing me
       ∀ {A : C.ob} {Aᴰ : Cᴰ.ob[ A ]} (f : Cᴰ.v[ A ] [ ▷ⱽ .F-obᴰ Aᴰ , Aᴰ ])
-        → fixed-pointⱽ Cᴰ A (termⱽ A .fst) (next .N-obᴰ Aᴰ Cᴰ.⋆ⱽ f)
+        → fixed-pointⱽ chosenReindCᴰ A (termⱽ A .fst) (next .N-obᴰ Aᴰ Cᴰ.⋆ⱽ f)
 
   module _
     𝟙 A Aᴰ
     (δ : C [ A , A ])
     (M : C [ A , A ])
-    (θᴰ : Cᴰ [ δ ][ ▷ⱽ .F-obᴰ Aᴰ , Aᴰ ])
-    (Mᴰ : Cᴰ [ M ][ Aᴰ , Aᴰ ])
+    (θᴰ : Cᴰ.Hom[ δ ][ ▷ⱽ .F-obᴰ Aᴰ , Aᴰ ])
+    (Mᴰ : Cᴰ.Hom[ M ][ Aᴰ , Aᴰ ])
     (gfix⟨M⟩ : fixed-point C 𝟙 (δ C.⋆ M))
     where
     private
-      module isFibCᴰ = FibrationNotation Cᴰ isFibCᴰ
+      module isFibCᴰ = FibrationNotation chosenReindCᴰ isFibCᴰ
     module _ where
       private
-        module CR = ChosenReindNotation chosenReindCᴰ
         vfix⟨M⟩ = gfpⱽ (isFibCᴰ.introⱽ
-          (CR.reind⟨ C.⟨ C.⋆IdL _ ⟩⋆⟨ refl ⟩ ∙ gfix⟨M⟩ .snd ⟩
+          (Cᴰ.reind (C.⟨ C.⋆IdL _ ⟩⋆⟨ refl ⟩ ∙ gfix⟨M⟩ .snd)
           (▷ⱽ .F-homᴰ isFibCᴰ.πⱽ Cᴰ.⋆ᴰ (θᴰ Cᴰ.⋆ᴰ Mᴰ))))
-      gfixⱽ→ᴰ : fixed-pointᴰ Cᴰ gfix⟨M⟩ (termⱽ 𝟙 .fst)
-        ((next .N-obᴰ Aᴰ CR.⋆ⱽᴰ θᴰ) Cᴰ.⋆ᴰ Mᴰ)
+      gfixⱽ→ᴰ : fixed-pointᴰ chosenReindCᴰ gfix⟨M⟩ (termⱽ 𝟙 .fst)
+        ((next .N-obᴰ Aᴰ Cᴰ.⋆ⱽᴰ θᴰ) Cᴰ.⋆ᴰ Mᴰ)
       gfixⱽ→ᴰ = fixed-pointⱽ→ᴰ chosenReindCᴰ gfix⟨M⟩ (termⱽ 𝟙 .fst)
-        ((next .N-obᴰ Aᴰ CR.⋆ⱽᴰ θᴰ) Cᴰ.⋆ᴰ Mᴰ)
+        ((next .N-obᴰ Aᴰ Cᴰ.⋆ⱽᴰ θᴰ) Cᴰ.⋆ᴰ Mᴰ)
         (isFibCᴰ Aᴰ 𝟙 (gfix⟨M⟩ .fst))
         ( vfix⟨M⟩ .fst
         , cong (vfix⟨M⟩ .fst Cᴰ.⋆ⱽ_)
             (Cᴰ.rectifyOut
               (isFibCᴰ.introᴰ≡' (sym (C.⋆IdL C.id))
-                (CR.reind-∫≡ _ _
-                ∙ Cᴰ.⟨⟩⋆⟨ Cᴰ.⟨ CR.reind-∫≡ _ _ ⟩⋆⟨⟩ ∙ Cᴰ.⋆Assoc _ _ _ ⟩
+                (Cᴰ.reind-∫≡ _ _
+                ∙ Cᴰ.⟨⟩⋆⟨ Cᴰ.⟨ Cᴰ.reind-∫≡ _ _ ⟩⋆⟨⟩ ∙ Cᴰ.⋆Assoc _ _ _ ⟩
                 ∙ sym (Cᴰ.⋆Assoc _ _ _)
                 ∙ Cᴰ.⟨ ∫NT next .N-hom _ ⟩⋆⟨⟩
                 ∙ Cᴰ.⋆Assoc _ _ _
-                ∙ Cᴰ.⟨⟩⋆⟨ sym (CR.reind-∫≡ _ _) ∙ sym (Cᴰ.⋆IdL _)
+                ∙ Cᴰ.⟨⟩⋆⟨ sym (Cᴰ.reind-∫≡ _ _) ∙ sym (Cᴰ.⋆IdL _)
                     ∙ sym (isFibCᴰ.βᴰ _) ⟩
                 ∙ sym isFibCᴰ.⋆πⱽ-natural)
-              ∙ sym (Cᴰ.reind-filler⁻ _)))
+              ∙ sym (Cᴰ.reind-∫≡ _ _)))
           ∙ vfix⟨M⟩ .snd)
 
 module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
@@ -182,23 +181,17 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   private
     module C = Category C
     module CR = ChosenReindNotation Dᴰ
-    module R = ChosenReindNotation (reindexChosenReind Dᴰ F)
-
-  toReindexChosenReind∫ : ∀ {x y} {f g : C [ x , y ]} {a b}
-    {fᴰ : CR.Hom[ F ⟪ f ⟫ ][ a , b ]} {gᴰ : CR.Hom[ F ⟪ g ⟫ ][ a , b ]}
-    → (_ , fᴰ) ≡ (_ , gᴰ) → fᴰ CR.∫≡ gᴰ
-  toReindexChosenReind∫ = cong (λ u → F ⟪ u .fst ⟫ , u .snd)
 
   reindexFixed-pointⱽ : ∀ {x} {𝟙ⱽ xⱽ : CR.ob[ F ⟅ x ⟆ ]}
     {fⱽ : CR.Hom[ F ⟪ C.id ⟫ ][ xⱽ , xⱽ ]}
-    → fixed-pointⱽ CR.Cᴰ (F ⟅ x ⟆) 𝟙ⱽ (CR.reind⟨ F .F-id ⟩ fⱽ)
-    → fixed-pointⱽ R.Cᴰ x 𝟙ⱽ fⱽ
-  reindexFixed-pointⱽ fix .fst = CR.reind⟨ sym (F .F-id) ⟩ (fix .fst)
+    → fixed-pointⱽ Dᴰ (F ⟅ x ⟆) 𝟙ⱽ (CR.reind (F .F-id) fⱽ)
+    → fixed-pointⱽ (reindexChosenReind Dᴰ F) x 𝟙ⱽ fⱽ
+  reindexFixed-pointⱽ fix .fst = CR.reind (sym (F .F-id)) (fix .fst)
   reindexFixed-pointⱽ {fⱽ = fⱽ} fix .snd = CR.rectifyOut
-    (toReindexChosenReind∫ (R.F.reind-filler⁻ _)
+    (CR.reind-∫≡ _ _
     ∙ CR.reind-∫≡ _ _
     ∙ CR.⟨ CR.reind-∫≡ _ _ ⟩⋆⟨ sym (CR.reind-∫≡ _ fⱽ) ⟩
-    ∙ sym (CR.F.reind-filler⁻ _)
+    ∙ sym (CR.reind-∫≡ _ _)
     ∙ cong (_ ,_) (fix .snd)
     ∙ sym (CR.reind-∫≡ _ _))
 
@@ -208,8 +201,8 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
     (fᴰ : CR.Hom[ F ⟪ f ⟫ ][ xᴰ , xᴰ ])
     where
     reindexFixed-pointᴰ :
-      fixed-pointᴰ CR.Cᴰ (F-hom-fixed-point F fix⟨f⟩) 𝟙ᴰ fᴰ
-      → fixed-pointᴰ R.Cᴰ fix⟨f⟩ 𝟙ᴰ fᴰ
+      fixed-pointᴰ Dᴰ (F-hom-fixed-point F fix⟨f⟩) 𝟙ᴰ fᴰ
+      → fixed-pointᴰ (reindexChosenReind Dᴰ F) fix⟨f⟩ 𝟙ᴰ fᴰ
     reindexFixed-pointᴰ fixᴰ⟨fᴰ⟩ .fst = fixᴰ⟨fᴰ⟩ .fst
     reindexFixed-pointᴰ fixᴰ⟨fᴰ⟩ .snd = CR.rectifyOut
       (CR.reind-∫≡ _ _ ∙ CR.F.≡in (fixᴰ⟨fᴰ⟩ .snd))
@@ -220,7 +213,6 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (F : Functor C D)
   private
     module L = GuardedLogic L
     module CR = ChosenReindNotation L.chosenReindCᴰ
-    module R = ChosenReindNotation (reindexChosenReind L.chosenReindCᴰ F)
 
   open GuardedLogic
   open NatTransᴰ
@@ -231,7 +223,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (F : Functor C D)
   reindexGuardedLogic .▷ⱽ =
     introFⱽ L.chosenReindCᴰ F (L.▷ⱽ ∘Fⱽᴰ π L.chosenReindCᴰ F)
   reindexGuardedLogic .next .N-obᴰ xᴰ =
-    CR.reind⟨ sym (F .F-id) ⟩ (L.next .N-obᴰ xᴰ)
+    CR.reind (sym (F .F-id)) (L.next .N-obᴰ xᴰ)
   reindexGuardedLogic .next .N-homᴰ {f = f} fᴰ =
     CR.rectifyOut {e' = cong (F ⟪_⟫) (idTrans (Id {C = C}) .N-hom f)}
       (CR.reind-∫≡ _ _ ∙ CR.⟨ refl ⟩⋆⟨ CR.reind-∫≡ _ _ ⟩
@@ -247,10 +239,10 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (F : Functor C D)
     , cong (fp .fst L.Cᴰ.⋆ⱽ_)
         (CR.rectifyOut
           (CR.reind-∫≡ _ _
-          ∙ toReindexChosenReind∫ L.chosenReindCᴰ F (R.F.reind-filler⁻ _)
+          ∙ CR.reind-∫≡ _ _
           ∙ CR.reind-∫≡ _ _
           ∙ CR.⟨ CR.reind-∫≡ _ _ ⟩⋆⟨ sym (CR.reind-∫≡ _ f) ⟩
-          ∙ sym (CR.F.reind-filler⁻ _)))
+          ∙ sym (CR.reind-∫≡ _ _)))
       ∙ fp .snd)
     where
-    fp = L.gfpⱽ (CR.reind⟨ F .F-id ⟩ f)
+    fp = L.gfpⱽ (CR.reind (F .F-id) f)

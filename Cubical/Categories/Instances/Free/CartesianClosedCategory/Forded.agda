@@ -299,14 +299,15 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
                ≡ (D ._⋆_ (γ .fst) (G ⟪ lam' h ⟫)))
     where
     private
-      F,G-IsoC : Categoryᴰ |FreeCartesianClosedCategory| _ _
-      F,G-IsoC = Reindex.reindex (IsoCommaᴰ F G) (Δ |FreeCartesianClosedCategory|)
+      F,G-IsoC : ChosenReindCategoryᴰ |FreeCartesianClosedCategory| _ _
+      F,G-IsoC =
+        reindexChosenReind (IsoCommaReind F G) (Δ |FreeCartesianClosedCategory|)
       module D = Category D
 
     open isIsoOver
 
     CCᴰF,G-IsoC : CartesianCategoryᴰ (FreeCartesianClosedCategory .CC) _ _
-    CCᴰF,G-IsoC .CartesianCategoryᴰ.Cᴰ = F,G-IsoC
+    CCᴰF,G-IsoC .CartesianCategoryᴰ.chosenReindCᴰ = F,G-IsoC
     CCᴰF,G-IsoC .CartesianCategoryᴰ.termᴰ =
       F⊤≅G⊤ , _ , isUniv
       where
@@ -440,7 +441,8 @@ module _ (Q : ×⇒Quiver ℓQ ℓQ') where
           isProp→PathP (λ _ → isPropΣ (D.isSetHom _ _) λ _ → isPropUnit) _ _
 
       -- A global section of the IsoComma gives a natural isomorphism
-      sectionToNatIso : GlobalSection F,G-IsoC → NatIso F G
+      sectionToNatIso : GlobalSection (F,G-IsoC .ChosenReindCategoryᴰ.Cᴰ) →
+        NatIso F G
       sectionToNatIso S .NatIso.trans .NatTrans.N-ob x = S .F-obᴰ x .fst
       sectionToNatIso S .NatIso.trans .NatTrans.N-hom f = S .F-homᴰ f .fst
       sectionToNatIso S .NatIso.nIso x = S .F-obᴰ x .snd

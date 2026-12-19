@@ -160,10 +160,10 @@ module _ {X : Type ℓ} {X' : Type ℓ'}
       open hSetReasoning (_ , isSetX') Xᴰ' using (rectifyOut) public
 
     rdᴰ : ∀ {xt xf} → Xᴰ' (f xt) → Xᴰ' (f xf) → Xᴰ' (f (B.rd xt xf))
-    rdᴰ {xt} {xf} xtᴰ xfᴰ = rX.reind⟨ sym (ϕ.rd-hom' xt xf) ⟩ (Bᴰ'.rdᴰ xtᴰ xfᴰ)
+    rdᴰ {xt} {xf} xtᴰ xfᴰ = rX.reind (sym (ϕ.rd-hom' xt xf)) (Bᴰ'.rdᴰ xtᴰ xfᴰ)
 
     wtᴰ : ∀ {x} b → Xᴰ' (f x) → Xᴰ' (f (B.wt b x))
-    wtᴰ {x} b xᴰ = rX.reind⟨ sym (ϕ.wt-hom' b x) ⟩ (Bᴰ'.wtᴰ b xᴰ)
+    wtᴰ {x} b xᴰ = rX.reind (sym (ϕ.wt-hom' b x)) (Bᴰ'.wtᴰ b xᴰ)
 
     rdᴰ-filler : ∀ {xt xf} (xtᴰ : Xᴰ' (f xt)) (xfᴰ : Xᴰ' (f xf))
       → Path (Σ X' Xᴰ')

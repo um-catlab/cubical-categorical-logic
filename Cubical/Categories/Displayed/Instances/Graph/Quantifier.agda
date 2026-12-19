@@ -22,13 +22,15 @@ open import Cubical.Categories.Presheaf.Morphism.Alt
 open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Fibration
 open import
   Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.UniversalQuantifier
 open import Cubical.Categories.Displayed.Instances.Graph.Base using (Graph)
-open import Cubical.Categories.Displayed.Instances.Graph.Presheaf using (Element)
+open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
+  using (Element)
 open import Cubical.Categories.Displayed.Instances.Graph.Fibration
 open import Cubical.Categories.Displayed.Instances.SimpleTotalCategoryL
 
@@ -60,7 +62,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
   private
     module C = Category C
     module D = Category D
-    module Graphsl = Fibers (∫Cᴰsl (Graph R))
+    module Graphsl = ChosenReindNotation (∫CᴰslGraphReind R)
     module pbs {c d d'} (r : ⟨ R ⟅ c , d ⟆b ⟩) (g : D [ d' , d ]) =
       UniversalElementNotation (pbs r g)
 
@@ -78,7 +80,8 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       → (R ⟪ f ⟫l) ((R ⟪ h ⟫r) x) ≡ (R ⟪ h ⟫r) ((R ⟪ f ⟫l) x)
     RL-commute f h = funExt⁻ (Bif-RL-commute R f h)
 
-  PullbackFiber : ∀ {d d'} (g : D [ d' , d ]) → Graphsl.ob[ d ] → Graphsl.ob[ d' ]
+  PullbackFiber : ∀ {d d'} (g : D [ d' , d ])
+    → Graphsl.ob[ d ] → Graphsl.ob[ d' ]
   PullbackFiber g Z = isFibration∫CᴰslGraph R pbs Z _ g .fst
 
   PullbackFiberHom : ∀ {d d'} (g : D [ d' , d ]) {Z' Z : Graphsl.ob[ d ]}
@@ -138,7 +141,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
     module C = Category C
     module D = Category D
     module bp = BinProductsWithNotation -×A
-    module Graphsl = Fibers (∫Cᴰsl (Graph R))
+    module Graphsl = ChosenReindNotation (∫CᴰslGraphReind R)
     module pbs {c d d'} (r : ⟨ R ⟅ c , d ⟆b ⟩) (g : D [ d' , d ]) =
       UniversalElementNotation (pbs r g)
     L-seq : ∀ {a b e d₀} (f : C [ a , b ]) (f' : C [ b , e ])
@@ -197,7 +200,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
         ∀ob = ra .vertex
         ∀ε = ra .element
         ∀univ = ra .universal
-        ∀Spec = ∀Pshⱽ (∫Cᴰsl (Graph R)) A -×A
+        ∀Spec = ∀Pshⱽ (∫CᴰslGraphReind R) A -×A
           (λ Δ yᴰ → isFibration∫CᴰslGraph R pbs yᴰ (Δ bp.×a) bp.π₁) Aᴰ
 
         equiv : ∀ Z → (ElementFiber R Γ [ Z , ∀ob ])
@@ -249,9 +252,9 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
             ∙ retEq (equiv (pushOb γ c)) h
 
           private
-            module W∀ = CartesianLiftNotation (∫Cᴰsl (Graph R))
+            module W∀ = CartesianLiftNotation (∫CᴰslGraphReind R)
               (isFibration∫CᴰslGraph R pbs ∀ob (Γ bp.×a) bp.π₁)
-            module Wc = CartesianLiftNotation (∫Cᴰsl (Graph R))
+            module Wc = CartesianLiftNotation (∫CᴰslGraphReind R)
               (isFibration∫CᴰslGraph R pbs c (Δ bp.×a) bp.π₁)
             module P∀ =
               UniversalElementNotation (pbs (∀ob .snd) (bp.π₁ {Γ}))
@@ -286,16 +289,15 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
               cong (W∀.introᴰ {g = weakenBase γ} x .fst C.⋆_)
                 (sym (C.⋆IdL _))
               ∙ cong (λ z → z .snd .fst) (W∀.βᴰ' x)
-              ∙ ∫CᴰslGraph-reind-fst R e (Wc.πⱽ Graphsl.⋆ᴰ h)
               ∙ cong (C._⋆ h .fst) (C.⋆IdL _)
               where
               x = Graphsl.reind e (Wc.πⱽ Graphsl.⋆ᴰ h)
 
           yoRec≡forward : ∀ h
-            → yoRecⱽ ∀Spec instElt .PshHom.N-ob (Δ , c , γ) h ≡ forward h
+            → yoRecⱽ (∫CᴰslGraphReind R) ∀Spec instElt .PshHom.N-ob
+              (Δ , c , γ) h ≡ forward h
           yoRec≡forward h = ∫CᴰslGraph≡ R refl
-            ( ∫CᴰslGraph-reind-fst R _ _
-            ∙ cong (C._⋆ ∀ε .fst)
+            ( cong (C._⋆ ∀ε .fst)
                 (weaken-unique h _ (weakenβ₁ h)
                   (W∀.introᴰ {g = weakenBase γ} _ .snd))
             ∙ C.⋆Assoc _ _ _)
@@ -303,7 +305,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       open UniversalElementⱽ'
 
       UniversalQuantifierUE∫CᴰslGraph :
-        UniversalElementⱽ' (∫Cᴰsl (Graph R)) Γ ∀Spec
+        UniversalElementⱽ' (∫CᴰslGraphReind R) Γ ∀Spec
       UniversalQuantifierUE∫CᴰslGraph .vertexⱽ = ∀ob
       UniversalQuantifierUE∫CᴰslGraph .elementⱽ = instElt
       UniversalQuantifierUE∫CᴰslGraph .universalⱽ (Δ , c , γ) .fst =
@@ -313,7 +315,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       UniversalQuantifierUE∫CᴰslGraph .universalⱽ (Δ , c , γ) .snd .snd h =
         cong (backward c γ) (yoRec≡forward c γ h) ∙ backward-forward c γ h
 
-      UniversalQuantifier∫CᴰslGraph : UniversalQuantifier (∫Cᴰsl (Graph R)) A
+      UniversalQuantifier∫CᴰslGraph : UniversalQuantifier (∫CᴰslGraphReind R) A
         -×A
         (λ Δ yᴰ → isFibration∫CᴰslGraph R pbs yᴰ (Δ bp.×a) bp.π₁) Aᴰ
       UniversalQuantifier∫CᴰslGraph .fst = ∀ob
@@ -330,7 +332,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
   where
   private
     module bp = BinProductsNotation bp
-    module Graphsl = Fibers (∫Cᴰsl (Graph R))
+    module Graphsl = ChosenReindNotation (∫CᴰslGraphReind R)
 
   UniversalQuantifiers∫CᴰslGraph :
     (∀ {Δ Γ} A (c : Graphsl.ob[ Δ ]) (γ : D [ Δ , Γ ])
@@ -338,6 +340,6 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
     → (∀ {Γ A} (Aᴰ : Graphsl.ob[ Γ bp.× A ])
       → UniversalElement (ElementFiber R Γ)
         (WeakeningPsh R pbs (λ c → bp (c , A)) Aᴰ))
-    → UniversalQuantifiers (∫Cᴰsl (Graph R)) bp (isFibration∫CᴰslGraph R pbs)
+    → UniversalQuantifiers (∫CᴰslGraphReind R) bp (isFibration∫CᴰslGraph R pbs)
   UniversalQuantifiers∫CᴰslGraph bc ra {A = A} Aᴰ =
     UniversalQuantifier∫CᴰslGraph R pbs (λ c → bp (c , A)) (bc A) Aᴰ (ra Aᴰ)

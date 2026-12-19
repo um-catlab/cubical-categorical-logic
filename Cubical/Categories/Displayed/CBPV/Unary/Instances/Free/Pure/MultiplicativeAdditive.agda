@@ -147,127 +147,133 @@ module CBPV (BaseTy : Kind → Type ℓ) where
     CBPV .⋆Assocᴰ = AssocS
     CBPV .isSetHomᴰ = isSetTm
 
-    module C = Fibers CBPV
+    module C = ChosenReindNotation (TransportReind CBPV)
 
-    module Cop = Fibers (CBPV ^opᴰ)
+    module Cop = ChosenReindNotation (ChosenReind^op (TransportReind CBPV))
+    module CBPV^op = ChosenReindNotation (TransportReind (CBPV ^opᴰ))
 
-    value-terminalⱽ : Terminalⱽ CBPV 𝒱
+    value-terminalⱽ : Terminalⱽ (TransportReind CBPV) 𝒱
     value-terminalⱽ = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' CBPV 𝒱 UnitPshᴰ
+      ue : UniversalElementⱽ' (TransportReind CBPV) 𝒱 UnitPshᴰ
       ue .UniversalElementⱽ'.vertexⱽ = [1]
       ue .UniversalElementⱽ'.elementⱽ = tt
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .fst _ = [1I]
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .fst _ = refl
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .snd V = sym ([1η] V)
 
-    value-productⱽ : ∀ A₁ A₂ → BinProductⱽ CBPV A₁ A₂
+    value-productⱽ : ∀ A₁ A₂ → BinProductⱽ (TransportReind CBPV) A₁ A₂
     value-productⱽ A₁ A₂ = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' CBPV 𝒱 (BinProductⱽSpec CBPV A₁ A₂)
+      ue : UniversalElementⱽ' (TransportReind CBPV) 𝒱
+        (BinProductⱽSpec (TransportReind CBPV) A₁ A₂)
       ue .UniversalElementⱽ'.vertexⱽ = A₁ [×] A₂
       ue .UniversalElementⱽ'.elementⱽ = [×π1] , [×π2]
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .fst V = [×I] (V .fst) (V .snd)
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .fst V =
         ΣPathP
           ( C.rectifyOut {e' = refl}
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([×β1] (V .fst) (V .snd)))
+              (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} ([×β1] (V .fst) (V .snd)))
           , C.rectifyOut {e' = refl}
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([×β2] (V .fst) (V .snd))))
+              (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} ([×β2] (V .fst) (V .snd))))
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .snd V =
         cong₂ [×I]
-          (C.rectifyOut {e' = refl} (C.reind-filler⁻ _))
-          (C.rectifyOut {e' = refl} (C.reind-filler⁻ _))
+          (C.rectifyOut {e' = refl} (C.reind-∫≡ _ _))
+          (C.rectifyOut {e' = refl} (C.reind-∫≡ _ _))
         ∙ sym ([×η] V)
 
-    value-initialⱽ : Initialⱽ CBPV 𝒱
+    value-initialⱽ : Initialⱽ (TransportReind CBPV) 𝒱
     value-initialⱽ = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' (CBPV ^opᴰ) 𝒱 UnitPshᴰ
+      ue : UniversalElementⱽ' (ChosenReind^op (TransportReind CBPV)) 𝒱 UnitPshᴰ
       ue .UniversalElementⱽ'.vertexⱽ = [0]
       ue .UniversalElementⱽ'.elementⱽ = tt
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .fst _ = [0E]
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .snd .fst _ = refl
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .snd .snd V = sym ([0η] V)
 
-    value-coproductⱽ : ∀ A₁ A₂ → BinCoProductⱽ CBPV A₁ A₂
+    value-coproductⱽ : ∀ A₁ A₂ → BinCoProductⱽ (TransportReind CBPV) A₁ A₂
     value-coproductⱽ A₁ A₂ = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' (CBPV ^opᴰ) 𝒱
-        (BinProductⱽSpec (CBPV ^opᴰ) A₁ A₂)
+      ue : UniversalElementⱽ' (ChosenReind^op (TransportReind CBPV)) 𝒱
+        (BinProductⱽSpec (ChosenReind^op (TransportReind CBPV)) A₁ A₂)
       ue .UniversalElementⱽ'.vertexⱽ = A₁ [+] A₂
       ue .UniversalElementⱽ'.elementⱽ = [+I1] , [+I2]
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .fst V = [+E] (V .fst) (V .snd)
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .snd .fst V =
         ΣPathP
           ( Cop.rectifyOut {e' = refl}
-              (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} ([+β1] (V .fst) (V .snd)))
+              (Cop.reind-∫≡ _ _ ∙ Cop.≡in {pth = refl}
+                ([+β1] (V .fst) (V .snd)))
           , Cop.rectifyOut {e' = refl}
-              (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} ([+β2] (V .fst) (V .snd))))
+              (Cop.reind-∫≡ _ _ ∙ Cop.≡in {pth = refl}
+                ([+β2] (V .fst) (V .snd))))
       ue .UniversalElementⱽ'.universalⱽ (k , A , f) .snd .snd V =
         cong₂ [+E]
-          (Cop.rectifyOut {e' = refl} (Cop.reind-filler⁻ _))
-          (Cop.rectifyOut {e' = refl} (Cop.reind-filler⁻ _))
+          (Cop.rectifyOut {e' = refl} (Cop.reind-∫≡ _ _))
+          (Cop.rectifyOut {e' = refl} (Cop.reind-∫≡ _ _))
         ∙ sym ([+η] V)
 
-    computation-terminalⱽ : Terminalⱽ CBPV 𝒞
+    computation-terminalⱽ : Terminalⱽ (TransportReind CBPV) 𝒞
     computation-terminalⱽ = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' CBPV 𝒞 UnitPshᴰ
+      ue : UniversalElementⱽ' (TransportReind CBPV) 𝒞 UnitPshᴰ
       ue .UniversalElementⱽ'.vertexⱽ = [⊤]
       ue .UniversalElementⱽ'.elementⱽ = tt
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .fst _ = [⊤I]
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .snd .fst _ = refl
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .snd .snd M = sym ([⊤η] M)
 
-    computation-productⱽ : ∀ B₁ B₂ → BinProductⱽ CBPV B₁ B₂
+    computation-productⱽ : ∀ B₁ B₂ → BinProductⱽ (TransportReind CBPV) B₁ B₂
     computation-productⱽ B₁ B₂ = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' CBPV 𝒞 (BinProductⱽSpec CBPV B₁ B₂)
+      ue : UniversalElementⱽ' (TransportReind CBPV) 𝒞
+        (BinProductⱽSpec (TransportReind CBPV) B₁ B₂)
       ue .UniversalElementⱽ'.vertexⱽ = B₁ [&] B₂
       ue .UniversalElementⱽ'.elementⱽ = [&π1] , [&π2]
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .fst M = [&I] (M .fst) (M .snd)
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .snd .fst M =
         ΣPathP
           ( C.rectifyOut {e' = refl}
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([&β1] (M .fst) (M .snd)))
+              (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} ([&β1] (M .fst) (M .snd)))
           , C.rectifyOut {e' = refl}
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([&β2] (M .fst) (M .snd))))
+              (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} ([&β2] (M .fst) (M .snd))))
       ue .UniversalElementⱽ'.universalⱽ (k , B , f) .snd .snd M =
         cong₂ [&I]
-          (C.rectifyOut {e' = refl} (C.reind-filler⁻ _))
-          (C.rectifyOut {e' = refl} (C.reind-filler⁻ _))
+          (C.rectifyOut {e' = refl} (C.reind-∫≡ _ _))
+          (C.rectifyOut {e' = refl} (C.reind-∫≡ _ _))
         ∙ sym ([&η] M)
 
     [U]-UMPPath : hasU CBPV
     [U]-UMPPath B = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' CBPV 𝒱
-        (CartesianLiftPshSpec (KIND [-, 𝒞 ]) CBPV (CBPV [-][-, B ]) (ı tt))
+      ue : UniversalElementⱽ' (TransportReind CBPV) 𝒱
+        (CartesianLiftPshSpec (KIND [-, 𝒞 ]) (TransportReind CBPV)
+          (TransportReind CBPV [-][-, B ]) (ı tt))
       ue .UniversalElementⱽ'.vertexⱽ = [U] B
       ue .UniversalElementⱽ'.elementⱽ = [force]
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .fst = [thunk]
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .fst M =
         C.rectifyOut {e' = refl}
-          (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} ([Uβ] M))
+          (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} ([Uβ] M))
       ue .UniversalElementⱽ'.universalⱽ (𝒱 , A , f) .snd .snd V =
-        cong [thunk] (C.rectifyOut {e' = refl} (C.reind-filler⁻ _))
+        cong [thunk] (C.rectifyOut {e' = refl} (C.reind-∫≡ _ _))
         ∙ sym ([Uη] V)
 
     [F]-UMPPath : hasF CBPV
     [F]-UMPPath A = UniversalElementⱽ'.REPRⱽ ue
       where
-      ue : UniversalElementⱽ' (CBPV ^opᴰ) 𝒞
-        (CartesianLiftPshSpec ((KIND ^op) [-, 𝒱 ]) (CBPV ^opᴰ)
-          ((CBPV ^opᴰ) [-][-, A ]) (ı tt))
+      ue : UniversalElementⱽ' (TransportReind (CBPV ^opᴰ)) 𝒞
+        (CartesianLiftPshSpec ((KIND ^op) [-, 𝒱 ]) (TransportReind (CBPV ^opᴰ))
+          (TransportReind (CBPV ^opᴰ) [-][-, A ]) (ı tt))
       ue .UniversalElementⱽ'.vertexⱽ = [F] A
       ue .UniversalElementⱽ'.elementⱽ = [ret]
       ue .UniversalElementⱽ'.universalⱽ (𝒞 , B , f) .fst = [bind]
       ue .UniversalElementⱽ'.universalⱽ (𝒞 , B , f) .snd .fst M =
-        Cop.rectifyOut {e' = refl}
-          (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} ([Fβ] M))
+        CBPV^op.rectifyOut {e' = refl}
+          (CBPV^op.reind-∫≡ _ _ ∙ CBPV^op.≡in {pth = refl} ([Fβ] M))
       ue .UniversalElementⱽ'.universalⱽ (𝒞 , B , f) .snd .snd K =
-        cong [bind] (Cop.rectifyOut {e' = refl} (Cop.reind-filler⁻ _))
+        cong [bind] (CBPV^op.rectifyOut {e' = refl} (CBPV^op.reind-∫≡ _ _))
         ∙ sym ([Fη] K)
 
     MultCBPV : MultCBPVCat _ _
@@ -304,38 +310,50 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           module DA = MultAddCBPVCatᴰNotation MultAddCBPV D
 
           value-π₁≡[×π1] : ∀ {A₁ A₂} →
-            BinProductⱽNotation.π₁ CBPV (value-productⱽ A₁ A₂) ≡ [×π1]
+            BinProductⱽNotation.π₁ (TransportReind CBPV) (value-productⱽ A₁ A₂)
+              ≡ [×π1]
           value-π₁≡[×π1] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [×π1]))
+            (C.reind-∫≡ (Category.⋆IdR KIND _) _ ∙ C.≡in {pth = refl}
+              (IdLS [×π1]))
 
           value-π₂≡[×π2] : ∀ {A₁ A₂} →
-            BinProductⱽNotation.π₂ CBPV (value-productⱽ A₁ A₂) ≡ [×π2]
+            BinProductⱽNotation.π₂ (TransportReind CBPV) (value-productⱽ A₁ A₂)
+              ≡ [×π2]
           value-π₂≡[×π2] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [×π2]))
+            (C.reind-∫≡ (Category.⋆IdR KIND _) _ ∙ C.≡in {pth = refl}
+              (IdLS [×π2]))
 
           value-σ₁≡[+I1] : ∀ {A₁ A₂} →
-            BinProductⱽNotation.π₁ (CBPV ^opᴰ) (value-coproductⱽ A₁ A₂) ≡ [+I1]
+            BinProductⱽNotation.π₁ (ChosenReind^op (TransportReind CBPV))
+              (value-coproductⱽ A₁ A₂) ≡ [+I1]
           value-σ₁≡[+I1] = Cop.rectifyOut {e' = refl}
-            (Cop.reind-filler⁻ (Category.⋆IdR (KIND ^op) _) ∙ Cop.≡in {pth = refl} (IdRS [+I1]))
+            (Cop.reind-∫≡ (Category.⋆IdR (KIND ^op) _) _ ∙ Cop.≡in {pth = refl}
+              (IdRS [+I1]))
 
           value-σ₂≡[+I2] : ∀ {A₁ A₂} →
-            BinProductⱽNotation.π₂ (CBPV ^opᴰ) (value-coproductⱽ A₁ A₂) ≡ [+I2]
+            BinProductⱽNotation.π₂ (ChosenReind^op (TransportReind CBPV))
+              (value-coproductⱽ A₁ A₂) ≡ [+I2]
           value-σ₂≡[+I2] = Cop.rectifyOut {e' = refl}
-            (Cop.reind-filler⁻ (Category.⋆IdR (KIND ^op) _) ∙ Cop.≡in {pth = refl} (IdRS [+I2]))
+            (Cop.reind-∫≡ (Category.⋆IdR (KIND ^op) _) _ ∙ Cop.≡in {pth = refl}
+              (IdRS [+I2]))
 
           computation-π₁≡[&π1] : ∀ {B₁ B₂} →
-            BinProductⱽNotation.π₁ CBPV (computation-productⱽ B₁ B₂) ≡ [&π1]
+            BinProductⱽNotation.π₁ (TransportReind CBPV)
+              (computation-productⱽ B₁ B₂) ≡ [&π1]
           computation-π₁≡[&π1] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [&π1]))
+            (C.reind-∫≡ (Category.⋆IdR KIND _) _ ∙ C.≡in {pth = refl}
+              (IdLS [&π1]))
 
           computation-π₂≡[&π2] : ∀ {B₁ B₂} →
-            BinProductⱽNotation.π₂ CBPV (computation-productⱽ B₁ B₂) ≡ [&π2]
+            BinProductⱽNotation.π₂ (TransportReind CBPV)
+              (computation-productⱽ B₁ B₂) ≡ [&π2]
           computation-π₂≡[&π2] = C.rectifyOut {e' = refl}
-            (C.reind-filler⁻ (Category.⋆IdR KIND _) ∙ C.≡in {pth = refl} (IdLS [&π2]))
+            (C.reind-∫≡ (Category.⋆IdR KIND _) _ ∙ C.≡in {pth = refl}
+              (IdLS [&π2]))
 
         retᴰ : ∀ {A} → Dᴰ.Hom[ ı tt , [ret] ][ elim-F-obᴰ A , elim-F-obᴰ ([F] A) ]
-        retᴰ = CR.reind⟨_⟩
-          (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
+        retᴰ = CR.reind
+          (Cop.reind-∫≡ _ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
           (D .fst .snd .snd (elim-F-obᴰ _) .snd .fst .PshHom.N-ob _ Dᴰop.idᴰ)
 
         bindᴰ : ∀ {A B} (M : Tm _ A B)
@@ -363,26 +381,26 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           elim-F-homᴰ [ret] = retᴰ
           elim-F-homᴰ ([bind] M) = bindᴰ M (elim-F-homᴰ M)
           elim-F-homᴰ ([Fβ] M i) =
-            Fβᴰ CR.Cᴰ (MultCBPV .snd .snd) (D .fst .snd .snd) CR.chosenReind
-              (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
+            Fβᴰ (D .fst .fst) (MultCBPV .snd .snd) (D .fst .snd .snd)
+              (Cop.reind-∫≡ _ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
               M (λ i → ı tt , [Fβ] M i) (elim-F-homᴰ M) i
           elim-F-homᴰ ([Fη] K i) =
-            Fηᴰ CR.Cᴰ (MultCBPV .snd .snd) (D .fst .snd .snd) CR.chosenReind
-              (Cop.reind-filler⁻ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
+            Fηᴰ (D .fst .fst) (MultCBPV .snd .snd) (D .fst .snd .snd)
+              (Cop.reind-∫≡ _ _ ∙ Cop.≡in {pth = refl} (IdRS [ret]))
               K (λ i → Category.id KIND , [Fη] K i) (elim-F-homᴰ K) i
-          elim-F-homᴰ [force] = CR.reind⟨_⟩
-            (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} (IdLS [force]))
-            (forceᴰ CR.Cᴰ (MultCBPV .snd .fst) (D .fst .snd .fst))
+          elim-F-homᴰ [force] = CR.reind
+            (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} (IdLS [force]))
+            (forceᴰ (D .fst .fst) (MultCBPV .snd .fst) (D .fst .snd .fst))
           elim-F-homᴰ ([thunk] M) =
-            thunkᴰ CR.Cᴰ (MultCBPV .snd .fst) (D .fst .snd .fst) M
+            thunkᴰ (D .fst .fst) (MultCBPV .snd .fst) (D .fst .snd .fst) M
               (elim-F-homᴰ M)
           elim-F-homᴰ ([Uβ] M i) =
-            Uβᴰ CR.Cᴰ (MultCBPV .snd .fst) (D .fst .snd .fst) CR.chosenReind
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} (IdLS [force]))
+            Uβᴰ (D .fst .fst) (MultCBPV .snd .fst) (D .fst .snd .fst)
+              (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} (IdLS [force]))
               M (λ i → ı tt , [Uβ] M i) (elim-F-homᴰ M) i
           elim-F-homᴰ ([Uη] V i) =
-            Uηᴰ CR.Cᴰ (MultCBPV .snd .fst) (D .fst .snd .fst) CR.chosenReind
-              (C.reind-filler⁻ _ ∙ C.≡in {pth = refl} (IdLS [force]))
+            Uηᴰ (D .fst .fst) (MultCBPV .snd .fst) (D .fst .snd .fst)
+              (C.reind-∫≡ _ _ ∙ C.≡in {pth = refl} (IdLS [force]))
               V (λ i → Category.id KIND , [Uη] V i) (elim-F-homᴰ V) i
           elim-F-homᴰ [1I] = DA.value-terminal-introᴰ
           elim-F-homᴰ ([1η] V i) =
@@ -392,51 +410,51 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           elim-F-homᴰ ([×I] V₁ V₂) =
             DA.value-pairᴰ (elim-F-obᴰ _) (elim-F-obᴰ _)
               (elim-F-homᴰ V₁) (elim-F-homᴰ V₂)
-          elim-F-homᴰ [×π1] = CR.reind⟨_⟩
+          elim-F-homᴰ [×π1] = CR.reind
             (ΣPathP (refl , value-π₁≡[×π1]))
             (DA.value-πᴰ₁ (elim-F-obᴰ _) (elim-F-obᴰ _))
-          elim-F-homᴰ [×π2] = CR.reind⟨_⟩
+          elim-F-homᴰ [×π2] = CR.reind
             (ΣPathP (refl , value-π₂≡[×π2]))
             (DA.value-πᴰ₂ (elim-F-obᴰ _) (elim-F-obᴰ _))
           elim-F-homᴰ ([×β1] V₁ V₂ i) =
-            DA.value-×βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _) CR.chosenReind
+            DA.value-×βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-π₁≡[×π1]))
               (λ i → ı _ , [×β1] V₁ V₂ i)
               (elim-F-homᴰ V₁) (elim-F-homᴰ V₂) i
           elim-F-homᴰ ([×β2] V₁ V₂ i) =
-            DA.value-×βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _) CR.chosenReind
+            DA.value-×βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-π₂≡[×π2]))
               (λ i → ı _ , [×β2] V₁ V₂ i)
               (elim-F-homᴰ V₁) (elim-F-homᴰ V₂) i
           elim-F-homᴰ ([×η] M i) =
-            DA.value-×ηᴰ-on (elim-F-obᴰ _) (elim-F-obᴰ _) CR.chosenReind
+            DA.value-×ηᴰ-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               value-π₁≡[×π1] value-π₂≡[×π2]
               (λ i → ı _ , [×η] M i) (elim-F-homᴰ M) i
           elim-F-homᴰ [0E] = DA.value-initial-elimᴰ
           elim-F-homᴰ ([0η] M i) =
             DA.value-initial-ηᴰ-on
               (λ i → ı _ , [0η] M i) (elim-F-homᴰ M) i
-          elim-F-homᴰ [+I1] = CRop.reind⟨_⟩
+          elim-F-homᴰ [+I1] = CRop.reind
             (ΣPathP (refl , value-σ₁≡[+I1]))
             (DA.value-σᴰ₁ (elim-F-obᴰ _) (elim-F-obᴰ _))
-          elim-F-homᴰ [+I2] = CRop.reind⟨_⟩
+          elim-F-homᴰ [+I2] = CRop.reind
             (ΣPathP (refl , value-σ₂≡[+I2]))
             (DA.value-σᴰ₂ (elim-F-obᴰ _) (elim-F-obᴰ _))
           elim-F-homᴰ ([+E] f g) =
             DA.value-copairᴰ (elim-F-obᴰ _) (elim-F-obᴰ _)
               (elim-F-homᴰ f) (elim-F-homᴰ g)
           elim-F-homᴰ ([+β1] M₁ M₂ i) =
-            DA.value-+βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _) CRop.chosenReind
+            DA.value-+βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-σ₁≡[+I1]))
               (λ i → ı _ , [+β1] M₁ M₂ i)
               (elim-F-homᴰ M₁) (elim-F-homᴰ M₂) i
           elim-F-homᴰ ([+β2] M₁ M₂ i) =
-            DA.value-+βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _) CRop.chosenReind
+            DA.value-+βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , value-σ₂≡[+I2]))
               (λ i → ı _ , [+β2] M₁ M₂ i)
               (elim-F-homᴰ M₁) (elim-F-homᴰ M₂) i
           elim-F-homᴰ ([+η] M i) =
-            DA.value-+ηᴰ-on (elim-F-obᴰ _) (elim-F-obᴰ _) CRop.chosenReind
+            DA.value-+ηᴰ-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               value-σ₁≡[+I1] value-σ₂≡[+I2]
               (λ i → ı _ , [+η] M i) (elim-F-homᴰ M) i
           elim-F-homᴰ [⊤I] = DA.computation-terminal-introᴰ
@@ -447,24 +465,24 @@ module CBPV (BaseTy : Kind → Type ℓ) where
           elim-F-homᴰ ([&I] M₁ M₂) =
             DA.computation-pairᴰ (elim-F-obᴰ _) (elim-F-obᴰ _)
               (elim-F-homᴰ M₁) (elim-F-homᴰ M₂)
-          elim-F-homᴰ [&π1] = CR.reind⟨_⟩
+          elim-F-homᴰ [&π1] = CR.reind
             (ΣPathP (refl , computation-π₁≡[&π1]))
             (DA.computation-πᴰ₁ (elim-F-obᴰ _) (elim-F-obᴰ _))
-          elim-F-homᴰ [&π2] = CR.reind⟨_⟩
+          elim-F-homᴰ [&π2] = CR.reind
             (ΣPathP (refl , computation-π₂≡[&π2]))
             (DA.computation-πᴰ₂ (elim-F-obᴰ _) (elim-F-obᴰ _))
           elim-F-homᴰ ([&β1] M₁ M₂ i) =
-            DA.computation-×βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _) CR.chosenReind
+            DA.computation-×βᴰ₁-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , computation-π₁≡[&π1]))
               (λ i → ı _ , [&β1] M₁ M₂ i)
               (elim-F-homᴰ M₁) (elim-F-homᴰ M₂) i
           elim-F-homᴰ ([&β2] M₁ M₂ i) =
-            DA.computation-×βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _) CR.chosenReind
+            DA.computation-×βᴰ₂-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               (ΣPathP (refl , computation-π₂≡[&π2]))
               (λ i → ı _ , [&β2] M₁ M₂ i)
               (elim-F-homᴰ M₁) (elim-F-homᴰ M₂) i
           elim-F-homᴰ ([&η] M i) =
-            DA.computation-×ηᴰ-on (elim-F-obᴰ _) (elim-F-obᴰ _) CR.chosenReind
+            DA.computation-×ηᴰ-on (elim-F-obᴰ _) (elim-F-obᴰ _)
               computation-π₁≡[&π1] computation-π₂≡[&π2]
               (λ i → ı _ , [&η] M i) (elim-F-homᴰ M) i
 

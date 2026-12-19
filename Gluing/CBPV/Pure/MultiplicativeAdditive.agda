@@ -112,27 +112,27 @@ module EZ-Can where
 
   private
     [ret]' : Tm tt BoolTy ([F] BoolTy)
-    [ret]' = CartesianLiftNotation.πⱽ (CBPV ^opᴰ)
+    [ret]' = CartesianLiftNotation.πⱽ (TransportReind (CBPV ^opᴰ))
       (MultCBPV .snd .snd BoolTy)
 
     [ret]'≡ret : [ret]' ≡ [ret]
     [ret]'≡ret = cong snd
-      (Cop.reind-filler⁻ _
-      ∙ Cop.≡in {pth = refl} (IdRS [ret]))
+      (CBPV^op.reind-∫≡ _ _
+      ∙ CBPV^op.≡in {pth = refl} (IdRS [ret]))
 
   private
     value-σ₁≡[+I1] :
-      BinProductⱽNotation.π₁ (CBPV ^opᴰ)
+      BinProductⱽNotation.π₁ (ChosenReind^op (TransportReind CBPV))
         (value-coproductⱽ [1] [1]) ≡ [+I1]
     value-σ₁≡[+I1] = Cop.rectifyOut {e' = refl}
-      (Cop.reind-filler⁻ (Category.⋆IdR (KIND ^op) _)
+      (Cop.reind-∫≡ (Category.⋆IdR (KIND ^op) _) _
       ∙ Cop.≡in {pth = refl} (IdRS [+I1]))
 
     value-σ₂≡[+I2] :
-      BinProductⱽNotation.π₂ (CBPV ^opᴰ)
+      BinProductⱽNotation.π₂ (ChosenReind^op (TransportReind CBPV))
         (value-coproductⱽ [1] [1]) ≡ [+I2]
     value-σ₂≡[+I2] = Cop.rectifyOut {e' = refl}
-      (Cop.reind-filler⁻ (Category.⋆IdR (KIND ^op) _)
+      (Cop.reind-∫≡ (Category.⋆IdR (KIND ^op) _) _
       ∙ Cop.≡in {pth = refl} (IdRS [+I2]))
 
     canonicalBool : ∀ V → fiber (LR BoolTy .snd) V

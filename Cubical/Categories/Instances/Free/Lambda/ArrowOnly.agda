@@ -26,6 +26,10 @@ open import Cubical.Data.Sigma hiding (_×_)
 
 open import Cubical.HITs.SetQuotients as Quo hiding (elim)
 
+open import Cubical.Categories.Instances.Quotient using (QuotientCategory)
+import Cubical.Categories.Instances.Quotient as CatQuotient
+open import Cubical.Categories.Instances.Quotient.Descent
+
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.Instances.Sets
@@ -154,10 +158,10 @@ module Lambda⇒
   EXPONENTIALS A B .element = [app]
   EXPONENTIALS A B .universal Γ = isIsoToIsEquiv ( [λ] , ⇒β , (λ _ → sym $ ⇒η _))
 
-  module _ (Cᴰ : Categoryᴰ LAMBDA ℓCᴰ ℓCᴰ')
+  module _ (Cᴰ : ChosenReindCategoryᴰ LAMBDA ℓCᴰ ℓCᴰ')
     where
     private
-      module Cᴰ = Fibers Cᴰ
+      module Cᴰ = ChosenReindNotation Cᴰ
     module _
       (termᴰ : Terminalᴰ Cᴰ TERMINALCTX)
       (bpᴰ : ∀ {A} (Aᴰ : Cᴰ.ob[ x: A ]) → BinProductsWithᴰ Cᴰ (EXTENSION A) Aᴰ)
@@ -186,7 +190,8 @@ module Lambda⇒
         elimTm (seqAssoc M M₁ M₂ i) = Cᴰ.⋆Assocᴰ (elimTm M) (elimTm M₁) (elimTm M₂) i
         elimTm (seqIdL M i) = Cᴰ.⋆IdLᴰ (elimTm M) i
         elimTm (seqIdR M i) = Cᴰ.⋆IdRᴰ (elimTm M) i
-        elimTm (isSetTm M N p q i j) = isSetHomᴰ' Cᴰ (elimTm M) (elimTm N) (cong elimTm p) (cong elimTm q) i j
+        elimTm (isSetTm M N p q i j) = isSetHomᴰ' Cᴰ.Cᴰ (elimTm M) (elimTm N)
+          (cong elimTm p) (cong elimTm q) i j
         elimTm [] = termᴰ .snd .snd _ (elimCtx _) .isIsoOver.inv tt tt
         elimTm ([]η M i) = Cᴰ.rectify {e' = []η M} (termᴰ.ηᴰ (elimTm M)) i
         elimTm (γ ,x= M) = bpᴰ.introᴰ _ _ (elimTm γ , elimTm M)
@@ -201,46 +206,50 @@ module Lambda⇒
         elimTm (⇒η M i) = Cᴰ.rectify {e' = ⇒η M} (Cᴰ.≡out $ ⇒ᴰ.⇒ηᴰ _ _ (elimTm M)) i
         elimTm (gen f) = ı-const f
 
-        elim : GlobalSection Cᴰ
+        elim : GlobalSection Cᴰ.Cᴰ
         elim .F-obᴰ = elimCtx
         elim .F-homᴰ = elimTm
         elim .F-idᴰ = refl
         elim .F-seqᴰ = λ _ _ → refl
 
         module _ {D : Category ℓD ℓD'} {F : Functor LAMBDA D}
-          {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'} (πᴰ : Functorᴰ F Cᴰ Dᴰ) where
+          {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'} (πᴰ : Functorᴰ F Cᴰ.Cᴰ Dᴰ) where
           elimAlong : Section F Dᴰ
           elimAlong = compFunctorᴰGlobalSection πᴰ elim
 
-  module _ (D : CartesianCategory ℓD ℓD')
-    (F : Functor LAMBDA (D .CartesianCategory.C))
-    (F-× : ∀ A → preservesProvidedBinProductsWith F (EXTENSION A))
+  module LambdaMotive {ℓB ℓB'} {B : Category ℓB ℓB'} (ty : Ty → B .ob)
+    (term : Terminal' B) (ext : ∀ A → BinProductsWith B (ty A))
+    (exps : ∀ A A' → Exponential B (ty A) (ty A') (ext A))
+    (D : CartesianCategory ℓD ℓD')
+    (F : Functor B (D .CartesianCategory.C))
+    (F-× : ∀ A → preservesProvidedBinProductsWith F (ext A))
     (CCCⱽ : CartesianClosedCategoryⱽ D ℓCᴰ ℓCᴰ')
     where
     private
       module CCCⱽ = CartesianClosedCategoryⱽ CCCⱽ
+      module ext {A} Γ = BinProductNotation (ext A Γ)
     F*Cᴰ = reindexChosenReind CCCⱽ.chosenReindCᴰ F
     private
       module F*Cᴰ = ChosenReindNotation F*Cᴰ
 
-    F*Termᴰ : Terminalᴰ F*Cᴰ.Cᴰ TERMINALCTX
-    F*Termᴰ = Terminalⱽ→ᴰ F*Cᴰ.Cᴰ _
-      (TerminalsⱽReindex CCCⱽ.chosenReindCᴰ F CCCⱽ.termⱽ [])
+    F*Termᴰ : Terminalᴰ F*Cᴰ term
+    F*Termᴰ = Terminalⱽ→ᴰ F*Cᴰ _
+      (TerminalsⱽReindex CCCⱽ.chosenReindCᴰ F CCCⱽ.termⱽ _)
 
-    F*BPᴰ : {A : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: A) ])
-      → BinProductsWithᴰ F*Cᴰ.Cᴰ (EXTENSION A) Aᴰ
+    F*BPᴰ : {A : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (ty A) ])
+      → BinProductsWithᴰ F*Cᴰ (ext A) Aᴰ
     F*BPᴰ {A = A} Aᴰ Bᴰ = BinProductⱽ+π*→ᴰ F*Cᴰ _ Bᴰ Aᴰ
-      (reindexCartesianLift CCCⱽ.chosenReindCᴰ F wk  Bᴰ
-        (CCCⱽ.cartesianLifts Bᴰ _ (F-hom F wk)))
-      (reindexCartesianLift CCCⱽ.chosenReindCᴰ F var Aᴰ
-        (CCCⱽ.cartesianLifts Aᴰ _ (F-hom F var)))
+      (reindexCartesianLift CCCⱽ.chosenReindCᴰ F (ext.π₁ _) Bᴰ
+        (CCCⱽ.cartesianLifts Bᴰ _ (F-hom F (ext.π₁ _))))
+      (reindexCartesianLift CCCⱽ.chosenReindCᴰ F (ext.π₂ _) Aᴰ
+        (CCCⱽ.cartesianLifts Aᴰ _ (F-hom F (ext.π₂ _))))
       (BinProductsⱽReindex CCCⱽ.chosenReindCᴰ F CCCⱽ.bpⱽ _ _)
 
-    F*Expᴰ : {A B : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: A) ])
-      (Bᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: B) ]) →
-      Exponentialᴰ F*Cᴰ.Cᴰ (x: A , EXTENSION A)
-      (Aᴰ , F*BPᴰ Aᴰ) Bᴰ (EXPONENTIALS A B)
-    F*Expᴰ {A}{B} Aᴰ Bᴰ = ∀+Expⱽ+lifts⇒Expᴰ F*Cᴰ
+    F*Expᴰ : {A A' : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (ty A) ])
+      (Bᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (ty A') ]) →
+      Exponentialᴰ F*Cᴰ (ty A , ext A)
+      (Aᴰ , F*BPᴰ Aᴰ) Bᴰ (exps A A')
+    F*Expᴰ {A}{A'} Aᴰ Bᴰ = ∀+Expⱽ+lifts⇒Expᴰ F*Cᴰ
       (reindexCartesianLift CCCⱽ.chosenReindCᴰ _ _ _
         (CCCⱽ.cartesianLifts _ _ _))
       (isLRⱽObᴰReindex CCCⱽ.chosenReindCᴰ F _ (CCCⱽ.lrⱽ _))
@@ -251,18 +260,29 @@ module Lambda⇒
         (CCCⱽ.cartesianLifts _ _ _))
       (reflectsUniversalQuantifiers _ CCCⱽ.chosenReindCᴰ
         CCCⱽ.cartesianLifts
-        (EXTENSION A)
-        (λ c → D .CartesianCategory.bp (c , F-ob F (x: A))) (F-× A) _
+        (ext A)
+        (λ c → D .CartesianCategory.bp (c , F-ob F (ty A))) (F-× A) _
         (CCCⱽ.forallⱽ _))
+
+  module _ (D : CartesianCategory ℓD ℓD')
+    (F : Functor LAMBDA (D .CartesianCategory.C))
+    (F-× : ∀ A → preservesProvidedBinProductsWith F (EXTENSION A))
+    (CCCⱽ : CartesianClosedCategoryⱽ D ℓCᴰ ℓCᴰ')
+    where
+    private
+      module CCCⱽ = CartesianClosedCategoryⱽ CCCⱽ
+    open LambdaMotive x: TERMINALCTX EXTENSION EXPONENTIALS D F F-× CCCⱽ public
+    private
+      module F*Cᴰ = ChosenReindNotation F*Cᴰ
 
     elimLocal :
       (ıOb : (A : Base) → CCCⱽ.Cᴰ.ob[ F  .F-ob (x: (↑ A)) ])
       → ({A : Ty} (f : Constant A) →
         CCCⱽ.Cᴰ.Hom[ F-hom F (gen f) ][ F*Termᴰ .fst ,
-        elimOb F*Cᴰ.Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb A ])
+        elimOb F*Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb A ])
       → Section F CCCⱽ.Cᴰ
     elimLocal ıOb ıHom =
-      elimAlong F*Cᴰ.Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb ıHom
+      elimAlong F*Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ ıOb ıHom
         (π CCCⱽ.chosenReindCᴰ F)
 
 module Lambda⇒/≈
@@ -282,110 +302,180 @@ module Lambda⇒/≈
         → (γ ,x= M) ≈ (γ' ,x= M')
       ax : ∀ {A M N} → Axiom {A} M N → M ≈ N
 
-    LAMBDA/≈ : Category ℓ (ℓ-max (ℓ-max ℓ ℓ') ℓ'')
-    LAMBDA/≈ .ob = Ctx
-    LAMBDA/≈ .Hom[_,_] Δ Γ = Tm Δ Γ / _≈_
-    LAMBDA/≈ .id = [ idS ]
-    LAMBDA/≈ ._⋆_ = rec2 squash/ (λ γ M → [ seqS γ M ])
-      (λ γ γ' M γ≈γ' → eq/ (seqS γ M) (seqS γ' M) (⋆≈ γ≈γ' (refl≈ M)))
-      λ γ M M' M≈M' → eq/ _ _ (⋆≈ (refl≈ γ) M≈M')
-    LAMBDA/≈ .⋆IdL = elimProp (λ _ → squash/ _ _) (λ M → cong [_] (seqIdL M))
-    LAMBDA/≈ .⋆IdR = elimProp (λ _ → squash/ _ _) (λ M → cong [_] (seqIdR M))
-    LAMBDA/≈ .⋆Assoc = elimProp3 (λ _ _ _ → squash/ _ _) (λ δ γ M → cong [_] (seqAssoc δ γ M))
-    LAMBDA/≈ .isSetHom = squash/
+    ⋆≈' : ∀ {Δ Γ Θ} (γ γ' : Tm Δ Γ) → γ ≈ γ' → (M M' : Tm Γ Θ) → M ≈ M'
+      → seqS γ M ≈ seqS γ' M'
+    ⋆≈' _ _ p _ _ q = ⋆≈ p q
 
-    TERMINAL≈ : Terminal' LAMBDA/≈
-    TERMINAL≈ .vertex = []
-    TERMINAL≈ .element = tt
-    TERMINAL≈ .universal Γ = isIsoToIsEquiv
-      ( (λ z → [ [] ])
-      , ((λ _ → refl)
-      , Quo.elimProp (λ _ → squash/ _ _) λ M → cong [_] (sym ([]η M))))
-
-    EXTENSION≈ : ∀ A → BinProductsWith LAMBDA/≈ (x: A)
-    EXTENSION≈ A Γ .vertex = Γ ,x: A
-    EXTENSION≈ A Γ .element = [ wk ] , [ var ]
-    EXTENSION≈ A Γ .universal Δ = isIsoToIsEquiv
-      ( (uncurry (rec2 squash/ (λ γ M → [ γ ,x= M ])
-                 (λ γ γ' M γ≈γ' → eq/ _ _ (,x=≈ γ≈γ' (refl≈ M)))
-                 λ γ M M' M≈M' → eq/ _ _ (,x=≈ (refl≈ γ) M≈M')))
-      , uncurry (elimProp2 (λ _ _ → isSet× squash/ squash/ _ _) λ γ M → ≡-× (cong [_] wkβ) (cong [_] varβ))
-      , elimProp (λ _ → squash/ _ _) (λ γ,x=M → sym (cong [_] (,x=η γ,x=M)))
-      )
-
-    EXPONENTIALS≈ : ∀ A B → Exponential LAMBDA/≈ (x: A) (x: B) (EXTENSION≈ A)
-    EXPONENTIALS≈ A B .vertex = x: (A [⇒] B)
-    EXPONENTIALS≈ A B .element = [ [app] ]
-    EXPONENTIALS≈ A B .universal Γ = isIsoToIsEquiv
-      ( (rec squash/ (λ M → [ [λ] M ]) λ M M' M≈M' → eq/ _ _ ([λ]≈ M≈M'))
-      , elimProp (λ _ → squash/ _ _) (λ M → cong [_] (⇒β M))
-      , elimProp (λ _ → squash/ _ _) (λ M → cong [_] (sym (⇒η M))))
+    LAMBDA/≈ : Category ℓ (ℓ-max (ℓ-max ℓ ℓ') (ℓ-max ℓ (ℓ-max ℓ' ℓ'')))
+    LAMBDA/≈ = QuotientCategory LAMBDA _≈_ refl≈ ⋆≈'
 
     QuoFunctor : Functor LAMBDA LAMBDA/≈
-    QuoFunctor .F-ob Γ = Γ
-    QuoFunctor .F-hom = [_]
-    QuoFunctor .F-id = refl
-    QuoFunctor .F-seq δ γ = refl
+    QuoFunctor = CatQuotient.QuoFunctor LAMBDA _≈_ refl≈ ⋆≈'
 
-    module _ (Cᴰ : Categoryᴰ LAMBDA/≈ ℓCᴰ ℓCᴰ')
+    quoteTerminal : PshHet QuoFunctor UnitPsh UnitPsh
+    quoteTerminal .N-ob _ _ = tt
+    quoteTerminal .N-hom _ _ _ _ = refl
+
+    TERMINAL≈ : Terminal' LAMBDA/≈
+    TERMINAL≈ = quotientUniversalElement LAMBDA _≈_ refl≈ ⋆≈'
+      quoteTerminal (λ _ _ → Unit) (λ _ _ _ → refl)
+      (λ _ → isoToIsEquiv (iso _ (λ _ → [ tt ]) (λ _ → refl)
+        (elimProp (λ _ → squash/ _ _) (λ _ → refl))))
+      TERMINALCTX (λ _ _ _ → refl≈ [])
+
+    module _ (A : Ty) (Γ : Ctx) where
+      quoteExtension : PshHet QuoFunctor
+        (ProdWithAProf LAMBDA (x: A) ⟅ Γ ⟆)
+        (ProdWithAProf LAMBDA/≈ (x: A) ⟅ Γ ⟆)
+      quoteExtension .N-ob _ (γ , M) = [ γ ] , [ M ]
+      quoteExtension .N-hom _ _ _ _ = refl
+
+    EXTENSION≈ : ∀ A → BinProductsWith LAMBDA/≈ (x: A)
+    EXTENSION≈ A Γ = quotientUniversalElement LAMBDA _≈_ refl≈ ⋆≈'
+      (quoteExtension A Γ) (ProductRelation _≈_ _≈_ refl≈ refl≈)
+      (λ _ _ (r , s) → ≡-× (eq/ _ _ r) (eq/ _ _ s))
+      (λ _ → quotientProductIsEquiv _≈_ _≈_ refl≈ refl≈ _)
+      (EXTENSION A Γ) (λ _ _ (r , s) → ,x=≈ r s)
+
+    module _ (A B : Ty) where
+      quoteExponential : PshHet QuoFunctor
+        (((LAMBDA [-, x: A ]) , EXTENSION A) ⇒PshSmall (LAMBDA [-, x: B ]))
+        (((LAMBDA/≈ [-, x: A ]) , EXTENSION≈ A) ⇒PshSmall (LAMBDA/≈ [-, x: B ]))
+      quoteExponential .N-ob _ = [_]
+      quoteExponential .N-hom Δ Γ γ M = refl
+
+      EXPONENTIALS≈ : Exponential LAMBDA/≈ (x: A) (x: B) (EXTENSION≈ A)
+      EXPONENTIALS≈ = quotientUniversalElement LAMBDA _≈_ refl≈ ⋆≈'
+        quoteExponential _≈_ (λ _ _ → eq/ _ _)
+        (λ _ → isoToIsEquiv (iso _ (λ M → M)
+          (elimProp (λ _ → squash/ _ _) (λ _ → refl))
+          (elimProp (λ _ → squash/ _ _) (λ _ → refl))))
+        (EXPONENTIALS A B) (λ _ _ → [λ]≈)
+
+    module _ (Cᴰ : ChosenReindCategoryᴰ LAMBDA/≈ ℓCᴰ ℓCᴰ')
       where
       private
-        module Cᴰ = Fibers Cᴰ
+        module Cᴰ = ChosenReindNotation Cᴰ
       module _
         (termᴰ : Terminalᴰ Cᴰ TERMINAL≈)
-        (bpᴰ : ∀ {A} (Aᴰ : Cᴰ.ob[ x: A ]) → BinProductsWithᴰ Cᴰ (EXTENSION≈ A) Aᴰ)
+        (bpᴰ : ∀ {A} (Aᴰ : Cᴰ.ob[ x: A ])
+          → BinProductsWithᴰ Cᴰ (EXTENSION≈ A) Aᴰ)
         (⇒ᴰ : ∀ {A B} (Aᴰ : Cᴰ.ob[ x: A ])(Bᴰ : Cᴰ.ob[ x: B ])
-          → Exponentialᴰ Cᴰ (x: A , EXTENSION≈ A) (Aᴰ , bpᴰ Aᴰ) Bᴰ (EXPONENTIALS≈ A B))
+          → Exponentialᴰ Cᴰ (x: A , EXTENSION≈ A) (Aᴰ , bpᴰ Aᴰ) Bᴰ
+            (EXPONENTIALS≈ A B))
         (ı : (A : Base) → Cᴰ.ob[ x: (↑ A) ]) where
         private
           module termᴰ = UniversalElementᴰNotation Cᴰ _ _ termᴰ
-          module bpᴰ {Γ A}(Γᴰ : Cᴰ.ob[ Γ ])(Aᴰ : Cᴰ.ob[ x: A ]) = BinProductᴰNotation Cᴰ (EXTENSION≈ A Γ) (bpᴰ Aᴰ Γᴰ)
-          module ⇒ᴰ {A B} (Aᴰ : Cᴰ.ob[ x: A ])(Bᴰ : Cᴰ.ob[ x: B ]) = ExponentialᴰNotation (EXPONENTIALS≈ A B) (⇒ᴰ Aᴰ Bᴰ)
-          module EXTENSION {Γ : Ctx}{A : Ty} = BinProductNotation (EXTENSION A Γ)
+          module bpᴰ {Γ A}(Γᴰ : Cᴰ.ob[ Γ ])(Aᴰ : Cᴰ.ob[ x: A ]) =
+            BinProductᴰNotation Cᴰ (EXTENSION≈ A Γ) (bpᴰ Aᴰ Γᴰ)
+          module ⇒ᴰ {A B} (Aᴰ : Cᴰ.ob[ x: A ])(Bᴰ : Cᴰ.ob[ x: B ]) =
+            ExponentialᴰNotation (EXPONENTIALS≈ A B) (⇒ᴰ Aᴰ Bᴰ)
 
-          module reindexCᴰ = EqReindexProperties Cᴰ QuoFunctor Eq.refl (λ _ _ → Eq.refl)
-          Quo*Cᴰ = reindexCᴰ.reindex
-          module Quo*Cᴰ = Fibers Quo*Cᴰ
-        -- TODO: because QuoFunctor strictly preserves extension and exponentials,
-        -- the TERMINALᴰ, BPᴰ and EXPᴰ can all be reindexed to be over LAMBDA, and we can thus define an eliminator into Quo*Cᴰ
-          Quo*termᴰ : Terminalᴰ Quo*Cᴰ TERMINALCTX
-          Quo*termᴰ = reindexCᴰ.reflectsTerminalᴰ (TERMINAL≈ .universal) termᴰ
+        elimCtx≈ : ∀ Γ → Cᴰ.ob[ Γ ]
+        elimOb≈ : ∀ A → Cᴰ.ob[ x: A ]
+        elimCtx≈ [] = termᴰ .fst
+        elimCtx≈ (x: A) = elimOb≈ A
+        elimCtx≈ (Γ ,x: A) = bpᴰ (elimOb≈ A) (elimCtx≈ Γ) .fst
 
-          --
-          Quo*bpᴰ : {A : Ty} (Aᴰ : Quo*Cᴰ.ob[ x: A ]) → BinProductsWithᴰ Quo*Cᴰ (EXTENSION A) Aᴰ
-          Quo*bpᴰ {A} Aᴰ {B} Bᴰ = reindexCᴰ.reflectsBPᴰ (EXTENSION A B) (EXTENSION≈ A B .universal) (bpᴰ Aᴰ Bᴰ)
+        elimOb≈ (↑ X) = ı X
+        elimOb≈ (A [⇒] B) = ⇒ᴰ (elimOb≈ A) (elimOb≈ B) .fst
 
-          -- Quo*⇒ᴰ : {A B : Ty} (Aᴰ : Quo*Cᴰ.ob[ x: A ]) (Bᴰ : Quo*Cᴰ.ob[ x: B ])
-          --   → Exponentialᴰ Quo*Cᴰ (x: A , EXTENSION A) (Aᴰ , Quo*bpᴰ Aᴰ) Bᴰ (EXPONENTIALS A B)
-          -- Quo*⇒ᴰ {A} {B} Aᴰ Bᴰ .fst = ⇒ᴰ Aᴰ Bᴰ .fst
-          -- Quo*⇒ᴰ {A} {B} Aᴰ Bᴰ .snd .fst = ⇒ᴰ Aᴰ Bᴰ .snd .fst
-          -- Quo*⇒ᴰ {A} {B} Aᴰ Bᴰ .snd .snd Γ Γᴰ .isIsoOver.inv a x = ⇒ᴰ.λᴰ Aᴰ Bᴰ x
-          -- Quo*⇒ᴰ {A} {B} Aᴰ Bᴰ .snd .snd Γ Γᴰ .isIsoOver.rightInv b q = Quo*Cᴰ.rectifyOut
-          --   {!!}
-          -- Quo*⇒ᴰ {A} {B} Aᴰ Bᴰ .snd .snd Γ Γᴰ .isIsoOver.leftInv = {!!}
-          -- -- Quo*⇒ᴰ Aᴰ Bᴰ = ?
-          -- -- --   = ⇒ᴰ Aᴰ Bᴰ .fst
-          -- -- -- Quo*⇒ᴰ Aᴰ Bᴰ .snd .fst = ⇒ᴰ Aᴰ Bᴰ .snd .fst
-          -- -- -- Quo*⇒ᴰ Aᴰ Bᴰ .snd .snd Γ Γᴰ .isIsoOver.inv a = ⇒ᴰ.λᴰ Aᴰ Bᴰ
-          -- -- -- Quo*⇒ᴰ Aᴰ Bᴰ .snd .snd Γ Γᴰ .isIsoOver.rightInv = {!!}
-          -- -- -- Quo*⇒ᴰ Aᴰ Bᴰ .snd .snd Γ Γᴰ .isIsoOver.leftInv = {!!}
-          -- -- module _ (ı-const : {A : Ty} (f : Constant A) → Quo*Cᴰ.Hom[ gen f ][ termᴰ .fst , elimOb Quo*Cᴰ Quo*termᴰ Quo*bpᴰ Quo*⇒ᴰ ı A ])-- need to get an interpretation of the constants here
-          -- --   where
+        module _
+          (ı-const : ∀ {A} (f : Constant A)
+            → Cᴰ.Hom[ [ gen f ] ][ elimCtx≈ [] , elimCtx≈ (x: A) ])
+          where
+          elimTm≈ : ∀ {Δ Γ} (M : Tm Δ Γ)
+            → Cᴰ.Hom[ [ M ] ][ elimCtx≈ Δ , elimCtx≈ Γ ]
+          elimTm≈ idS = Cᴰ.idᴰ
+          elimTm≈ (seqS M N) = elimTm≈ M Cᴰ.⋆ᴰ elimTm≈ N
+          elimTm≈ (seqAssoc M M₁ M₂ i) =
+            Cᴰ.rectify {e' = cong [_] (seqAssoc M M₁ M₂)}
+            (Cᴰ.⋆Assocᴰ (elimTm≈ M) (elimTm≈ M₁) (elimTm≈ M₂)) i
+          elimTm≈ (seqIdL M i) = Cᴰ.rectify {e' = cong [_] (seqIdL M)}
+            (Cᴰ.⋆IdLᴰ (elimTm≈ M)) i
+          elimTm≈ (seqIdR M i) = Cᴰ.rectify {e' = cong [_] (seqIdR M)}
+            (Cᴰ.⋆IdRᴰ (elimTm≈ M)) i
+          elimTm≈ (isSetTm M N p q i j) =
+            isSet→SquareP (λ i j → Cᴰ.isSetHomᴰ {f = [ isSetTm M N p q i j ]})
+              (cong elimTm≈ p) (cong elimTm≈ q) refl refl i j
+          elimTm≈ [] = termᴰ .snd .snd _ (elimCtx≈ _) .isIsoOver.inv tt tt
+          elimTm≈ ([]η M i) = Cᴰ.rectify {e' = cong [_] ([]η M)}
+            (termᴰ.ηᴰ (elimTm≈ M)) i
+          elimTm≈ (γ ,x= M) = bpᴰ.introᴰ _ _ (elimTm≈ γ , elimTm≈ M)
+          elimTm≈ wk = bpᴰ.πᴰ₁ _ _
+          elimTm≈ var = bpᴰ.πᴰ₂ _ _
+          elimTm≈ (wkβ i) = Cᴰ.rectify {e' = cong [_] wkβ}
+            (bpᴰ.×βᴰ₁ _ _ (elimTm≈ _) (elimTm≈ _)) i
+          elimTm≈ (varβ i) = Cᴰ.rectify {e' = cong [_] varβ}
+            (bpᴰ.×βᴰ₂ _ _ (elimTm≈ _) (elimTm≈ _)) i
+          elimTm≈ (,x=η M i) = Cᴰ.rectify {e' = cong [_] (,x=η M)}
+            (bpᴰ.×ηᴰ (elimCtx≈ _) (elimOb≈ _) (elimTm≈ M)) i
+          elimTm≈ [app] = ⇒ᴰ.appᴰ (elimOb≈ _) (elimOb≈ _)
+          elimTm≈ ([λ] M) = ⇒ᴰ.λᴰ _ _ (elimTm≈ M)
+          elimTm≈ (⇒β M i) = Cᴰ.rectify {e' = cong [_] (⇒β M)}
+            (Cᴰ.≡out $ ⇒ᴰ.⇒βᴰ _ _ (elimTm≈ M)) i
+          elimTm≈ (⇒η M i) = Cᴰ.rectify {e' = cong [_] (⇒η M)}
+            (Cᴰ.≡out $ ⇒ᴰ.⇒ηᴰ _ _ (elimTm≈ M)) i
+          elimTm≈ (gen f) = ı-const f
 
-          -- --   unQuoElim : GlobalSection Quo*Cᴰ
-          -- --   unQuoElim = elim Quo*Cᴰ Quo*termᴰ Quo*bpᴰ Quo*⇒ᴰ ı ı-const
+          module _
+            (ı-ax : ∀ {A M N} (r : Axiom {A} M N)
+              → elimTm≈ M Cᴰ.≡[ eq/ M N (ax r) ] elimTm≈ N)
+            where
+            respects≈ : ∀ {Δ Γ} (M N : Tm Δ Γ) (r : M ≈ N)
+              → elimTm≈ M Cᴰ.≡[ eq/ M N r ] elimTm≈ N
+            respects≈ M .M (refl≈ .M) = Cᴰ.rectify {e = refl} refl
+            respects≈ _ _ (⋆≈ {γ = γ} {γ'} {M} {M'} r s) =
+              Cᴰ.rectify {e = λ i → eq/ γ γ' r i ⋆⟨ LAMBDA/≈ ⟩ eq/ M M' s i}
+                (λ i → respects≈ γ γ' r i Cᴰ.⋆ᴰ respects≈ M M' s i)
+            respects≈ _ _ ([λ]≈ {M = M} {M'} r) =
+              Cᴰ.rectify {e = λ i → ⇒≈.lda (eq/ M M' r i)}
+                (λ i → ⇒ᴰ.λᴰ _ _ (respects≈ M M' r i))
+              where module ⇒≈ = ExponentialNotation _ (EXPONENTIALS≈ _ _)
+            respects≈ _ _ (,x=≈ {γ = γ} {γ'} {M} {M'} r s) =
+              Cᴰ.rectify {e = λ i → ext≈._,p_ (eq/ γ γ' r i) (eq/ M M' s i)}
+                (λ i → bpᴰ.introᴰ _ _ (respects≈ γ γ' r i , respects≈ M M' s i))
+              where module ext≈ = BinProductNotation (EXTENSION≈ _ _)
+            respects≈ M N (ax r) = ı-ax r
 
-          -- --   module _ (ı-ax : ∀ {A M N} → (eq : Axiom {A} M N) → unQuoElim .F-homᴰ M Cᴰ.≡[ eq/ M N (ax eq) ] unQuoElim .F-homᴰ N) where
-          -- --     elimQuoHomᴰ : ∀ {Γ A} (M N : Tm Γ A) (M≈N : M ≈ N) → unQuoElim .F-homᴰ M Cᴰ.∫≡ unQuoElim .F-homᴰ N
-          -- --     elimQuoHomᴰ M N (refl≈ γ) = refl
-          -- --     elimQuoHomᴰ _ _ (⋆≈ M≈N M'≈N') = Cᴰ.⟨ elimQuoHomᴰ _ _ M≈N ⟩⋆⟨ elimQuoHomᴰ _ _ M'≈N' ⟩
-          -- --     elimQuoHomᴰ M N ([λ]≈ M≈N) = ⇒ᴰ.cong-λᴰ _ _ (elimQuoHomᴰ _ _ M≈N)
-          -- --     elimQuoHomᴰ M N (,x=≈ γ≈γ' M≈M') = bpᴰ.cong-introᴰ _ _ (ΣPathPᴰ (elimQuoHomᴰ _ _ γ≈γ') (elimQuoHomᴰ _ _ M≈M'))
-          -- --     elimQuoHomᴰ M N (ax x) = Cᴰ.≡in (ı-ax x)
+            elim≈ : GlobalSection Cᴰ.Cᴰ
+            elim≈ .F-obᴰ = elimCtx≈
+            elim≈ .F-homᴰ = Quo.elim (λ _ → Cᴰ.isSetHomᴰ) elimTm≈ respects≈
+            elim≈ .F-idᴰ = refl
+            elim≈ .F-seqᴰ = Quo.elimProp2
+              (λ _ _ → isOfHLevelPathP' 1 Cᴰ.isSetHomᴰ _ _) λ _ _ → refl
 
-          -- --     elimQuo : GlobalSection Cᴰ
-          -- --     elimQuo .F-obᴰ = elimCtx Quo*Cᴰ Quo*termᴰ Quo*bpᴰ Quo*⇒ᴰ ı
-          -- --     elimQuo .F-homᴰ = Quo.elim (λ _ → Cᴰ.isSetHomᴰ) (unQuoElim .F-homᴰ) λ M N M≈N → Cᴰ.rectifyOut $ elimQuoHomᴰ M N M≈N
-          -- --     elimQuo .F-idᴰ = refl
-          -- --     elimQuo .F-seqᴰ = Quo.elimProp2 (λ γ≈ M≈ → Cᴰ.isSetHomᴰ _ _) $ λ γ M → refl
+    module _ (D : CartesianCategory ℓD ℓD')
+      (F : Functor LAMBDA/≈ (D .CartesianCategory.C))
+      (F-× : ∀ A → preservesProvidedBinProductsWith F (EXTENSION≈ A))
+      (CCCⱽ : CartesianClosedCategoryⱽ D ℓCᴰ ℓCᴰ')
+      where
+      module Motive = LambdaMotive x: TERMINAL≈ EXTENSION≈ EXPONENTIALS≈
+        D F F-× CCCⱽ
+      private
+        module CCCⱽ = CartesianClosedCategoryⱽ CCCⱽ
+        module F*Cᴰ = ChosenReindNotation Motive.F*Cᴰ
 
+      module _ (ıOb : (A : Base) → CCCⱽ.Cᴰ.ob[ F .F-ob (x: (↑ A)) ]) where
+        elimTy≈ : ∀ A → CCCⱽ.Cᴰ.ob[ F .F-ob (x: A) ]
+        elimTy≈ =
+          elimOb≈ Motive.F*Cᴰ Motive.F*Termᴰ Motive.F*BPᴰ Motive.F*Expᴰ ıOb
+
+        ConstantHom : ∀ {A} → Constant A → Type _
+        ConstantHom {A} f = CCCⱽ.Cᴰ.Hom[ F-hom F [ gen f ] ][
+          Motive.F*Termᴰ .fst , elimTy≈ A ]
+
+      module _ (ıOb : (A : Base) → CCCⱽ.Cᴰ.ob[ F .F-ob (x: (↑ A)) ])
+        (ıHom : {A : Ty} (f : Constant A) → ConstantHom ıOb f)
+        where
+        unquotiented : ∀ {Δ Γ} (M : Tm Δ Γ) → _
+        unquotiented = elimTm≈ Motive.F*Cᴰ Motive.F*Termᴰ Motive.F*BPᴰ
+          Motive.F*Expᴰ ıOb ıHom
+
+        elimLocal≈ :
+          (∀ {A M N} (r : Axiom {A} M N)
+            → unquotiented M F*Cᴰ.≡[ eq/ M N (ax r) ] unquotiented N)
+          → Section F CCCⱽ.Cᴰ
+        elimLocal≈ ıAx = compFunctorᴰGlobalSection (π CCCⱽ.chosenReindCᴰ F)
+          (elim≈ Motive.F*Cᴰ Motive.F*Termᴰ Motive.F*BPᴰ Motive.F*Expᴰ ıOb ıHom
+            ıAx)

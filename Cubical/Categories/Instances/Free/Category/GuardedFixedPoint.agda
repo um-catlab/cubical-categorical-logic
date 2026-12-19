@@ -28,6 +28,7 @@ open import Cubical.Categories.Presheaf.Representable
 open import Cubical.Categories.Presheaf.Morphism.Alt
 
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More
 open import Cubical.Categories.Displayed.FixedPoint
@@ -115,10 +116,11 @@ guarded-fixed-points : ∀ {B} (M : Exp B B) → fixed-point EXP [1] ([δ] EXP.�
 guarded-fixed-points M .fst = [fix] M
 guarded-fixed-points M .snd = [fix]-gfix M
 
-module _ (Cᴰ : Categoryᴰ EXP ℓCᴰ ℓCᴰ') (1ᴰ : Terminalᴰ Cᴰ [1]-TERMINAL)
+module _ (Cᴰ : ChosenReindCategoryᴰ EXP ℓCᴰ ℓCᴰ')
+  (1ᴰ : Terminalᴰ Cᴰ [1]-TERMINAL)
   where
   private
-    module Cᴰ = Fibers Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
     module 1ᴰ = TerminalᴰNotation Cᴰ {term = [1]-TERMINAL} 1ᴰ
 
   -- this is all just a bunch of one-off compatibility lemmas for now
@@ -154,7 +156,8 @@ module _ (Cᴰ : Categoryᴰ EXP ℓCᴰ ℓCᴰ') (1ᴰ : Terminalᴰ Cᴰ [1]-
       elimHom (⋆ₑIdL M i) = Cᴰ.⋆IdLᴰ (elimHom M) i
       elimHom (⋆ₑIdR M i) = Cᴰ.⋆IdRᴰ (elimHom M) i
       elimHom (⋆ₑAssoc M M₁ M₂ i) = Cᴰ.⋆Assocᴰ (elimHom M) (elimHom M₁) (elimHom M₂) i
-      elimHom (isSetExp M M₁ x y i i₁) = isSetHomᴰ' Cᴰ (elimHom M) (elimHom M₁) (λ i → elimHom (x i)) ((λ i → elimHom (y i))) i i₁
+      elimHom (isSetExp M M₁ x y i i₁) = isSetHomᴰ' Cᴰ.Cᴰ (elimHom M)
+        (elimHom M₁) (λ i → elimHom (x i)) ((λ i → elimHom (y i))) i i₁
       elimHom []ₑ = 1ᴰ.introᴰ _
       elimHom (1ηₑ {M = M} i) = Cᴰ.rectify {e' = 1ηₑ} (1ᴰ.ηᴰ (elimHom M)) i
       elimHom [tru] = [truᴰ]
@@ -165,7 +168,7 @@ module _ (Cᴰ : Categoryᴰ EXP ℓCᴰ ℓCᴰ') (1ᴰ : Terminalᴰ Cᴰ [1]-
       elimHom ([fix] M) = fixᴰ (elimHom M) .fst
       elimHom ([fix]-gfix M i) = fixᴰ (elimHom M) .snd i
 
-      elim : GlobalSection Cᴰ
+      elim : GlobalSection Cᴰ.Cᴰ
       elim .Section.F-obᴰ = elimOb
       elim .Section.F-homᴰ = elimHom
       elim .Section.F-idᴰ = refl

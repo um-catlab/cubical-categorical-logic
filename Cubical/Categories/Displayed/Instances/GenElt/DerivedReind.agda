@@ -23,7 +23,8 @@ private
 module _ (C : Category ℓC ℓC') where
   private
     module GENELTReind = ChosenReindNotation (GENELTReind C)
-    module CommaIdId = ChosenReindNotation (∫CᴰslReind (CommaReind (Id {C = C}) (Id {C = C})))
+    module CommaIdId = ChosenReindNotation
+      (∫CᴰslReind (CommaReind (Id {C = C}) (Id {C = C})))
 
   _ : ∀ {x} → CommaIdId.ob[ x ] ≡ GENELTReind.ob[ x ]
   _ = refl
@@ -34,18 +35,19 @@ module _ (C : Category ℓC ℓC') where
 
   _ : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
     (φ : CommaIdId.Hom[ f ][ a , b ])
-    → CommaIdId.reind⟨ e ⟩ φ ≡ GENELTReind.reind⟨ e ⟩ φ
+    → CommaIdId.reind e φ ≡ GENELTReind.reind e φ
   _ = λ e φ → refl
 
   private
-    module ArrowLeg = ChosenReindNotation (∫CᴰslReind (GraphReind (CommaRelator {C = C} Id Id)))
+    module ArrowLeg = ChosenReindNotation
+      (∫CᴰslReind (GraphReind (CommaRelator {C = C} Id Id)))
 
   _ : ArrowLeg.Cᴰ ≡ GENELT C
   _ = refl
 
   _ : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
     (φ : ArrowLeg.Hom[ f ][ a , b ])
-    → ArrowLeg.reind⟨ e ⟩ φ ≡ GENELTReind.reind⟨ e ⟩ φ
+    → ArrowLeg.reind e φ ≡ GENELTReind.reind e φ
   _ = λ e φ → refl
 
 module _ {C : Category ℓC ℓC'} (D : Category ℓD ℓD')
@@ -58,11 +60,11 @@ module _ {C : Category ℓC ℓC'} (D : Category ℓD ℓD')
 
   _ : ∀ {F G : Functor C D} {α β : NatTrans F G} {Fᴰ Gᴰ} (e : α ≡ β)
     (αᴰ : FUNCTORᴰGENELT.Hom[ α ][ Fᴰ , Gᴰ ]) {c} (cᴰ : Categoryᴰ.ob[ Cᴰ ] c)
-    → FUNCTORᴰGENELT.reind⟨ e ⟩ αᴰ .N-obᴰ cᴰ .fst ≡ αᴰ .N-obᴰ cᴰ .fst
+    → FUNCTORᴰGENELT.reind e αᴰ .N-obᴰ cᴰ .fst ≡ αᴰ .N-obᴰ cᴰ .fst
   _ = λ e αᴰ cᴰ → refl
 
   _ : ∀ {x y} {f g : D [ x , y ]} {a b} (e : f ≡ g)
     (φ : GENELT².Hom[ f ][ a , b ])
-    → (GENELT².reind⟨ e ⟩ φ .fst .fst , GENELT².reind⟨ e ⟩ φ .snd .fst)
+    → (GENELT².reind e φ .fst .fst , GENELT².reind e φ .snd .fst)
       ≡ (φ .fst .fst , φ .snd .fst)
   _ = λ e φ → refl

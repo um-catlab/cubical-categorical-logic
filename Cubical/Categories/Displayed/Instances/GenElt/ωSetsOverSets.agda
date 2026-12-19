@@ -103,7 +103,7 @@ module _ (ℓ : Level) where
 
   _ : ∀ {X Y} {h h' : ⟨ X ⟩ → ⟨ Y ⟩} {a : ωSETOverSET.ob[ X ]}
     {b : ωSETOverSET.ob[ Y ]} (e : h ≡ h') (φ : ωSETOverSET.Hom[ h ][ a , b ])
-    → ωSETOverSET.reind⟨ e ⟩ φ
+    → ωSETOverSET.reind e φ
       ≡ (φ .fst , φ .snd ∙ cong (λ h z → h (a .snd z)) e)
   _ = λ e φ → refl
 
@@ -131,8 +131,10 @@ module _ (ℓ : Level) where
     {a : ωSETOverSET.ob[ X ]} {b : ωSETOverSET.ob[ Y ]}
     {c : ωSETOverSET.ob[ Z ]}
     (φ : ωSETOverSET.Hom[ f ][ a , b ]) (ψ : ωSETOverSET.Hom[ g ][ b , c ])
-    → ωSETᴰArrow._⋆ᴰ_ {x = X} {y = Y} {z = Z} {f = f} {g = g} {xᴰ = a} {yᴰ = b} {zᴰ = c} φ ψ .fst
-      ≡ ωSETOverSET._⋆ᴰ_ {x = X} {y = Y} {z = Z} {f = f} {g = g} {xᴰ = a} {yᴰ = b} {zᴰ = c} φ ψ .fst
+    → ωSETᴰArrow._⋆ᴰ_ {x = X} {y = Y} {z = Z} {f = f} {g = g}
+        {xᴰ = a} {yᴰ = b} {zᴰ = c} φ ψ .fst
+      ≡ ωSETOverSET._⋆ᴰ_ {x = X} {y = Y} {z = Z} {f = f} {g = g}
+        {xᴰ = a} {yᴰ = b} {zᴰ = c} φ ψ .fst
   _ = λ φ ψ → refl
 
 module _ {ℓ : Level} where
@@ -158,12 +160,14 @@ module _ {ℓ : Level} where
 
   Ev₀⊣Δ : NaturalBijection._⊣_ (Ev₀ ℓ) ΔSET
   Ev₀⊣Δ .NaturalBijection._⊣_.adjIso {X} {S} .fun α =
-    (λ n z → α (π^ (X .fst) n z)) , λ n z z' e → cong (λ w → α (π^ (X .fst) n w)) e
+    (λ n z → α (π^ (X .fst) n z)) ,
+    λ n z z' e → cong (λ w → α (π^ (X .fst) n w)) e
   Ev₀⊣Δ .NaturalBijection._⊣_.adjIso .inv k = k .fst 0
   Ev₀⊣Δ .NaturalBijection._⊣_.adjIso {X} {S} .sec k = ωHom≡ {Y = ΔSET ⟅ S ⟆}
     (funExt λ n → funExt λ z → ωHom-π^ k n z ∙ π^-Δ n _)
   Ev₀⊣Δ .NaturalBijection._⊣_.adjIso .ret α = refl
-  Ev₀⊣Δ .NaturalBijection._⊣_.adjNatInD {d' = S'} f k = ωHom≡ {Y = ΔSET ⟅ S' ⟆} refl
+  Ev₀⊣Δ .NaturalBijection._⊣_.adjNatInD {d' = S'} f k =
+    ωHom≡ {Y = ΔSET ⟅ S' ⟆} refl
   Ev₀⊣Δ .NaturalBijection._⊣_.adjNatInC g h = refl
 
 module _ {ℓ : Level} {B : Category ℓB ℓB'} (G : Functor B (SET ℓ)) where
@@ -225,14 +229,14 @@ module _ {ℓ : Level} {B : Category ℓB ℓB'} (G : Functor B (SET ℓ)) where
       (funExt λ { zero → φ .snd
                 ; (suc n) → funExt λ z → φ .fst .snd n z _ refl })
 
-  TerminalsⱽωSETOver : Terminalsⱽ ωSETOver.Cᴰ
+  TerminalsⱽωSETOver : Terminalsⱽ (ωSETOver ℓ G)
   TerminalsⱽωSETOver = TerminalsⱽComma (Ev₀ ℓ) G Ev₀⊣Δ
 
   _ : ∀ X → TerminalsⱽωSETOver X .fst
     ≡ ((Δ ⟨ G ⟅ X ⟆ ⟩ , λ _ → (G ⟅ X ⟆) .snd) , λ x → x)
   _ = λ X → refl
 
-  isFibrationωSETOver : isFibration ωSETOver.Cᴰ
+  isFibrationωSETOver : isFibration (ωSETOver ℓ G)
   isFibrationωSETOver = isFibrationComma (Ev₀ ℓ) G Ev₀⊣Δ PullbacksωSET
 
   CartesianCategoryⱽωSETOver : CartesianCategoryⱽ B (ℓ-suc ℓ) ℓ
@@ -246,11 +250,8 @@ module _ {ℓ : Level} {B : Category ℓB ℓB'} (G : Functor B (SET ℓ)) where
           a .snd x ≡ b .snd y)
   _ = λ a b → refl
 
-  private
-    module ωSETOverFibers = Fibers ωSETOver.Cᴰ
-
-  module _ {X : B.ob} {a : ωSETOverFibers.ob[ X ]}
-    (f : ωSETOverFibers.v[ X ] [ ▷ωSETOverOb a , a ]) where
+  module _ {X : B.ob} {a : ωSETOver.ob[ X ]}
+    (f : ωSETOver.v[ X ] [ ▷ωSETOverOb a , a ]) where
     private
       A = a .fst .fst
 
@@ -261,28 +262,24 @@ module _ {ℓ : Level} {B : Category ℓB ℓB'} (G : Functor B (SET ℓ)) where
       gfixωSETOver-it zero x = f .fst .fst zero x
       gfixωSETOver-it (suc n) x = f .fst .fst (suc n) (gfixωSETOver-it n x)
 
-      gfixωSETOver-nat : ∀ n x → A .snd n (gfixωSETOver-it (suc n) x) ≡ gfixωSETOver-it n x
+      gfixωSETOver-nat : ∀ n x
+        → A .snd n (gfixωSETOver-it (suc n) x) ≡ gfixωSETOver-it n x
       gfixωSETOver-nat zero x = f .fst .snd zero _ _ (f₀ x)
-      gfixωSETOver-nat (suc n) x = f .fst .snd (suc n) _ _ (gfixωSETOver-nat n x)
+      gfixωSETOver-nat (suc n) x =
+        f .fst .snd (suc n) _ _ (gfixωSETOver-nat n x)
 
-      gfixωSETOver : ωSETOverFibers.v[ X ] [ TerminalsⱽωSETOver X .fst , a ]
+      gfixωSETOver : ωSETOver.v[ X ] [ TerminalsⱽωSETOver X .fst , a ]
       gfixωSETOver .fst .fst = gfixωSETOver-it
-      gfixωSETOver .fst .snd n x x' e = gfixωSETOver-nat n x ∙ cong (gfixωSETOver-it n) e
+      gfixωSETOver .fst .snd n x x' e =
+        gfixωSETOver-nat n x ∙ cong (gfixωSETOver-it n) e
       gfixωSETOver .snd = f .snd
 
-    guarded-fixed-pointsⱽωSETOver : fixed-pointⱽ ωSETOver.Cᴰ X
+    guarded-fixed-pointsⱽωSETOver : fixed-pointⱽ (ωSETOver ℓ G) X
       (TerminalsⱽωSETOver X .fst)
-      (nextωSETOverHom a ωSETOverFibers.⋆ⱽ f)
+      (nextωSETOverHom a ωSETOver.⋆ⱽ f)
     guarded-fixed-pointsⱽωSETOver .fst = gfixωSETOver
     guarded-fixed-pointsⱽωSETOver .snd = ωSETOver≡ ℓ G refl
-      ( cong fst (∫CᴰslGraph-reind-fst (CommaRelator (Ev₀ ℓ) G)
-          {a = TerminalsⱽωSETOver X .fst} {b = a} _
-          (gfixωSETOver ωSETOverFibers.⋆ᴰ
-            (nextωSETOverHom a ωSETOverFibers.⋆ⱽ f)))
-      ∙ cong (λ k n x → k .fst n (gfixωSETOver-it n x))
-          (∫CᴰslGraph-reind-fst (CommaRelator (Ev₀ ℓ) G) {a = a} {b = a} _
-            (nextωSETOverHom a ωSETOverFibers.⋆ᴰ f))
-      ∙ funExt λ { zero → funExt λ x →
+      ( funExt λ { zero → funExt λ x →
                      cong (f .fst .fst zero) (f₀ x)
                  ; (suc n) → funExt λ x →
                      cong (f .fst .fst (suc n)) (gfixωSETOver-nat n x) })

@@ -70,9 +70,10 @@ private
 
 module _ {C : Category ℓC ℓC'} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'}{ℓP}{ℓPᴰ} where
   PSHᴰTerminalsⱽ : Terminalsⱽ (PRESHEAFᴰ Cᴰ ℓP ℓPᴰ)
-  PSHᴰTerminalsⱽ P = UEⱽ→Reprⱽ UnitⱽPsh PSHIdR termⱽ
+  PSHᴰTerminalsⱽ P = UEⱽ→Reprⱽ 1ⱽ PSHIdR termⱽ
     where
-      termⱽ : UEⱽ UnitⱽPsh PSHIdR
+      1ⱽ = UnitⱽPsh (PRESHEAFᴰ Cᴰ ℓP ℓPᴰ) (PRESHEAF C ℓP [-, P ])
+      termⱽ : UEⱽ 1ⱽ PSHIdR
       termⱽ .UEⱽ.v = Unit*Psh
       termⱽ .UEⱽ.e = tt
       termⱽ .UEⱽ.universal .isPshIsoEq.nIso (R , Rᴰ , α) .fst tt =

@@ -11,6 +11,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Instances.Fiber
 open import Cubical.Categories.Limits.Pullback.Alt
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Functor
 open import Cubical.Categories.Displayed.Functor.More using (Idᴰ)
 open import Cubical.Categories.Displayed.NaturalTransformation
@@ -32,7 +33,7 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) (▷ : Functor C C)
   (next : NatTrans Id ▷) where
   private
     module C = Category C
-    module GenElt = Fibers (GENELT C)
+    module GenElt = ChosenReindNotation (GENELTReind C)
     module L {A B : C.ob} (p : C [ A , B ]) =
       PullbackNotation (pb (▷ ⟪ p ⟫) (next .N-ob B))
 
@@ -106,19 +107,15 @@ module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) (▷ : Functor C C)
   module _ {B} {a : GenElt.ob[ B ]} (f : GenElt.v[ B ] [ ▷GENELT a , a ])
     (s : GenElt.v[ B ] [ TerminalsⱽGENELT B .fst , a ])
     (fixed : s .fst C.⋆ (nextGENELTHom a .fst C.⋆ f .fst) ≡ s .fst) where
-    fixed-pointⱽGENELT : fixed-pointⱽ (GENELT C) B
+    fixed-pointⱽGENELT : fixed-pointⱽ (GENELTReind C) B
       (TerminalsⱽGENELT B .fst) (nextGENELTHom a GenElt.⋆ⱽ f)
     fixed-pointⱽGENELT .fst = s
     fixed-pointⱽGENELT .snd = GENELT≡ C refl
-      ( GENELT-reind-fst C (C.⋆IdL C.id)
-          (s GenElt.⋆ᴰ (nextGENELTHom a GenElt.⋆ⱽ f))
-      ∙ cong (s .fst C.⋆_)
-          (GENELT-reind-fst C (C.⋆IdL C.id) (nextGENELTHom a GenElt.⋆ᴰ f))
-      ∙ fixed)
+      fixed
 
   module _ (gfp : ∀ {B} {a : GenElt.ob[ B ]}
     (f : GenElt.v[ B ] [ ▷GENELT a , a ])
-    → fixed-pointⱽ (GENELT C) B (TerminalsⱽGENELT B .fst)
+    → fixed-pointⱽ (GENELTReind C) B (TerminalsⱽGENELT B .fst)
         (nextGENELTHom a GenElt.⋆ⱽ f)) where
     GuardedLogicGENELT : GuardedLogic C (ℓ-max ℓC ℓC') (ℓ-max ℓC' ℓC')
     GuardedLogicGENELT .GuardedLogic.chosenReindCᴰ = GENELTReind C

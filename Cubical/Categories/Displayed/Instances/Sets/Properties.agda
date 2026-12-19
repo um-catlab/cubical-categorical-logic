@@ -72,9 +72,9 @@ module _ {ℓ ℓ'} where
     (Xᴰ : SETᴰ.ob[ X ]) →
     (Y : hSet ℓ) →
     (f : ⟨ Y ⟩ → ⟨ X ⟩) →
-    UniversalElementⱽ' (SETᴰ ℓ ℓ') Y
+    UniversalElementⱽ' (TransportReind (SETᴰ ℓ ℓ')) Y
       (reindPshᴰNatTrans (yoRec ((SET ℓ) [-, X ]) f)
-      ((SETᴰ ℓ ℓ') [-][-, Xᴰ ]))
+      ((TransportReind (SETᴰ ℓ ℓ')) [-][-, Xᴰ ]))
   isFibrationSETᴰueⱽ {X = X} Xᴰ Y f .vertexⱽ y = Xᴰ (f y)
   isFibrationSETᴰueⱽ {X = X} Xᴰ Y f .elementⱽ = λ _ z → z
   isFibrationSETᴰueⱽ {X = X} Xᴰ Y f .universalⱽ (Z , Zᴰ , g) .fst =
@@ -91,29 +91,31 @@ module _ {ℓ ℓ'} where
     SETᴰ.rectifyOut {a = Z}{b = X} {aᴰ = Zᴰ}{bᴰ = Xᴰ} $
       SETᴰ.reind-filler⁻ {a = Z}{b = X}{aᴰ = Zᴰ}{bᴰ = Xᴰ} _
 
-  isFibrationSETᴰ : isFibration (SETᴰ ℓ ℓ')
+  isFibrationSETᴰ : isFibration (TransportReind (SETᴰ ℓ ℓ'))
   isFibrationSETᴰ Xᴰ Y f = REPRⱽ (isFibrationSETᴰueⱽ Xᴰ Y f)
 
   private
-    module isFibrationSETᴰ = FibrationNotation (SETᴰ ℓ ℓ') isFibrationSETᴰ
+    module isFibrationSETᴰ =
+      FibrationNotation (TransportReind (SETᴰ ℓ ℓ')) isFibrationSETᴰ
 
   TerminalsⱽSETᴰueⱽ :
     (X : hSet ℓ) →
-    UniversalElementⱽ' (SETᴰ ℓ ℓ') X UnitPshᴰ
+    UniversalElementⱽ' (TransportReind (SETᴰ ℓ ℓ')) X UnitPshᴰ
   TerminalsⱽSETᴰueⱽ X .vertexⱽ _ = Unit* , isSetUnit*
   TerminalsⱽSETᴰueⱽ X .elementⱽ = tt
   TerminalsⱽSETᴰueⱽ X .universalⱽ (A , Aᴰ , f) .fst _ _ _ = tt*
   TerminalsⱽSETᴰueⱽ X .universalⱽ (A , Aᴰ , f) .snd .fst = λ _ → refl
   TerminalsⱽSETᴰueⱽ X .universalⱽ (A , Aᴰ , f) .snd .snd = λ _ → refl
 
-  TerminalsⱽSETᴰ : Terminalsⱽ (SETᴰ ℓ ℓ')
+  TerminalsⱽSETᴰ : Terminalsⱽ (TransportReind (SETᴰ ℓ ℓ'))
   TerminalsⱽSETᴰ X = REPRⱽ (TerminalsⱽSETᴰueⱽ X)
 
   BinProductsⱽSETᴰueⱽ :
     {X : hSet ℓ} →
     (Xᴰ Yᴰ : SETᴰ.ob[ X ]) →
-    UniversalElementⱽ' (SETᴰ ℓ ℓ') X
-      ((SETᴰ ℓ ℓ' [-][-, Xᴰ ]) ×Psh (SETᴰ ℓ ℓ' [-][-, Yᴰ ]))
+    UniversalElementⱽ' (TransportReind (SETᴰ ℓ ℓ')) X
+      ((TransportReind (SETᴰ ℓ ℓ') [-][-, Xᴰ ])
+        ×Psh (TransportReind (SETᴰ ℓ ℓ') [-][-, Yᴰ ]))
   BinProductsⱽSETᴰueⱽ Xᴰ Yᴰ .vertexⱽ x = _ , isSet× (Xᴰ x .snd) (Yᴰ x .snd)
   BinProductsⱽSETᴰueⱽ Xᴰ Yᴰ .elementⱽ = (λ x z → z .fst) , (λ x z → z .snd)
   BinProductsⱽSETᴰueⱽ Xᴰ Yᴰ .universalⱽ x .fst = λ z x₁ z₁ → z .fst x₁ z₁ , z .snd x₁ z₁
@@ -130,7 +132,7 @@ module _ {ℓ ℓ'} where
         funExt₂⁻ (SETᴰ.rectifyOut {a = Z}{b = X}{aᴰ = Zᴰ}{bᴰ = Yᴰ}{e' = refl} $
                     SETᴰ.reind-filler⁻ {a = Z}{b = X}{aᴰ = Zᴰ}{bᴰ = Yᴰ} _) z zᴰ)
 
-  BinProductsⱽSETᴰ : BinProductsⱽ (SETᴰ ℓ ℓ')
+  BinProductsⱽSETᴰ : BinProductsⱽ (TransportReind (SETᴰ ℓ ℓ'))
   BinProductsⱽSETᴰ Xᴰ Yᴰ = REPRⱽ (BinProductsⱽSETᴰueⱽ Xᴰ Yᴰ)
 
   open CartesianCategoryⱽ
@@ -140,9 +142,10 @@ module _ {ℓ ℓ'} where
   SETᴰCCⱽ .bpⱽ = BinProductsⱽSETᴰ
   SETᴰCCⱽ .cartesianLifts = isFibrationSETᴰ
 
-  AllLRⱽSETᴰ : AllLRⱽ (SETᴰ ℓ ℓ')
+  AllLRⱽSETᴰ : AllLRⱽ (TransportReind (SETᴰ ℓ ℓ'))
   AllLRⱽSETᴰ =
-    BinProductsⱽ+Fibration→AllLRⱽ (SETᴰ ℓ ℓ') BinProductsⱽSETᴰ isFibrationSETᴰ
+    BinProductsⱽ+Fibration→AllLRⱽ (TransportReind (SETᴰ ℓ ℓ')) BinProductsⱽSETᴰ
+      isFibrationSETᴰ
 
   -- NOTE: Here and below have not yet been fixed subject to making reind opaque
   -- The fixes to the first path in ExponentialsⱽSETᴰ are somewhat scaffolded but
@@ -152,8 +155,8 @@ module _ {ℓ ℓ'} where
   -- ExponentialsⱽSETᴰueⱽ :
   --   {X : hSet ℓ} →
   --   (Xᴰ Yᴰ : SETᴰ.ob[ X ]) →
-  --   UniversalElementⱽ' (SETᴰ ℓ ℓ') X
-  --     (LRⱽObᴰ→LRⱽ (SETᴰ ℓ ℓ')
+  --   UniversalElementⱽ' (TransportReind (SETᴰ ℓ ℓ')) X
+  --     (LRⱽObᴰ→LRⱽ (TransportReind (SETᴰ ℓ ℓ'))
   --       (Xᴰ , AllLRⱽSETᴰ Xᴰ) ⇒ⱽPshSmall (SETᴰ ℓ ℓ' ⟨ X ⟩[-][-, Yᴰ ]))
   -- ExponentialsⱽSETᴰueⱽ Xᴰ Yᴰ .vertexⱽ x = (⟨ Xᴰ x ⟩ → ⟨ Yᴰ x ⟩) , isSet→ (Yᴰ x .snd)
   -- ExponentialsⱽSETᴰueⱽ Xᴰ Yᴰ .elementⱽ = λ x z → z .fst (z .snd)
@@ -190,7 +193,7 @@ module _ {ℓ ℓ'} where
   --     uTy = (z : ⟨ Z ⟩) → (⟨ Zᴰ z ⟩ × ⟨ Xᴰ (g z) ⟩) → ⟨ Zᴰ z ⟩ × ⟨ g*Xᴰ z ⟩
   -- ExponentialsⱽSETᴰueⱽ Xᴰ Yᴰ .universalⱽ (Z , Zᴰ , _) .snd .snd = {!!}
 
-  -- ExponentialsⱽSETᴰ : Exponentialsⱽ (SETᴰ ℓ ℓ') AllLRⱽSETᴰ
+  -- ExponentialsⱽSETᴰ : Exponentialsⱽ (TransportReind (SETᴰ ℓ ℓ')) AllLRⱽSETᴰ
   -- ExponentialsⱽSETᴰ Xᴰ Yᴰ = REPRⱽ (ExponentialsⱽSETᴰueⱽ Xᴰ Yᴰ)
 
 -- -- -- -- --     UniversalQuantifierSETᴰ :

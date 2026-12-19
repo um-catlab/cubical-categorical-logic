@@ -6,6 +6,7 @@ open import Cubical.Foundations.Prelude
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
+open import Cubical.Categories.Instances.TotalCategory using (∫C)
 
 open import Cubical.Categories.Displayed.Base
 open import Cubical.Categories.Displayed.Functor
@@ -23,5 +24,5 @@ module _ {C : Category ℓ ℓ'} {V : Category ℓ ℓ'}
   {Cᴰ : Categoryᴰ C ℓᴰ ℓᴰ'} {Vᴰ : Categoryᴰ V ℓᴰ ℓᴰ'}
   (Uᴰ : Functorᴰ U Cᴰ Vᴰ) where
 
-  U→CBPVᴰ : CBPVCatᴰ (U→CBPV U) ℓᴰ ℓᴰ'
+  U→CBPVᴰ : Categoryᴰ (∫C (U→CBPV U)) ℓᴰ ℓᴰ'
   U→CBPVᴰ = Prof→CBPVᴰ (YOᴰ ∘Fᴰ Uᴰ)

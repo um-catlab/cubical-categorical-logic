@@ -29,6 +29,7 @@ open import Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Limits.CartesianV'
+open import Cubical.Categories.Displayed.HLevels.ChosenReind
 
 private
   variable
@@ -38,21 +39,22 @@ open UniversalElement
 open CartesianCategoryᴰ
 
 module _ (C : Category ℓC ℓC') (P : C .Category.ob → Type ℓP) where
-  private Pᴰ = PropertyOver C P
+  private Pᴰ = PropertyOverReind C P
 
   PropertyOverTerminalᴰ : (term : Terminal' C)
     → P (term .vertex)
     → Terminalᴰ Pᴰ term
   PropertyOverTerminalᴰ term p =
     hasContrHoms+propValuedPshᴰ→UEᴰ Pᴰ (hasContrHomsPropertyOver C P)
-      {Pᴰ = UnitPshᴰ {P = UnitPsh}} (λ _ → isPropUnit) term {vᴰ = p} _
+      (TerminalᴰSpec Pᴰ) (λ _ → isPropUnit) term {vᴰ = p} _
 
   PropertyOverBinProductsᴰ : (bp : BinProducts C)
     → (∀ {A B} → P A → P B → P (bp (A , B) .vertex))
     → BinProductsᴰ Pᴰ bp
   PropertyOverBinProductsᴰ bp p× {A = A} {B = B} pA pB =
     hasContrHoms+propValuedPshᴰ→UEᴰ Pᴰ (hasContrHomsPropertyOver C P)
-      {Pᴰ =  _×ᴰPshStrict_ {P = C [-, A ]} {Q = C [-, B ]} (Pᴰ [-][-, pA ]) (Pᴰ [-][-, pB ])}
+      (_×ᴰPshStrict_ {P = C [-, A ]} {Q = C [-, B ]}
+        (Pᴰ [-][-, pA ]) (Pᴰ [-][-, pB ]))
       (λ _ → isProp× isPropUnit isPropUnit)
       (bp (A , B))
       {vᴰ = p× pA pB}
@@ -65,6 +67,6 @@ module _ {CC : CartesianCategory ℓC ℓC'} where
     → P (term .vertex)
     → (∀ {A B} → P A → P B → P (bp (A , B) .vertex))
     → CartesianCategoryᴰ CC ℓP ℓ-zero
-  CartesianPropertyOver P p⊤ p× .Cᴰ = PropertyOver C P
+  CartesianPropertyOver P p⊤ p× .chosenReindCᴰ = PropertyOverReind C P
   CartesianPropertyOver P p⊤ p× .termᴰ = PropertyOverTerminalᴰ C P term p⊤
   CartesianPropertyOver P p⊤ p× .bpᴰ = PropertyOverBinProductsᴰ C P bp p×

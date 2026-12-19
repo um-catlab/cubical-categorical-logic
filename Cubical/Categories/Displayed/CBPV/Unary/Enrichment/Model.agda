@@ -61,7 +61,7 @@ module _ {C : CBPVCat ℓ ℓ'} (T : Theory ℓO ℓA ℓE ℓEA)
   (Cᴰ : CBPVCatᴰ C ℓᴰ ℓᴰ') where
   open Theory T
   private module C = Fibers C
-  private module Cᴰ = Fibers Cᴰ
+  private module Cᴰ = ChosenReindNotation Cᴰ
 
   ModelEnrichmentᴰ : Type _
   ModelEnrichmentᴰ =
@@ -108,14 +108,13 @@ module _
   (CModel : ModelEnrichment C T) (DModel : ModelEnrichment D T)
   (FModel : PreservesModelEnrichment T F CModel DModel)
   (Dᴰ : ChosenReindCategoryᴰ (∫C D) ℓCᴰ ℓCᴰ')
-  (DᴰModel : ModelEnrichmentᴰ T DModel (ChosenReindCategoryᴰ.Cᴰ Dᴰ))
+  (DᴰModel : ModelEnrichmentᴰ T DModel Dᴰ)
   where
   open Theory T
   private
     module C = Fibers C
     module D = Fibers D
-    module CR = ChosenReindNotation Dᴰ
-    module Dᴰ = Fibers CR.Cᴰ
+    module Dᴰ = ChosenReindNotation Dᴰ
     module F = Functorᴰ F
 
     module F*Cᴰ = ChosenReindNotation (reindexChosenReind Dᴰ (∫F F))
@@ -131,7 +130,7 @@ module _
       (Aᴰ : Dᴰ.ob[ _ , A ]) (Bᴰ : Dᴰ.ob[ _ , B ])
       → Modelᴰ (ModelEnrichmentModel D T DModel A B) ℓCᴰ'
     DᴰModelAt Aᴰ Bᴰ .fst M =
-      Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ] , Categoryᴰ.isSetHomᴰ CR.Cᴰ
+      Dᴰ.Hom[ _ , M ][ Aᴰ , Bᴰ ] , Categoryᴰ.isSetHomᴰ Dᴰ.Cᴰ
     DᴰModelAt Aᴰ Bᴰ .snd = DᴰModel .fst Aᴰ Bᴰ
 
     PulledModel : ∀ {A : C.ob[ 𝒱 ]} {B : C.ob[ 𝒞 ]}
@@ -224,7 +223,7 @@ module _
 
   ModelEnrichmentᴰReindex :
     ModelEnrichmentᴰ T CModel
-      (reindexChosenReind Dᴰ (∫F F) .ChosenReindCategoryᴰ.Cᴰ)
+      (reindexChosenReind Dᴰ (∫F F))
   ModelEnrichmentᴰReindex .fst = ModelEffᴰReindex
   ModelEnrichmentᴰReindex .snd .fst {B = B} {V = V} Vᴰ =
     reindexHomoᴰ

@@ -46,6 +46,7 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Eq.Base
 
 import Cubical.Categories.Displayed.Presheaf.Base as Curried
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Eq.Base
+open import Cubical.Categories.Displayed.ChosenReind using (TransportReind)
 import Cubical.Categories.Displayed.Presheaf.Uncurried.Base as Path
 import Cubical.Categories.Displayed.Presheaf.Uncurried.Representable as Path
 private
@@ -79,12 +80,15 @@ module _ {C : Category ℓC ℓC'} (P : Presheaf C ℓP) (Cᴰ : Categoryᴰ C �
 module _ {C : Category ℓC ℓC'} {x} {Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'} where
   private
     module Cᴰ = Fibers Cᴰ
-  Representable≅ : ∀ {xᴰ} → Path.PshIsoⱽ (EqPresheafᴰ→PathPresheafᴰ (C [-, x ]) Cᴰ (Cᴰ [-][-, xᴰ ])) (Cᴰ Path.[-][-, xᴰ ])
+  Representable≅ : ∀ {xᴰ} → Path.PshIsoⱽ
+    (EqPresheafᴰ→PathPresheafᴰ (C [-, x ]) Cᴰ (Cᴰ [-][-, xᴰ ]))
+      (TransportReind Cᴰ Path.[-][-, xᴰ ])
   Representable≅ .PshIso.trans .PshHom.N-ob = λ c z → z
   Representable≅ .PshIso.trans .PshHom.N-hom c c' (γ , γᴰ , tri) δᴰ = Cᴰ.rectifyOut $
     (Cᴰ.reind-revealed-filler⁻ _ ∙ Cᴰ.reind-revealed-filler⁻ _) ∙ Cᴰ.reind-filler _
   Representable≅ .PshIso.nIso x = IsoToIsIso idIso
 
-  EqReprⱽ→PathReprⱽ : (Pⱽ : Presheafⱽ x Cᴰ ℓPᴰ) → Reprⱽ Pⱽ → Path.Representableⱽ Cᴰ x (EqPresheafᴰ→PathPresheafᴰ (C [-, x ]) Cᴰ Pⱽ)
+  EqReprⱽ→PathReprⱽ : (Pⱽ : Presheafⱽ x Cᴰ ℓPᴰ) → Reprⱽ Pⱽ → Path.Representableⱽ
+    (TransportReind Cᴰ) x (EqPresheafᴰ→PathPresheafᴰ (C [-, x ]) Cᴰ Pⱽ)
   EqReprⱽ→PathReprⱽ Pⱽ reprⱽ .fst = reprⱽ .fst
   EqReprⱽ→PathReprⱽ Pⱽ reprⱽ .snd = Path.invPshIsoⱽ Representable≅ Path.⋆PshIsoⱽ EqPshIsoⱽ→PathPshIsoⱽ (C [-, x ]) Cᴰ (reprⱽ .snd)

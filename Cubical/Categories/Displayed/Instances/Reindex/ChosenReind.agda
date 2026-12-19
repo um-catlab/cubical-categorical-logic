@@ -38,9 +38,9 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
   reindexChosenReind .ChosenReindCategoryᴰ.Cᴰ .Hom[_][_,_] f a b =
     Dᴰ.Hom[ F ⟪ f ⟫ ][ a , b ]
   reindexChosenReind .ChosenReindCategoryᴰ.Cᴰ .idᴰ =
-    Dᴰ.reind⟨ sym (F .F-id) ⟩ Dᴰ.idᴰ
+    Dᴰ.reind (sym (F .F-id)) Dᴰ.idᴰ
   reindexChosenReind .ChosenReindCategoryᴰ.Cᴰ ._⋆ᴰ_ {f = f} {g = g} fᴰ gᴰ =
-    Dᴰ.reind⟨ sym (F .F-seq f g) ⟩ (fᴰ Dᴰ.⋆ᴰ gᴰ)
+    Dᴰ.reind (sym (F .F-seq f g)) (fᴰ Dᴰ.⋆ᴰ gᴰ)
   reindexChosenReind .ChosenReindCategoryᴰ.Cᴰ .⋆IdLᴰ fᴰ = Dᴰ.rectifyOut
     (Dᴰ.reind-∫≡ _ _ ∙ Dᴰ.⟨ Dᴰ.reind-∫≡ _ _ ⟩⋆⟨ refl ⟩ ∙ Dᴰ.⋆IdL (_ , fᴰ))
   reindexChosenReind .ChosenReindCategoryᴰ.Cᴰ .⋆IdRᴰ fᴰ = Dᴰ.rectifyOut

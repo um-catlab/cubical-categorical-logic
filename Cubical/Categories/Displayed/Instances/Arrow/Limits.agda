@@ -89,7 +89,7 @@ module _ (D : Category ℓD ℓD') where
   module _ (∫wkterm : Terminal' (∫C (weaken D D))) where
     private
       module ∫wk⊤ = TerminalNotation ∫wkterm
-    Iso∫wkTerminalᴰ : Terminalᴰ (Iso∫wk D) ∫wkterm
+    Iso∫wkTerminalᴰ : Terminalᴰ (TransportReind (Iso∫wk D)) ∫wkterm
     Iso∫wkTerminalᴰ .fst =
       ∫wk⊤.!t {a = ∫wk⊤.𝟙 .snd , ∫wk⊤.𝟙 .fst} .snd ,
       isiso (∫wk⊤.!t {a = ∫wk⊤.𝟙 .snd , ∫wk⊤.𝟙 .fst} .fst)
@@ -111,7 +111,7 @@ module _ (D : Category ℓD ℓD') where
     private
       module bp = BinProductsNotation bp
 
-    Iso∫wkBinProductsᴰ : BinProductsᴰ (Iso∫wk D) (bp×bp bp bp)
+    Iso∫wkBinProductsᴰ : BinProductsᴰ (TransportReind (Iso∫wk D)) (bp×bp bp bp)
     Iso∫wkBinProductsᴰ {A = (a , c)}{B = (b , d)} f g =
       ×Iso D bp f g ,
       ((sym c×b.×β₁
@@ -128,7 +128,7 @@ module _ (D : Category ℓD ℓD') where
       module c×d = BinProductNotation (bp (c , d))
       module c×b = BinProductNotation (bp (c , b))
 
-      isUniv : isUniversalᴰ (Iso∫wk D) _ _ (bp×bp bp bp _) _
+      isUniv : isUniversalᴰ (TransportReind (Iso∫wk D)) _ _ (bp×bp bp bp _) _
       isUniv Γ Γᴰ .inv _ ((sq₁ , _) , (sq₂ , _)) .fst =
         c×d.,p-extensionality
           (D.⋆Assoc _ _ _
@@ -166,7 +166,8 @@ module _ (D : Category ℓD ℓD') where
       --   isUniv
       --   where
 
-      --   isUniv : isUniversalᴰ (Iso∫wk D) _ _ (exp×exp bp bp exp exp _ _) _
+      --   isUniv : isUniversalᴰ (TransportReind (Iso∫wk D)) _ _
+      --     (exp×exp bp bp exp exp _ _) _
       --   isUniv Γ Γᴰ .inv _ (pᴰ , _) .fst = {!1!}
       --   isUniv Γ Γᴰ .inv _ _ .snd = tt
       --   isUniv Γ Γᴰ .rightInv _ _ =
@@ -189,10 +190,11 @@ module _ (D : Category ℓD ℓD') where
     bcp×bcp x .element = bcp×bcp' x .element
     bcp×bcp x .universal = bcp×bcp' x .universal
 
-    Iso∫wkBinCoProductsᴰ' : BinProductsᴰ (Iso∫wk (D ^op)) bcp×bcp'
+    Iso∫wkBinCoProductsᴰ' : BinProductsᴰ (TransportReind (Iso∫wk (D ^op)))
+      bcp×bcp'
     Iso∫wkBinCoProductsᴰ' = Iso∫wkBinProductsᴰ (D ^op) bcp
 
-    Iso∫wkBinCoProductsᴰ : BinCoProductsᴰ (Iso∫wk D) bcp×bcp
+    Iso∫wkBinCoProductsᴰ : BinCoProductsᴰ (TransportReind (Iso∫wk D)) bcp×bcp
     Iso∫wkBinCoProductsᴰ x y =
       (isobcpᴰ .fst .fst , isiso (isobcpᴰ .fst .snd .inv)
                                  (isobcpᴰ .fst .snd .ret)
@@ -226,13 +228,13 @@ module _ (D : Category ℓD ℓD') where
     init×init' : Terminal' (∫C (weaken (D ^op) (D ^op)))
     init×init' = term×term (D ^op) init
 
-    Iso∫wkInitialᴰ' : Terminalᴰ (Iso∫wk (D ^op)) init×init'
+    Iso∫wkInitialᴰ' : Terminalᴰ (TransportReind (Iso∫wk (D ^op))) init×init'
     Iso∫wkInitialᴰ' = Iso∫wkTerminalᴰ (D ^op) init×init'
 
     private
       module ⊥D = TerminalNotation init
 
-    Iso∫wkInitialᴰ : Initialᴰ (Iso∫wk D) (init×init init init)
+    Iso∫wkInitialᴰ : Initialᴰ (TransportReind (Iso∫wk D)) (init×init init init)
     Iso∫wkInitialᴰ =
       (Iso∫wkInitialᴰ' .fst .fst , isiso (Iso∫wkInitialᴰ' .fst .snd .inv)
                                          (Iso∫wkInitialᴰ' .fst .snd .ret)
@@ -280,6 +282,7 @@ module IsoCommaStructure {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
 
     -- OIC This needs to parameterize the terminal in the base
     -- rather than fixing one
-    IsoCommaTerminalᴰ : Terminalᴰ IsoCommaᴰΔ termC
+    IsoCommaTerminalᴰ :
+      Terminalᴰ (reindexChosenReind (TransportReind (Iso∫wk D)) FG) termC
     IsoCommaTerminalᴰ = ReindexTerminalᴰ UnitPsh UnitPsh FG termC FG-1
       (TransportReind (Iso∫wk D)) (Iso∫wkTerminalᴰ D)

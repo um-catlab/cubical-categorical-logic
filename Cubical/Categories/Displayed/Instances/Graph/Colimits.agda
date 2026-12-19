@@ -22,6 +22,7 @@ open import Cubical.Categories.Presheaf.Representable.More
 open import Cubical.Categories.Limits.Terminal.More
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Displayed.Base
+open import Cubical.Categories.Displayed.ChosenReind
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.Base
 open import Cubical.Categories.Displayed.Presheaf.Uncurried.UniversalProperties
 open import Cubical.Categories.Displayed.Instances.Graph.Base using (Graph)
@@ -41,7 +42,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
   private
     module C = Category C
     module D = Category D
-    module Graphsl = Fibers (∫Cᴰsl (Graph R))
+    module Graphsl = ChosenReindNotation (∫CᴰslGraphReind R)
 
     L-seq : ∀ {a b e d₀} (f : C [ a , b ]) (f' : C [ b , e ])
       (x : ⟨ R ⟅ e , d₀ ⟆b ⟩)
@@ -63,7 +64,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       ¡-η : ∀ {Z} (h : C [ init.vertex , Z ]) → ¡ Z ≡ h
       ¡-η {Z} h = init.intro≡ refl
 
-    Initialsⱽ∫CᴰslGraph : Initialsⱽ (∫Cᴰsl (Graph R))
+    Initialsⱽ∫CᴰslGraph : Initialsⱽ (∫CᴰslGraphReind R)
     Initialsⱽ∫CᴰslGraph x .fst = init.vertex , initContr x .fst
     Initialsⱽ∫CᴰslGraph x .snd .trans .N-ob _ _ = tt
     Initialsⱽ∫CᴰslGraph x .snd .trans .N-hom _ _ _ _ = refl
@@ -75,7 +76,8 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
 
   module _ {x} (a b : Graphsl.ob[ x ])
     (cpab : BinCoProduct C (a .fst , b .fst))
-    (preserves : ∀ d → isEquiv {B = ⟨ R ⟅ a .fst , d ⟆b ⟩ × ⟨ R ⟅ b .fst , d ⟆b ⟩}
+    (preserves : ∀ d
+      → isEquiv {B = ⟨ R ⟅ a .fst , d ⟆b ⟩ × ⟨ R ⟅ b .fst , d ⟆b ⟩}
       (λ r → (R ⟪ cpab .element .fst ⟫l) r , (R ⟪ cpab .element .snd ⟫l) r))
     where
     private
@@ -83,10 +85,12 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       ι₁ = cpab .element .fst
       ι₂ = cpab .element .snd
 
-      split : ∀ d → ⟨ R ⟅ cp.vertex , d ⟆b ⟩ ≃ (⟨ R ⟅ a .fst , d ⟆b ⟩ × ⟨ R ⟅ b .fst , d ⟆b ⟩)
+      split : ∀ d → ⟨ R ⟅ cp.vertex , d ⟆b ⟩
+        ≃ (⟨ R ⟅ a .fst , d ⟆b ⟩ × ⟨ R ⟅ b .fst , d ⟆b ⟩)
       split d = _ , preserves d
 
-      split-inj : ∀ d {r r'} → equivFun (split d) r ≡ equivFun (split d) r' → r ≡ r'
+      split-inj : ∀ d {r r'}
+        → equivFun (split d) r ≡ equivFun (split d) r' → r ≡ r'
       split-inj d {r} {r'} p =
         sym (retEq (split d) r) ∙ cong (invEq (split d)) p ∙ retEq (split d) r'
 
@@ -103,11 +107,13 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
       isos (Γ , c , k) .fun h .fst .fst = ι₁ C.⋆ h .fst
       isos (Γ , c , k) .fun h .fst .snd =
         L-seq ι₁ (h .fst) (c .snd) ∙ cong (R ⟪ ι₁ ⟫l) (h .snd)
-        ∙ RL-commute ι₁ k (vert .snd) ∙ cong (λ z → (R ⟪ k ⟫r) (z .fst)) vert-split
+        ∙ RL-commute ι₁ k (vert .snd)
+        ∙ cong (λ z → (R ⟪ k ⟫r) (z .fst)) vert-split
       isos (Γ , c , k) .fun h .snd .fst = ι₂ C.⋆ h .fst
       isos (Γ , c , k) .fun h .snd .snd =
         L-seq ι₂ (h .fst) (c .snd) ∙ cong (R ⟪ ι₂ ⟫l) (h .snd)
-        ∙ RL-commute ι₂ k (vert .snd) ∙ cong (λ z → (R ⟪ k ⟫r) (z .snd)) vert-split
+        ∙ RL-commute ι₂ k (vert .snd)
+        ∙ cong (λ z → (R ⟪ k ⟫r) (z .snd)) vert-split
       isos (Γ , c , k) .inv (h₁ , h₂) .fst = cp.intro (h₁ .fst , h₂ .fst)
       isos (Γ , c , k) .inv (h₁ , h₂) .snd = split-inj Γ (ΣPathP
         ( sym (L-seq ι₁ _ (c .snd))
@@ -123,14 +129,14 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} (R : C o-[ ℓS ]-*
         , ∫CᴰslGraph≡ R refl (cong snd cp.β))
       isos (Γ , c , k) .ret h = ∫CᴰslGraph≡ R refl (sym cp.η)
 
-    BinCoProductⱽ∫CᴰslGraph : BinCoProductⱽ (∫Cᴰsl (Graph R)) a b
+    BinCoProductⱽ∫CᴰslGraph : BinCoProductⱽ (∫CᴰslGraphReind R) a b
     BinCoProductⱽ∫CᴰslGraph .fst = vert
     BinCoProductⱽ∫CᴰslGraph .snd = Isos→PshIso isos λ _ _ _ h → ΣPathP
       ( ∫CᴰslGraph≡ R refl
-        ( cong (ι₁ C.⋆_) (∫CᴰslGraph^op-reind-fst R _ _)
+        ( cong (ι₁ C.⋆_) refl
         ∙ sym (C.⋆Assoc _ _ _)
-        ∙ sym (∫CᴰslGraph^op-reind-fst R _ _))
+        ∙ sym refl)
       , ∫CᴰslGraph≡ R refl
-        ( cong (ι₂ C.⋆_) (∫CᴰslGraph^op-reind-fst R _ _)
+        ( cong (ι₂ C.⋆_) refl
         ∙ sym (C.⋆Assoc _ _ _)
-        ∙ sym (∫CᴰslGraph^op-reind-fst R _ _)))
+        ∙ sym refl))

@@ -68,7 +68,7 @@ nextAsNT .N-ob A = next
 nextAsNT .N-hom = λ _ → refl
 
 private
-  module GenElt = Fibers (GENELT (SET ℓ-zero))
+  module GenElt = ChosenReindNotation (GENELTReind (SET ℓ-zero))
 
 module _ {B : hSet ℓ-zero} {a : GenElt.ob[ B ]}
   (f : GenElt.v[ B ] [ ▷GENELT PullbacksSET ▹SET nextAsNT a , a ]) where
@@ -97,7 +97,7 @@ module _ {B : hSet ℓ-zero} {a : GenElt.ob[ B ]}
     fixHom .fst b = sec b .fst
     fixHom .snd = funExt λ b → sec b .snd
 
-  guarded-fixed-pointsⱽ▹SET : fixed-pointⱽ (GENELT (SET ℓ-zero)) B
+  guarded-fixed-pointsⱽ▹SET : fixed-pointⱽ (GENELTReind (SET ℓ-zero)) B
     (TerminalsⱽGENELT B .fst)
     (nextGENELTHom PullbacksSET ▹SET nextAsNT a GenElt.⋆ⱽ f)
   guarded-fixed-pointsⱽ▹SET =
@@ -145,8 +145,8 @@ module Delayᴰ {V : Type ℓ}{X : Type ℓ'} (ret : V → X) (δ : X → X) (V�
 𝓖-guardedLogic : GuardedLogic EXP _ _
 𝓖-guardedLogic = reindexGuardedLogic Γ SET▹GenElt-Guarded
 
-𝓖 : Categoryᴰ EXP _ _
-𝓖 = GuardedLogic.Cᴰ 𝓖-guardedLogic
+𝓖 : ChosenReindCategoryᴰ EXP _ _
+𝓖 = GuardedLogic.chosenReindCᴰ 𝓖-guardedLogic
 
 private
   module 𝓖 where
@@ -184,7 +184,7 @@ bool-gen b =
 [δᴰ] : ∀ B → 𝓖.Hom[ [δ] ][ ⟦ B ⟧ , ⟦ B ⟧ ]
 [δᴰ] B = 𝓖.next .N-obᴰ ⟦ B ⟧ 𝓖.⋆ⱽᴰ [θᴰ] B
 
-GuardedCanonicitySection : GlobalSection 𝓖
+GuardedCanonicitySection : GlobalSection (GuardedLogic.Cᴰ 𝓖-guardedLogic)
 GuardedCanonicitySection = elim 𝓖 1ᴰ𝓖
   [RetBoolᴰ]
   (bool-gen true)

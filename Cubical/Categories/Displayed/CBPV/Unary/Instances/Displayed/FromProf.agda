@@ -7,6 +7,7 @@ open import Cubical.Foundations.HLevels
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
+open import Cubical.Categories.Instances.TotalCategory using (∫C)
 open import Cubical.Categories.Instances.WalkingArrow
   renaming (WalkingArrow to KIND; Vertex to Kind; l to 𝓥; r to 𝓒)
 open import Cubical.Categories.Bifunctor
@@ -58,7 +59,7 @@ module _ {C : Category ℓ ℓ'} {V : Category ℓ ℓ'}
     Homᴰ {𝓒} {𝓒} f Aᴰ Bᴰ = Cᴰ [ f ][ Aᴰ , Bᴰ ]
 
   -- Feels like we shouldn't have all of these rectifies...
-  Prof→CBPVᴰ : CBPVCatᴰ (Prof→CBPV O) ℓᴰ ℓᴰ'
+  Prof→CBPVᴰ : Categoryᴰ (∫C (Prof→CBPV O)) ℓᴰ ℓᴰ'
   Prof→CBPVᴰ .ob[_] (k , A) = Obᴰ {k} A
   Prof→CBPVᴰ .Hom[_][_,_] (k≤ , f) Aᴰ Bᴰ = Homᴰ {k≤ = k≤} f Aᴰ Bᴰ
   Prof→CBPVᴰ .idᴰ {𝓥 , _} = Vᴰ.idᴰ

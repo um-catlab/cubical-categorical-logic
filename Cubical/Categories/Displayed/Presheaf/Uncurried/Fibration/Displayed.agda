@@ -63,34 +63,35 @@ open PshIso
 open UniversalElement
 
 -- TODO: generalize this all from fibrations to arbitrary (displayed) presheaves?
-module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ') (Cᴰ : Categoryᴰ (∫C C) ℓᴰᴰ ℓᴰᴰ')
+module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : ChosenReindCategoryᴰ K ℓᴰ ℓᴰ')
+  (Cᴰ : ChosenReindCategoryᴰ (∫C (C .ChosenReindCategoryᴰ.Cᴰ)) ℓᴰᴰ ℓᴰᴰ')
   {k1 k2} (≤ : K [ k1 , k2 ]) where
   private
     module K = Category K
-    module C = Fibers C
-    module Cᴰ = Fibers Cᴰ
+    module C = ChosenReindNotation C
+    module Cᴰ = ChosenReindNotation Cᴰ
   open PresheafᴰNotation renaming (∫ to ∫P)
   module _ (B : C.ob[ k2 ]) where
-    ≤*-Spec : Presheafⱽ k1 C ℓᴰ'
+    ≤*-Spec : Presheafⱽ k1 C.Cᴰ ℓᴰ'
     ≤*-Spec = CartesianLiftPshSpec (K [-, k2 ]) C (C [-][-, B ]) ≤
 
-    ∫≤*-Spec : Presheaf (∫C C) (ℓ-max ℓ' ℓᴰ')
+    ∫≤*-Spec : Presheaf (∫C C.Cᴰ) (ℓ-max ℓ' ℓᴰ')
     ∫≤*-Spec = (∫P _ _ ≤*-Spec)
 
-    π≤k : PshHom ∫≤*-Spec (∫C C [-, _ , B ])
+    π≤k : PshHom ∫≤*-Spec (∫C C.Cᴰ [-, _ , B ])
     π≤k = ∫PshHomᴰ {α = yoRec (K [-, k2 ]) _} idPshHom ⋆PshHom (∫Repr-iso C) .PshIso.trans
 
-  ≤*ᴰ-Specᴰ : ∀ {B}(Bᴰ : Cᴰ.ob[ k2 , B ]) → Presheafᴰ (∫≤*-Spec B) Cᴰ ℓᴰᴰ'
+  ≤*ᴰ-Specᴰ : ∀ {B}(Bᴰ : Cᴰ.ob[ k2 , B ]) → Presheafᴰ (∫≤*-Spec B) Cᴰ.Cᴰ ℓᴰᴰ'
   ≤*ᴰ-Specᴰ {B} Bᴰ = reindPshᴰNatTrans (π≤k B) (Cᴰ [-][-, Bᴰ ])
 
   module _ {B} (≤*B : Representableⱽ C k1 (≤*-Spec B)) where
-    ≤*-π : C [ _ ][ ≤*B .fst , B ]
+    ≤*-π : C.Hom[ _ ][ ≤*B .fst , B ]
     ≤*-π = ≤*B .snd .PshIso.trans .PshHom.N-ob (k1 , ≤*B .fst , K.id) C.idᴰ
 
-    half-≤*-π' : PshHom (∫C C [-, _ , ≤*B .fst ]) (∫≤*-Spec B)
+    half-≤*-π' : PshHom (∫C C.Cᴰ [-, _ , ≤*B .fst ]) (∫≤*-Spec B)
     half-≤*-π' = invPshIso (∫Repr-iso C) .PshIso.trans ⋆PshHom ∫PshHomⱽ (≤*B .snd .PshIso.trans)
 
-    ≤*-π* ≤*-π*' : PshHom (∫C C [-, _ , ≤*B .fst ]) (∫C C [-, _ , B ])
+    ≤*-π* ≤*-π*' : PshHom (∫C C.Cᴰ [-, _ , ≤*B .fst ]) (∫C C.Cᴰ [-, _ , B ])
     ≤*-π* = yoRec _ (_ , ≤*-π)
     ≤*-π*' = half-≤*-π' ⋆PshHom π≤k B
 
@@ -98,7 +99,7 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
     ≤*-π*≡≤*-π*' = yoInd _ _ _ $ C.⋆IdL _
 
     module _ (Bᴰ : Cᴰ.ob[ _ , B ]) where
-      ≤*ᴰ-Specⱽ : Presheafⱽ (_ , ≤*B .fst) Cᴰ ℓᴰᴰ'
+      ≤*ᴰ-Specⱽ : Presheafⱽ (_ , ≤*B .fst) Cᴰ.Cᴰ ℓᴰᴰ'
       ≤*ᴰ-Specⱽ = reindPshᴰNatTrans ≤*-π* $ Cᴰ [-][-, Bᴰ ]
 
   module _ (≤* : Quadrable C ≤) where
@@ -114,7 +115,7 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
       where
       private
         module Spec = PresheafNotation (∫≤*-Spec B)
-        module Specᴰ = PresheafᴰNotation Cᴰ (∫≤*-Spec B) (≤*ᴰ-Specᴰ Bᴰ)
+        module Specᴰ = PresheafᴰNotation Cᴰ.Cᴰ (∫≤*-Spec B) (≤*ᴰ-Specᴰ Bᴰ)
         module R = RepresentableᴰNotation Cᴰ (∫≤*-Spec B) (≤*ᴰ-Specᴰ Bᴰ) ≤*ᴰBᴰ
 
         toHom : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]}
@@ -125,27 +126,28 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
       open R public using (vertexᴰ ; introᴰ ; cong-introᴰ)
         renaming (_⋆elementᴰ to _⋆πⱽ)
 
-      πⱽ : Cᴰ [ K.id K.⋆ ≤ , ≤*-π (≤* B) ][ vertexᴰ , Bᴰ ]
+      πⱽ : Cᴰ.Hom[ K.id K.⋆ ≤ , ≤*-π (≤* B) ][ vertexᴰ , Bᴰ ]
       πⱽ = R.elementᴰ
 
       opaque
         ⟨_⟩⋆πⱽ : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {g g'}
-          {gᴰ : Cᴰ [ g ][ Γᴰ , vertexᴰ ]} {gᴰ' : Cᴰ [ g' ][ Γᴰ , vertexᴰ ]}
+          {gᴰ : Cᴰ.Hom[ g ][ Γᴰ , vertexᴰ ]}
+            {gᴰ' : Cᴰ.Hom[ g' ][ Γᴰ , vertexᴰ ]}
           → gᴰ Cᴰ.∫≡ gᴰ'
           → (gᴰ ⋆πⱽ) Cᴰ.∫≡ (gᴰ' ⋆πⱽ)
         ⟨ gᴰ≡gᴰ' ⟩⋆πⱽ = cong toHom R.⟨ gᴰ≡gᴰ' ⟩⋆elementᴰ
 
         ⋆πⱽ-natural : ∀ {Δ Γ} {Δᴰ : Cᴰ.ob[ Δ ]} {Γᴰ : Cᴰ.ob[ Γ ]} {γ g}
-          (γᴰ : Cᴰ [ γ ][ Δᴰ , Γᴰ ]) (gᴰ : Cᴰ [ g ][ Γᴰ , vertexᴰ ])
+          (γᴰ : Cᴰ.Hom[ γ ][ Δᴰ , Γᴰ ]) (gᴰ : Cᴰ.Hom[ g ][ Γᴰ , vertexᴰ ])
           → ((γᴰ Cᴰ.⋆ᴰ gᴰ) ⋆πⱽ) Cᴰ.∫≡ (γᴰ Cᴰ.⋆ᴰ (gᴰ ⋆πⱽ))
         ⋆πⱽ-natural γᴰ gᴰ =
-          cong toHom (R.⋆elementᴰ-natural γᴰ gᴰ) ∙ Cᴰ.reind-filler⁻ _
+          cong toHom (R.⋆elementᴰ-natural γᴰ gᴰ) ∙ Cᴰ.reind-∫≡ _ _
 
         ⋆πⱽ≡⋆ᴰπⱽ : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {g}
-          (gᴰ : Cᴰ [ g ][ Γᴰ , vertexᴰ ])
+          (gᴰ : Cᴰ.Hom[ g ][ Γᴰ , vertexᴰ ])
           → (gᴰ ⋆πⱽ) Cᴰ.∫≡ (gᴰ Cᴰ.⋆ᴰ πⱽ)
         ⋆πⱽ≡⋆ᴰπⱽ gᴰ =
-          cong toHom (R.⋆elementᴰ≡⋆ᴰelementᴰ gᴰ) ∙ Cᴰ.reind-filler⁻ _
+          cong toHom (R.⋆elementᴰ≡⋆ᴰelementᴰ gᴰ) ∙ Cᴰ.reind-∫≡ _ _
 
         βᴰ : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {p : Spec.p[ Γ ]}
           (gfᴰ : Specᴰ.p[ p ][ Γᴰ ])
@@ -158,7 +160,7 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
         βᴰ' gfᴰ = sym (⋆πⱽ≡⋆ᴰπⱽ _) ∙ βᴰ gfᴰ
 
         ηᴰ : ∀ {Γ} {Γᴰ : Cᴰ.ob[ Γ ]} {g}
-          (gᴰ : Cᴰ [ g ][ Γᴰ , vertexᴰ ])
+          (gᴰ : Cᴰ.Hom[ g ][ Γᴰ , vertexᴰ ])
           → gᴰ Cᴰ.∫≡ introᴰ (gᴰ ⋆πⱽ)
         ηᴰ = R.∫ηᴰ
 
@@ -166,13 +168,14 @@ module Liftsᴰ⁺ⱽ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
       {B : C.ob[ k2 ]} {Bᴰ : Cᴰ.ob[ _ , B ]} =
       CartesianLiftᴰNotation (≤*ᴰ Bᴰ)
 
-module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
-  (CRᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰᴰ ℓᴰᴰ') {k1 k2} (≤ : K [ k1 , k2 ]) where
+module _ (K : Category ℓ ℓ') (C : ChosenReindCategoryᴰ K ℓᴰ ℓᴰ')
+  (CRᴰ : ChosenReindCategoryᴰ (∫C (C .ChosenReindCategoryᴰ.Cᴰ)) ℓᴰᴰ ℓᴰᴰ')
+  {k1 k2} (≤ : K [ k1 , k2 ]) where
   private
-    module C = Fibers C
+    module C = ChosenReindNotation C
     module CR = ChosenReindNotation CRᴰ
-    module Cᴰ = Fibers CR.Cᴰ
-  open Liftsᴰ⁺ⱽ K C CR.Cᴰ ≤
+    module Cᴰ = ChosenReindNotation CRᴰ
+  open Liftsᴰ⁺ⱽ K C CRᴰ ≤
 
   module _ {B} (≤*B : Representableⱽ C k1 (≤*-Spec B))
     (Bᴰ : Cᴰ.ob[ _ , B ]) where
@@ -181,13 +184,13 @@ module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
         (reindPshᴰNatTrans (half-≤*-π' ≤*B) (≤*ᴰ-Specᴰ Bᴰ))
     ≤*ᴰ-Specⱽ≅ᴰ = Isos→PshIso
       (λ (Γ , Γᴰ , f) → iso
-        (CR.reind⟨ e f ⟩)
-        (CR.reind⟨ sym (e f) ⟩)
+        (CR.reind (e f))
+        (CR.reind (sym (e f)))
         (λ _ → Cᴰ.rectifyOut (CR.reind-∫≡ _ _ ∙ CR.reind-∫≡ _ _))
         (λ _ → Cᴰ.rectifyOut (CR.reind-∫≡ _ _ ∙ CR.reind-∫≡ _ _)))
       λ _ _ _ _ → Cᴰ.rectifyOut
-        (CR.reind-∫≡ _ _ ∙ Cᴰ.reind-filler⁻ _
-        ∙ Cᴰ.⟨⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩ ∙ Cᴰ.reind-filler _)
+        (CR.reind-∫≡ _ _ ∙ Cᴰ.reind-∫≡ _ _
+        ∙ Cᴰ.⟨⟩⋆⟨ sym (CR.reind-∫≡ _ _) ⟩ ∙ sym (Cᴰ.reind-∫≡ _ _))
       where
       e : ∀ {Γ} f
         → ≤*-π* ≤*B .N-ob Γ f ≡ π≤k B .N-ob Γ (half-≤*-π' ≤*B .N-ob Γ f)
@@ -202,6 +205,6 @@ module _ (K : Category ℓ ℓ') (C : Categoryᴰ K ℓᴰ ℓᴰ')
 
     Quadrableⱽ→ᴰ-πⱽ : (≤*ⱽ : Quadrableⱽ ≤*) {B : C.ob[ k2 ]}
       (Bᴰ : Cᴰ.ob[ _ , B ])
-      → CartesianLiftNotation.πⱽ CR.Cᴰ (≤*ⱽ Bᴰ)
+      → CartesianLiftNotation.πⱽ CRᴰ (≤*ⱽ Bᴰ)
         Cᴰ.∫≡ CartesianLiftᴰNotation.πⱽ ≤* (Quadrableⱽ→ᴰ ≤*ⱽ Bᴰ)
     Quadrableⱽ→ᴰ-πⱽ ≤*ⱽ Bᴰ = sym (CR.reind-∫≡ _ _)

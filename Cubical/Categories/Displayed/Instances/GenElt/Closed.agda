@@ -28,7 +28,8 @@ open import
   Cubical.Categories.Displayed.Presheaf.Uncurried.Constructions.Exponential
 open import Cubical.Categories.Displayed.Instances.GenElt.Base
 open import Cubical.Categories.Instances.TotalCategory using (∫C)
-open import Cubical.Categories.Displayed.Instances.Graph.Presheaf using (Element)
+open import Cubical.Categories.Displayed.Instances.Graph.Presheaf
+  using (Element)
 open import Cubical.Categories.Exponentials.Small
 open import Cubical.Categories.Limits.BinProduct.More
 open import Cubical.Categories.Displayed.Instances.Graph.Closed
@@ -45,8 +46,9 @@ open PshIso
 open UniversalElement
 
 module _ {C : Category ℓC ℓC'} (pb : Pullbacks C) where
-  AllLRⱽGENELT : AllLRⱽ (GENELT C)
+  AllLRⱽGENELT : AllLRⱽ (GENELTReind C)
   AllLRⱽGENELT = AllLRⱽComma Id Id IdentityAdjunction pb
 
-  ExponentialsⱽGENELT : SliceExponentials C pb → Exponentialsⱽ (GENELT C) AllLRⱽGENELT
+  ExponentialsⱽGENELT : SliceExponentials C pb → Exponentialsⱽ (GENELTReind C)
+    AllLRⱽGENELT
   ExponentialsⱽGENELT = ExponentialsⱽComma Id Id IdentityAdjunction pb

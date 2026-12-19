@@ -68,7 +68,7 @@ module _ {C : Category ℓC ℓC'} {D : Category ℓD ℓD'}
 
   _ : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
     (φ : PullbackReindexReind.Hom[ f ][ a , b ])
-    → PullbackReindexReind.reind⟨ e ⟩ φ .fst ≡ φ .fst
+    → PullbackReindexReind.reind e φ .fst ≡ φ .fst
   _ = λ e φ → refl
 
   toPullbackReindex : Functorⱽ (Reindex.reindex Dᴰ F) PullbackReindex

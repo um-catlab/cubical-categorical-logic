@@ -174,10 +174,10 @@ module Lambda1×⇒
     , (λ M1,M2 → (≡-× ((×β₁ (M1,M2 .fst) (M1,M2 .snd))) ((×β₂ (M1,M2 .fst) (M1,M2 .snd)))))
     , (λ M → sym (×η M)))
 
-  module _ (Cᴰ : Categoryᴰ LAMBDA ℓCᴰ ℓCᴰ')
+  module _ (Cᴰ : ChosenReindCategoryᴰ LAMBDA ℓCᴰ ℓCᴰ')
     where
     private
-      module Cᴰ = Fibers Cᴰ
+      module Cᴰ = ChosenReindNotation Cᴰ
     module _
       (termᴰ : Terminalᴰ Cᴰ TERMINALCTX)
       (bpᴰ : ∀ {A} (Aᴰ : Cᴰ.ob[ x: A ]) → BinProductsWithᴰ Cᴰ (EXTENSION A) Aᴰ)
@@ -212,7 +212,8 @@ module Lambda1×⇒
         elimTm (seqAssoc M M₁ M₂ i) = Cᴰ.⋆Assocᴰ (elimTm M) (elimTm M₁) (elimTm M₂) i
         elimTm (seqIdL M i) = Cᴰ.⋆IdLᴰ (elimTm M) i
         elimTm (seqIdR M i) = Cᴰ.⋆IdRᴰ (elimTm M) i
-        elimTm (isSetTm M N p q i j) = isSetHomᴰ' Cᴰ (elimTm M) (elimTm N) (cong elimTm p) (cong elimTm q) i j
+        elimTm (isSetTm M N p q i j) = isSetHomᴰ' Cᴰ.Cᴰ (elimTm M) (elimTm N)
+          (cong elimTm p) (cong elimTm q) i j
         elimTm [] = termᴰ .snd .snd _ (elimCtx _) .isIsoOver.inv tt tt
         elimTm ([]η M i) = Cᴰ.rectify {e' = []η M} (termᴰ.ηᴰ (elimTm M)) i
         elimTm (γ ,x= M) = bpᴰ.introᴰ _ _ (elimTm γ , elimTm M)
@@ -235,14 +236,14 @@ module Lambda1×⇒
         elimTm (×β₁ M₁ M₂ i) = Cᴰ.rectify {e' = ×β₁ _ _} (bp-tyᴰ.×βᴰ₁ _ _ (elimTm _) (elimTm _)) i
         elimTm (×β₂ M₁ M₂ i) = Cᴰ.rectify {e' = ×β₂ _ _} (bp-tyᴰ.×βᴰ₂ _ _ (elimTm _) (elimTm _)) i
 
-        elim : GlobalSection Cᴰ
+        elim : GlobalSection Cᴰ.Cᴰ
         elim .F-obᴰ = elimCtx
         elim .F-homᴰ = elimTm
         elim .F-idᴰ = refl
         elim .F-seqᴰ = λ _ _ → refl
 
         module _ {D : Category ℓD ℓD'} {F : Functor LAMBDA D}
-          {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'} (πᴰ : Functorᴰ F Cᴰ Dᴰ) where
+          {Dᴰ : Categoryᴰ D ℓDᴰ ℓDᴰ'} (πᴰ : Functorᴰ F Cᴰ.Cᴰ Dᴰ) where
           elimAlong : Section F Dᴰ
           elimAlong = compFunctorᴰGlobalSection πᴰ elim
 
@@ -257,12 +258,12 @@ module Lambda1×⇒
     private
       module F*Cᴰ = ChosenReindNotation F*Cᴰ
 
-    F*Termᴰ : Terminalᴰ F*Cᴰ.Cᴰ TERMINALCTX
-    F*Termᴰ = Terminalⱽ→ᴰ F*Cᴰ.Cᴰ _
+    F*Termᴰ : Terminalᴰ F*Cᴰ TERMINALCTX
+    F*Termᴰ = Terminalⱽ→ᴰ F*Cᴰ _
       (TerminalsⱽReindex CCCⱽ.chosenReindCᴰ F CCCⱽ.termⱽ [])
 
     F*BPᴰ : {A : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: A) ])
-      → BinProductsWithᴰ F*Cᴰ.Cᴰ (EXTENSION A) Aᴰ
+      → BinProductsWithᴰ F*Cᴰ (EXTENSION A) Aᴰ
     F*BPᴰ {A = A} Aᴰ Bᴰ = BinProductⱽ+π*→ᴰ F*Cᴰ _ Bᴰ Aᴰ
       (reindexCartesianLift CCCⱽ.chosenReindCᴰ F wk  Bᴰ
         (CCCⱽ.cartesianLifts Bᴰ _ (F-hom F wk)))
@@ -270,11 +271,11 @@ module Lambda1×⇒
         (CCCⱽ.cartesianLifts Aᴰ _ (F-hom F var)))
       (BinProductsⱽReindex CCCⱽ.chosenReindCᴰ F CCCⱽ.bpⱽ _ _)
 
-    F*1ᴰ : Terminalᴰ F*Cᴰ.Cᴰ TERMINALTY
-    F*1ᴰ = Terminalⱽ→ᴰ F*Cᴰ.Cᴰ _
+    F*1ᴰ : Terminalᴰ F*Cᴰ TERMINALTY
+    F*1ᴰ = Terminalⱽ→ᴰ F*Cᴰ _
       (TerminalsⱽReindex CCCⱽ.chosenReindCᴰ F CCCⱽ.termⱽ (x: [1]))
 
-    F*×ᴰ : ∀ {A B} Aᴰ Bᴰ → BinProductᴰ F*Cᴰ.Cᴰ (PRODTY A B) Aᴰ Bᴰ
+    F*×ᴰ : ∀ {A B} Aᴰ Bᴰ → BinProductᴰ F*Cᴰ (PRODTY A B) Aᴰ Bᴰ
     F*×ᴰ {A} {B} Aᴰ Bᴰ = BinProductⱽ+π*→ᴰ F*Cᴰ _ Aᴰ Bᴰ
       (reindexCartesianLift CCCⱽ.chosenReindCᴰ F [π₁] Aᴰ
         (CCCⱽ.cartesianLifts Aᴰ (F-ob F (x: (A [×] B))) (F-hom F [π₁])))
@@ -284,7 +285,7 @@ module Lambda1×⇒
 
     F*Expᴰ : {A B : Ty} (Aᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: A) ])
       (Bᴰ : CCCⱽ.Cᴰ.ob[ F-ob F (x: B) ]) →
-      Exponentialᴰ F*Cᴰ.Cᴰ (x: A , EXTENSION A)
+      Exponentialᴰ F*Cᴰ (x: A , EXTENSION A)
       (Aᴰ , F*BPᴰ Aᴰ) Bᴰ (EXPONENTIALS A B)
     F*Expᴰ {A}{B} Aᴰ Bᴰ = ∀+Expⱽ+lifts⇒Expᴰ F*Cᴰ
       (reindexCartesianLift CCCⱽ.chosenReindCᴰ _ _ _
@@ -305,8 +306,8 @@ module Lambda1×⇒
       (ıOb : (A : Base) → CCCⱽ.Cᴰ.ob[ F  .F-ob (x: (↑ A)) ])
       → ({A : Ty} (f : Constant A) →
         CCCⱽ.Cᴰ.Hom[ F-hom F (gen f) ][ F*Termᴰ .fst ,
-        elimOb F*Cᴰ.Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ F*1ᴰ F*×ᴰ ıOb A ])
+        elimOb F*Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ F*1ᴰ F*×ᴰ ıOb A ])
       → Section F CCCⱽ.Cᴰ
     elimLocal ıOb ıHom =
-      elimAlong F*Cᴰ.Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ F*1ᴰ F*×ᴰ ıOb ıHom
+      elimAlong F*Cᴰ F*Termᴰ F*BPᴰ F*Expᴰ F*1ᴰ F*×ᴰ ıOb ıHom
         (π CCCⱽ.chosenReindCᴰ F)

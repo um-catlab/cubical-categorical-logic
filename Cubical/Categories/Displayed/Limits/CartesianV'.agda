@@ -29,9 +29,9 @@ record CartesianCategoryⱽ (C : Category ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level)
     chosenReindCᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'
   open ChosenReindCategoryᴰ chosenReindCᴰ public using (Cᴰ)
   field
-    termⱽ : Terminalsⱽ Cᴰ
-    bpⱽ   : BinProductsⱽ Cᴰ
-    cartesianLifts : isFibration Cᴰ
+    termⱽ : Terminalsⱽ chosenReindCᴰ
+    bpⱽ   : BinProductsⱽ chosenReindCᴰ
+    cartesianLifts : isFibration chosenReindCᴰ
   module Cᴰ = Categoryᴰ Cᴰ
 
 record CartesianCategoryᴰ (CC : CartesianCategory ℓC ℓC') (ℓCᴰ ℓCᴰ' : Level)
@@ -40,12 +40,14 @@ record CartesianCategoryᴰ (CC : CartesianCategory ℓC ℓC') (ℓCᴰ ℓCᴰ
   constructor cartesiancategoryᴰ
   open CartesianCategory CC
   field
-    Cᴰ : Categoryᴰ C ℓCᴰ ℓCᴰ'
-    termᴰ : Terminalᴰ Cᴰ term
-    bpᴰ : BinProductsᴰ Cᴰ bp
-  module Cᴰ = Fibers Cᴰ
-  module termᴰ = UniversalElementᴰNotation Cᴰ _ _ termᴰ
-  module bpᴰ = BinProductsᴰNotation Cᴰ bp bpᴰ
+    chosenReindCᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ'
+  open ChosenReindCategoryᴰ chosenReindCᴰ public using (Cᴰ)
+  field
+    termᴰ : Terminalᴰ chosenReindCᴰ term
+    bpᴰ : BinProductsᴰ chosenReindCᴰ bp
+  module Cᴰ = ChosenReindNotation chosenReindCᴰ
+  module termᴰ = UniversalElementᴰNotation chosenReindCᴰ _ _ termᴰ
+  module bpᴰ = BinProductsᴰNotation chosenReindCᴰ bp bpᴰ
 
 module _ (CC : CartesianCategory ℓC ℓC') where
   private
@@ -55,9 +57,9 @@ module _ (CC : CartesianCategory ℓC ℓC') where
   open UniversalElement
   module _ (CCⱽ : CartesianCategoryⱽ CC.C ℓCᴰ ℓCᴰ') where
     CartesianCategoryⱽ→CartesianCategoryᴰ : CartesianCategoryᴰ CC ℓCᴰ ℓCᴰ'
-    CartesianCategoryⱽ→CartesianCategoryᴰ .Cᴰ = CCⱽ .Cᴰ
+    CartesianCategoryⱽ→CartesianCategoryᴰ .chosenReindCᴰ = CCⱽ .chosenReindCᴰ
     CartesianCategoryⱽ→CartesianCategoryᴰ .termᴰ =
-      Terminalⱽ→ᴰ (CCⱽ .Cᴰ) CC.term (CCⱽ .termⱽ _)
+      Terminalⱽ→ᴰ (CCⱽ .chosenReindCᴰ) CC.term (CCⱽ .termⱽ _)
     CartesianCategoryⱽ→CartesianCategoryᴰ .bpᴰ {A}{B} Aᴰ Bᴰ =
       BinProductⱽ→ᴰ (CCⱽ .chosenReindCᴰ) (CC.bp _) Aᴰ Bᴰ
         (CCⱽ .bpⱽ (CCⱽ .cartesianLifts Aᴰ (CC.bp (A , B) .vertex)

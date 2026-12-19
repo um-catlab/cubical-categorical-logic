@@ -42,11 +42,11 @@ module _ (C : CBPVCat ℓ ℓ') where
 
   EqTerminalⱽ : (k : Kind) → Type _
   EqTerminalⱽ k = EqPsh.Reprⱽ
-    (EqPsh.UnitⱽPsh {Cᴰ = C} {P = KIND [-, k ]})
+    (EqPsh.UnitⱽPsh C (KIND [-, k ]))
 
   EqInitialⱽ : (k : Kind) → Type _
   EqInitialⱽ k = EqPsh.Reprⱽ
-    (EqPsh.UnitⱽPsh {Cᴰ = C ^opᴰ} {P = (KIND ^op) [-, k ]})
+    (EqPsh.UnitⱽPsh (C ^opᴰ) ((KIND ^op) [-, k ]))
 
   EqBinProductⱽ : ∀ {k} (A₁ A₂ : C.ob[ k ]) → Type _
   EqBinProductⱽ A₁ A₂ = EqPsh.Reprⱽ
@@ -59,12 +59,12 @@ module _ (C : CBPVCat ℓ ℓ') where
 
   hasAdd : Type _
   hasAdd =
-      Terminalⱽ C 𝒱
-    × (∀ (A₁ A₂ : C.ob[ 𝒱 ]) → BinProductⱽ C A₁ A₂)
-    × Initialⱽ C 𝒱
-    × (∀ (A₁ A₂ : C.ob[ 𝒱 ]) → BinCoProductⱽ C A₁ A₂)
-    × Terminalⱽ C 𝒞
-    × (∀ (B₁ B₂ : C.ob[ 𝒞 ]) → BinProductⱽ C B₁ B₂)
+      Terminalⱽ (TransportReind C) 𝒱
+    × (∀ (A₁ A₂ : C.ob[ 𝒱 ]) → BinProductⱽ (TransportReind C) A₁ A₂)
+    × Initialⱽ (TransportReind C) 𝒱
+    × (∀ (A₁ A₂ : C.ob[ 𝒱 ]) → BinCoProductⱽ (TransportReind C) A₁ A₂)
+    × Terminalⱽ (TransportReind C) 𝒞
+    × (∀ (B₁ B₂ : C.ob[ 𝒞 ]) → BinProductⱽ (TransportReind C) B₁ B₂)
 
   hasAddEq : Type _
   hasAddEq =
@@ -81,10 +81,12 @@ module _ (C : CBPVCat ℓ ℓ') where
   hasAddEq→hasAdd add .snd .fst A₁ A₂ =
     EqBinProductⱽ→BinProductⱽ KINDAssoc C (add .snd .fst A₁ A₂)
   hasAddEq→hasAdd add .snd .snd .fst =
-    EqTerminalⱽ→Terminalⱽ KIND^opAssoc (C ^opᴰ) (add .snd .snd .fst)
+    TransportReind^op→ChosenReind^op C
+      (EqTerminalⱽ→Terminalⱽ KIND^opAssoc (C ^opᴰ) (add .snd .snd .fst))
   hasAddEq→hasAdd add .snd .snd .snd .fst A₁ A₂ =
-    EqBinProductⱽ→BinProductⱽ KIND^opAssoc (C ^opᴰ)
-      (add .snd .snd .snd .fst A₁ A₂)
+    BinProductⱽTransportReind^op→ChosenReind^op C
+      (EqBinProductⱽ→BinProductⱽ KIND^opAssoc (C ^opᴰ)
+        (add .snd .snd .snd .fst A₁ A₂))
   hasAddEq→hasAdd add .snd .snd .snd .snd .fst =
     EqTerminalⱽ→Terminalⱽ KINDAssoc C (add .snd .snd .snd .snd .fst)
   hasAddEq→hasAdd add .snd .snd .snd .snd .snd B₁ B₂ =
@@ -94,7 +96,7 @@ module _ (C : CBPVCat ℓ ℓ') where
 module _ {C : CBPVCat ℓ ℓ'} (Cᴰ : CBPVCatᴰ C ℓᴰ ℓᴰ') where
   private
     module C = Categoryᴰ C
-    module Cᴰ = Categoryᴰ Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
 
   -- Cartesian lifts are only required over vertical morphisms in the chosen
   -- CBPV fiber.  These are the morphisms containing product projections.
@@ -109,7 +111,7 @@ module _ {C : CBPVCat ℓ ℓ'} (Cᴰ : CBPVCatᴰ C ℓᴰ ℓᴰ') where
   hasVerticalOpcartesianLiftsAt k =
     ∀ {A B : C.ob[ k ]} (f : C.Hom[ KindCat.id ][ A , B ])
       (Aᴰ : Cᴰ.ob[ k , A ])
-    → CartesianLift (Cᴰ ^opᴰ) (_ , f) Aᴰ
+    → CartesianLift (ChosenReind^op Cᴰ) (_ , f) Aᴰ
 
   ValueTerminalsⱽ : Type _
   ValueTerminalsⱽ = ∀ A → Terminalⱽ Cᴰ (𝒱 , A)
@@ -167,8 +169,8 @@ module hasAddᴰNotation {C : CBPVCat ℓ ℓ'} (Dᴰ : CBPVCatᴰ C ℓᴰ ℓ�
      !ηⱽᴰ to value-terminal-ηᴰ ; !ηⱽᴰ-on to value-terminal-ηᴰ-on)
 
   module _ {A₁ A₂}
-    (A₁ᴰ : Categoryᴰ.ob[_] Dᴰ (𝒱 , A₁))
-    (A₂ᴰ : Categoryᴰ.ob[_] Dᴰ (𝒱 , A₂)) where
+    (A₁ᴰ : Categoryᴰ.ob[_] (Dᴰ .ChosenReindCategoryᴰ.Cᴰ) (𝒱 , A₁))
+    (A₂ᴰ : Categoryᴰ.ob[_] (Dᴰ .ChosenReindCategoryᴰ.Cᴰ) (𝒱 , A₂)) where
     open BinProductⱽᴰNotation Dᴰ (add .snd .fst A₁ A₂)
       (addᴰ .snd .fst A₁ A₂ A₁ᴰ A₂ᴰ) public renaming
       (vertexᴰ to value-product-obᴰ ; πᴰ₁ to value-πᴰ₁ ; πᴰ₂ to value-πᴰ₂ ;
@@ -183,8 +185,8 @@ module hasAddᴰNotation {C : CBPVCat ℓ ℓ'} (Dᴰ : CBPVCatᴰ C ℓᴰ ℓ�
      ¡ηⱽᴰ to value-initial-ηᴰ ; ¡ηⱽᴰ-on to value-initial-ηᴰ-on)
 
   module _ {A₁ A₂}
-    (A₁ᴰ : Categoryᴰ.ob[_] Dᴰ (𝒱 , A₁))
-    (A₂ᴰ : Categoryᴰ.ob[_] Dᴰ (𝒱 , A₂)) where
+    (A₁ᴰ : Categoryᴰ.ob[_] (Dᴰ .ChosenReindCategoryᴰ.Cᴰ) (𝒱 , A₁))
+    (A₂ᴰ : Categoryᴰ.ob[_] (Dᴰ .ChosenReindCategoryᴰ.Cᴰ) (𝒱 , A₂)) where
     open BinCoProductⱽᴰNotation Dᴰ (add .snd .snd .snd .fst A₁ A₂)
       (addᴰ .snd .snd .snd .fst A₁ A₂ A₁ᴰ A₂ᴰ) public renaming
       (vertexᴰ to value-coproduct-obᴰ ; σᴰ₁ to value-σᴰ₁ ; σᴰ₂ to value-σᴰ₂ ;
@@ -200,8 +202,8 @@ module hasAddᴰNotation {C : CBPVCat ℓ ℓ'} (Dᴰ : CBPVCatᴰ C ℓᴰ ℓ�
      !ηⱽᴰ-on to computation-terminal-ηᴰ-on)
 
   module _ {B₁ B₂}
-    (B₁ᴰ : Categoryᴰ.ob[_] Dᴰ (𝒞 , B₁))
-    (B₂ᴰ : Categoryᴰ.ob[_] Dᴰ (𝒞 , B₂)) where
+    (B₁ᴰ : Categoryᴰ.ob[_] (Dᴰ .ChosenReindCategoryᴰ.Cᴰ) (𝒞 , B₁))
+    (B₂ᴰ : Categoryᴰ.ob[_] (Dᴰ .ChosenReindCategoryᴰ.Cᴰ) (𝒞 , B₂)) where
     open BinProductⱽᴰNotation Dᴰ (add .snd .snd .snd .snd .snd B₁ B₂)
       (addᴰ .snd .snd .snd .snd .snd B₁ B₂ B₁ᴰ B₂ᴰ) public renaming
       (vertexᴰ to computation-product-obᴰ ; πᴰ₁ to computation-πᴰ₁ ;
@@ -213,55 +215,56 @@ module hasAddᴰNotation {C : CBPVCat ℓ ℓ'} (Dᴰ : CBPVCatᴰ C ℓᴰ ℓ�
        ×ηⱽᴰ-on to computation-×ηᴰ-on)
 
 module _ {C : CBPVCat ℓ ℓ'} (Cᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰ ℓᴰ')
-  (add : hasAdd C) (addⱽ : hasAddⱽ (ChosenReindCategoryᴰ.Cᴰ Cᴰ)) where
+  (add : hasAdd C) (addⱽ : hasAddⱽ Cᴰ) where
   private
     module Cᴰ = ChosenReindNotation Cᴰ
-  hasAddⱽ→ᴰ : hasAddᴰ Cᴰ.Cᴰ add
+  hasAddⱽ→ᴰ : hasAddᴰ Cᴰ add
   hasAddⱽ→ᴰ .fst =
-    Terminalⱽ→ⱽᴰ Cᴰ.Cᴰ value-terminal
+    Terminalⱽ→ⱽᴰ Cᴰ value-terminal
       (addⱽ .fst (value-terminal .fst))
     where
     value-terminal = add .fst
   hasAddⱽ→ᴰ .snd .fst A₁ A₂ A₁ᴰ A₂ᴰ =
-    BinProductⱽ+π*→ⱽᴰ Cᴰ bp A₁ᴰ A₂ᴰ π₁*A₁ᴰ π₂*A₂ᴰ
+    BinProductⱽ+π*→ⱽᴰ (TransportReind C) Cᴰ bp A₁ᴰ A₂ᴰ π₁*A₁ᴰ π₂*A₂ᴰ
       (addⱽ .snd .fst (π₁*A₁ᴰ .fst) (π₂*A₂ᴰ .fst))
     where
     bp = add .snd .fst A₁ A₂
-    module bp = BinProductⱽNotation C bp
+    module bp = BinProductⱽNotation (TransportReind C) bp
     π₁*A₁ᴰ = addⱽ .snd .snd .fst bp.π₁ A₁ᴰ
     π₂*A₂ᴰ = addⱽ .snd .snd .fst bp.π₂ A₂ᴰ
   hasAddⱽ→ᴰ .snd .snd .fst =
-    Terminalⱽ→ⱽᴰ (Cᴰ.Cᴰ ^opᴰᴰ) value-initial
-      (Terminalⱽ^opᴰ→^opᴰᴰ Cᴰ.Cᴰ
+    Terminalⱽ→ⱽᴰ (ChosenReind^opᴰᴰ Cᴰ) value-initial
+      (Terminalⱽ^opᴰ→^opᴰᴰ Cᴰ
         (addⱽ .snd .snd .snd .fst (value-initial .fst)))
     where
     value-initial = add .snd .snd .fst
   hasAddⱽ→ᴰ .snd .snd .snd .fst
     A₁ A₂ A₁ᴰ A₂ᴰ =
-    BinProductⱽ+π*→ⱽᴰ (ChosenReind^opᴰᴰ Cᴰ) bcp A₁ᴰ A₂ᴰ σ₁!A₁ᴰ σ₂!A₂ᴰ
-      (BinProductⱽ^opᴰ→^opᴰᴰ Cᴰ.Cᴰ
+    BinProductⱽ+π*→ⱽᴰ (ChosenReind^op (TransportReind C))
+      (ChosenReind^opᴰᴰ Cᴰ) bcp A₁ᴰ A₂ᴰ σ₁!A₁ᴰ σ₂!A₂ᴰ
+      (BinProductⱽ^opᴰ→^opᴰᴰ Cᴰ
         (addⱽ .snd .snd .snd .snd .fst (σ₁!A₁ᴰ .fst) (σ₂!A₂ᴰ .fst)))
     where
     bcp = add .snd .snd .snd .fst A₁ A₂
-    module bcp = BinProductⱽNotation (C ^opᴰ) bcp
-    σ₁!A₁ᴰ = CartesianLift^opᴰ→^opᴰᴰ Cᴰ.Cᴰ
+    module bcp = BinProductⱽNotation (ChosenReind^op (TransportReind C)) bcp
+    σ₁!A₁ᴰ = CartesianLift^opᴰ→^opᴰᴰ Cᴰ
       (addⱽ .snd .snd .snd .snd .snd .fst bcp.π₁ A₁ᴰ)
-    σ₂!A₂ᴰ = CartesianLift^opᴰ→^opᴰᴰ Cᴰ.Cᴰ
+    σ₂!A₂ᴰ = CartesianLift^opᴰ→^opᴰᴰ Cᴰ
       (addⱽ .snd .snd .snd .snd .snd .fst bcp.π₂ A₂ᴰ)
   hasAddⱽ→ᴰ .snd .snd .snd .snd .fst =
-    Terminalⱽ→ⱽᴰ Cᴰ.Cᴰ computation-terminal
+    Terminalⱽ→ⱽᴰ Cᴰ computation-terminal
       (addⱽ .snd .snd .snd .snd .snd .snd .fst
         (computation-terminal .fst))
     where
     computation-terminal = add .snd .snd .snd .snd .fst
   hasAddⱽ→ᴰ .snd .snd .snd .snd .snd
     B₁ B₂ B₁ᴰ B₂ᴰ =
-    BinProductⱽ+π*→ⱽᴰ Cᴰ bp B₁ᴰ B₂ᴰ π₁*B₁ᴰ π₂*B₂ᴰ
+    BinProductⱽ+π*→ⱽᴰ (TransportReind C) Cᴰ bp B₁ᴰ B₂ᴰ π₁*B₁ᴰ π₂*B₂ᴰ
       (addⱽ .snd .snd .snd .snd .snd .snd .snd .fst
         (π₁*B₁ᴰ .fst) (π₂*B₂ᴰ .fst))
     where
     bp = add .snd .snd .snd .snd .snd B₁ B₂
-    module bp = BinProductⱽNotation C bp
+    module bp = BinProductⱽNotation (TransportReind C) bp
     π₁*B₁ᴰ = addⱽ .snd .snd .snd .snd .snd .snd .snd .snd
       bp.π₁ B₁ᴰ
     π₂*B₂ᴰ = addⱽ .snd .snd .snd .snd .snd .snd .snd .snd
@@ -269,62 +272,63 @@ module _ {C : CBPVCat ℓ ℓ'} (Cᴰ : ChosenReindCategoryᴰ (∫C C) ℓᴰ �
 
   module _
     {A₁ A₂ : ValueOb C}
-    (A₁ᴰ : Categoryᴰ.ob[_] Cᴰ.Cᴰ (𝒱 , A₁))
-    (A₂ᴰ : Categoryᴰ.ob[_] Cᴰ.Cᴰ (𝒱 , A₂)) where
+    (A₁ᴰ : Cᴰ.ob[ 𝒱 , A₁ ])
+    (A₂ᴰ : Cᴰ.ob[ 𝒱 , A₂ ]) where
     private
       module Dop = Fibers (Cᴰ.Cᴰ ^opᴰᴰ)
-      module DA = hasAddᴰNotation Cᴰ.Cᴰ add hasAddⱽ→ᴰ
+      module DA = hasAddᴰNotation Cᴰ add hasAddⱽ→ᴰ
       bcp = add .snd .snd .snd .fst A₁ A₂
-      module bcp = BinProductⱽNotation (C ^opᴰ) bcp
-      σ₁! = CartesianLift^opᴰ→^opᴰᴰ Cᴰ.Cᴰ
+      module bcp = BinProductⱽNotation (ChosenReind^op (TransportReind C)) bcp
+      σ₁! = CartesianLift^opᴰ→^opᴰᴰ Cᴰ
         (addⱽ .snd .snd .snd .snd .snd .fst bcp.π₁ A₁ᴰ)
-      σ₂! = CartesianLift^opᴰ→^opᴰᴰ Cᴰ.Cᴰ
+      σ₂! = CartesianLift^opᴰ→^opᴰᴰ Cᴰ
         (addⱽ .snd .snd .snd .snd .snd .fst bcp.π₂ A₂ᴰ)
-      sumⱽ = BinProductⱽ^opᴰ→^opᴰᴰ Cᴰ.Cᴰ
+      sumⱽ = BinProductⱽ^opᴰ→^opᴰᴰ Cᴰ
         (addⱽ .snd .snd .snd .snd .fst (σ₁! .fst) (σ₂! .fst))
 
     opaque
       hasAddⱽ→ᴰ-σ₁ : DA.value-σᴰ₁ A₁ᴰ A₂ᴰ Dop.∫≡
-        (BinProductⱽNotation.π₁ (Cᴰ.Cᴰ ^opᴰᴰ) sumⱽ Dop.⋆ᴰ
-          CartesianLiftNotation.πⱽ (Cᴰ.Cᴰ ^opᴰᴰ) σ₁!)
+        (BinProductⱽNotation.π₁ (ChosenReind^opᴰᴰ Cᴰ) sumⱽ Dop.⋆ᴰ
+          CartesianLiftNotation.πⱽ (ChosenReind^opᴰᴰ Cᴰ) σ₁!)
       hasAddⱽ→ᴰ-σ₁ = sym (BinProductⱽ+π*→ⱽᴰ-π₁
-        {C = KIND ^op} {Cᴰ = C ^opᴰ} (ChosenReind^opᴰᴰ Cᴰ)
+        (ChosenReind^op (TransportReind C))
+          (ChosenReind^opᴰᴰ Cᴰ)
         {x = 𝒱} {Aᴰ = A₁} {Bᴰ = A₂} bcp A₁ᴰ A₂ᴰ σ₁! σ₂! sumⱽ)
 
       hasAddⱽ→ᴰ-σ₂ : DA.value-σᴰ₂ A₁ᴰ A₂ᴰ Dop.∫≡
-        (BinProductⱽNotation.π₂ (Cᴰ.Cᴰ ^opᴰᴰ) sumⱽ Dop.⋆ᴰ
-          CartesianLiftNotation.πⱽ (Cᴰ.Cᴰ ^opᴰᴰ) σ₂!)
+        (BinProductⱽNotation.π₂ (ChosenReind^opᴰᴰ Cᴰ) sumⱽ Dop.⋆ᴰ
+          CartesianLiftNotation.πⱽ (ChosenReind^opᴰᴰ Cᴰ) σ₂!)
       hasAddⱽ→ᴰ-σ₂ = sym (BinProductⱽ+π*→ⱽᴰ-π₂
-        {C = KIND ^op} {Cᴰ = C ^opᴰ} (ChosenReind^opᴰᴰ Cᴰ)
+        (ChosenReind^op (TransportReind C))
+          (ChosenReind^opᴰᴰ Cᴰ)
         {x = 𝒱} {Aᴰ = A₁} {Bᴰ = A₂} bcp A₁ᴰ A₂ᴰ σ₁! σ₂! sumⱽ)
 
 module _
   {C : CBPVCat ℓ ℓ'} {D : CBPVCat ℓ'' ℓᴰ}
   (Dᴰ : ChosenReindCategoryᴰ (∫C D) ℓᴰᴰ ℓᴰᴰ')
-  (addⱽ : hasAddⱽ (ChosenReindCategoryᴰ.Cᴰ Dᴰ))
+  (addⱽ : hasAddⱽ Dᴰ)
   (F : Functorⱽ C D)
   where
   private
     module F = Functorᴰ F
     G = ∫F F
-    module F*Dᴰ = ChosenReindNotation (reindexChosenReind Dᴰ G)
 
-  reindexValueInitialⱽ : ValueInitialsⱽ F*Dᴰ.Cᴰ
+  reindexValueInitialⱽ : ValueInitialsⱽ (reindexChosenReind Dᴰ G)
   reindexValueInitialⱽ A =
     reindexInitialⱽ Dᴰ G (𝒱 , A) (addⱽ .snd .snd .snd .fst (F.F-obᴰ A))
 
-  reindexValueBinCoProductⱽ : ValueBinCoProductsⱽ F*Dᴰ.Cᴰ
+  reindexValueBinCoProductⱽ : ValueBinCoProductsⱽ (reindexChosenReind Dᴰ G)
   reindexValueBinCoProductⱽ A₁ᴰ A₂ᴰ =
     reindexBinCoProductⱽ Dᴰ G A₁ᴰ A₂ᴰ
       (addⱽ .snd .snd .snd .snd .fst A₁ᴰ A₂ᴰ)
 
   reindexValueOpcartesianLifts :
-    hasVerticalOpcartesianLiftsAt F*Dᴰ.Cᴰ 𝒱
+    hasVerticalOpcartesianLiftsAt (reindexChosenReind Dᴰ G) 𝒱
   reindexValueOpcartesianLifts f Aᴰ =
     reindexOpcartesianLift Dᴰ G (_ , f) Aᴰ
       (addⱽ .snd .snd .snd .snd .snd .fst (F.F-homᴰ f) Aᴰ)
 
-  hasAddⱽReindex : hasAddⱽ F*Dᴰ.Cᴰ
+  hasAddⱽReindex : hasAddⱽ (reindexChosenReind Dᴰ G)
   hasAddⱽReindex .fst A =
     reindexTerminalⱽ Dᴰ G (𝒱 , A) (addⱽ .fst (F.F-obᴰ A))
   hasAddⱽReindex .snd .fst A₁ᴰ A₂ᴰ =

@@ -100,124 +100,128 @@ open Functorᴰ
 module _
   {C : Category ℓC ℓC'} {A B} {×A : BinProductsWith C A} {A⇒B : Exponential C A B ×A}
   (Cᴰ : ChosenReindCategoryᴰ C ℓCᴰ ℓCᴰ') {Aᴰ}
-  {×Aᴰ : BinProductsWithᴰ (ChosenReindCategoryᴰ.Cᴰ Cᴰ) ×A Aᴰ} {Bᴰ}
+  {×Aᴰ : BinProductsWithᴰ Cᴰ ×A Aᴰ} {Bᴰ}
   where
   private
     module C = Category C
-    module CR = ChosenReindNotation Cᴰ
-    module Cᴰ = Fibers CR.Cᴰ
+    module Cᴰ = ChosenReindNotation Cᴰ
     module ×A = BinProductsWithNotation ×A
   open UniversalElement
   module _
-    (Aᴰ[π₂] : CartesianLift CR.Cᴰ (×A.π₂ {b = A⇒B .vertex}) Aᴰ)
-    (Aᴰ[π₂]-lrⱽ : isLRⱽObᴰ CR.Cᴰ (Aᴰ[π₂] .fst))
-    (Bᴰ[app] : CartesianLift CR.Cᴰ (A⇒B .element) Bᴰ)
+    (Aᴰ[π₂] : CartesianLift Cᴰ (×A.π₂ {b = A⇒B .vertex}) Aᴰ)
+    (Aᴰ[π₂]-lrⱽ : isLRⱽObᴰ Cᴰ (Aᴰ[π₂] .fst))
+    (Bᴰ[app] : CartesianLift Cᴰ (A⇒B .element) Bᴰ)
     (Aᴰ[π₂]⇒Bᴰ[app] :
-      Exponentialⱽ CR.Cᴰ ((Aᴰ[π₂] .fst) , Aᴰ[π₂]-lrⱽ) (Bᴰ[app] .fst))
-    (π₁-Quadrable : ∀ Γ → Quadrable CR.Cᴰ (×A.π₁ {b = Γ}))
+      Exponentialⱽ Cᴰ ((Aᴰ[π₂] .fst) , Aᴰ[π₂]-lrⱽ) (Bᴰ[app] .fst))
+    (π₁-Quadrable : ∀ Γ → Quadrable Cᴰ (×A.π₁ {b = Γ}))
     (∀⟨Aᴰ[π₂]⇒Bᴰ[app]⟩ :
-      UniversalQuantifier CR.Cᴰ A ×A π₁-Quadrable (Aᴰ[π₂]⇒Bᴰ[app] .fst))
+      UniversalQuantifier Cᴰ A ×A π₁-Quadrable (Aᴰ[π₂]⇒Bᴰ[app] .fst))
     where
 
     private
       π₁* : ∀ {Γ} (Γᴰ : Cᴰ.ob[ Γ ]) → Cᴰ.ob[ Γ ×A.×a ]
       π₁* {Γ} Γᴰ = π₁-Quadrable Γ Γᴰ .fst
-      module π₁* {Γ : C.ob} = QuadrableNotation CR.Cᴰ (π₁-Quadrable Γ)
-      module Aᴰ[π₂] = CartesianLiftNotation CR.Cᴰ Aᴰ[π₂]
+      module π₁* {Γ : C.ob} = QuadrableNotation Cᴰ (π₁-Quadrable Γ)
+      module Aᴰ[π₂] = CartesianLiftNotation Cᴰ Aᴰ[π₂]
 
       module A⇒B = ExponentialNotation ×A A⇒B
-      module ×ᴰAᴰ = LRᴰPresheafᴰNotation (_ , ×A) CR.Cᴰ _ (_ , ×Aᴰ)
-      module ×ⱽπ₂*Aᴰ = LRⱽPresheafᴰNotation CR.Cᴰ (_ , Aᴰ[π₂]-lrⱽ)
+      module ×ᴰAᴰ = LRᴰPresheafᴰNotation (_ , ×A) Cᴰ _ (_ , ×Aᴰ)
+      module ×ⱽπ₂*Aᴰ = LRⱽPresheafᴰNotation Cᴰ (_ , Aᴰ[π₂]-lrⱽ)
 
     module _ Γ (Γᴰ : Cᴰ.ob[ Γ ]) (f : C [ Γ , A⇒B .vertex ]) where
       ⇒ⱽᴰ-square-to : Cᴰ.Hom[ C.id ][ π₁* Γᴰ ×ⱽπ₂*Aᴰ.×ⱽ
           ((×A.π₁ C.⋆ f) ×A.,p ×A.π₂) * , Γᴰ ×ᴰAᴰ.×ᴰPᴰ ]
       ⇒ⱽᴰ-square-to =
-        CR.reind⟨ ×A.,p≡ refl (C.⋆Assoc _ _ _ ∙ C.⟨ refl ⟩⋆⟨ ×A.×β₂ ⟩) ⟩
+        Cᴰ.reind (×A.,p≡ refl (C.⋆Assoc _ _ _ ∙ C.⟨ refl ⟩⋆⟨ ×A.×β₂ ⟩))
           (×ᴰAᴰ.introᴰ ((×ⱽπ₂*Aᴰ.π₁ⱽ π₁*.⋆πⱽ) , (×ⱽπ₂*Aᴰ.π₂ⱽ Aᴰ[π₂].⋆πⱽ)))
 
       ⇒ⱽᴰ-square-from : Cᴰ.Hom[ C.id ][ Γᴰ ×ᴰAᴰ.×ᴰPᴰ ,
           (π₁* Γᴰ) ×ⱽπ₂*Aᴰ.×ⱽ ((×A.π₁ C.⋆ f) ×A.,p ×A.π₂) * ]
       ⇒ⱽᴰ-square-from = ×ⱽπ₂*Aᴰ.introᴰ
-        (π₁*.introᴰ (CR.reind⟨ sym $ C.⋆IdL _ ⟩ ×ᴰAᴰ.π₁ᴰ))
+        (π₁*.introᴰ (Cᴰ.reind (sym $ C.⋆IdL _) ×ᴰAᴰ.π₁ᴰ))
         (Aᴰ[π₂].introᴰ
-          (CR.reind⟨ sym $ C.⟨ C.⋆IdL _ ⟩⋆⟨ refl ⟩ ∙ ×A.×β₂ ⟩ ×ᴰAᴰ.π₂ᴰ))
+          (Cᴰ.reind (sym $ C.⟨ C.⋆IdL _ ⟩⋆⟨ refl ⟩ ∙ ×A.×β₂) ×ᴰAᴰ.π₂ᴰ))
 
       ⇒ⱽᴰ-square-sec : (⇒ⱽᴰ-square-from Cᴰ.⋆ᴰ ⇒ⱽᴰ-square-to) Cᴰ.∫≡ Cᴰ.idᴰ
-      ⇒ⱽᴰ-square-sec = Cᴰ.⟨⟩⋆⟨ CR.reind-∫≡ _ _ ⟩ ∙ ×ᴰAᴰ.×-extensionalityᴰ
+      ⇒ⱽᴰ-square-sec = Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-∫≡ _ _ ⟩ ∙ ×ᴰAᴰ.×-extensionalityᴰ
         (Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ ×ᴰAᴰ.×β₁ᴰ ∙ π₁*.⋆πⱽ≡⋆ᴰπⱽ _ ⟩
         ∙ sym (Cᴰ.⋆Assoc _ _ _) ∙ Cᴰ.⟨ ×ⱽπ₂*Aᴰ.β₁ⱽ _ _ ⟩⋆⟨⟩
         ∙ π₁*.βᴰ' _
-        ∙ CR.reind-∫≡ _ _ ∙ sym (Cᴰ.⋆IdL _))
-        (Cᴰ.reind-filler⁻ _ ∙ Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-filler _ ∙ ×ᴰAᴰ.×β₂ᴰ ∙ Aᴰ[π₂].⋆πⱽ≡⋆ᴰπⱽ _ ⟩
-        ∙ sym (Cᴰ.⋆Assoc _ _ _) ∙ Cᴰ.⟨ Cᴰ.reind-filler _ ∙ ×ⱽπ₂*Aᴰ.β₂ⱽ _ _ ⟩⋆⟨⟩
+        ∙ Cᴰ.reind-∫≡ _ _ ∙ sym (Cᴰ.⋆IdL _))
+        (Cᴰ.reind-∫≡ _ _ ∙ Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ sym (Cᴰ.reind-∫≡ _ _) ∙
+          ×ᴰAᴰ.×β₂ᴰ ∙ Aᴰ[π₂].⋆πⱽ≡⋆ᴰπⱽ _ ⟩
+        ∙ sym (Cᴰ.⋆Assoc _ _ _) ∙ Cᴰ.⟨ sym (Cᴰ.reind-∫≡ _ _) ∙ ×ⱽπ₂*Aᴰ.β₂ⱽ _ _
+          ⟩⋆⟨⟩
         ∙ Aᴰ[π₂].βᴰ' _
-        ∙ CR.reind-∫≡ _ _ ∙ (sym $ Cᴰ.⋆IdL _) ∙ Cᴰ.reind-filler _)
+        ∙ Cᴰ.reind-∫≡ _ _ ∙ (sym $ Cᴰ.⋆IdL _) ∙ sym (Cᴰ.reind-∫≡ _ _))
 
       ⇒ⱽᴰ-square-ret : (⇒ⱽᴰ-square-to Cᴰ.⋆ᴰ ⇒ⱽᴰ-square-from) Cᴰ.∫≡ Cᴰ.idᴰ
-      ⇒ⱽᴰ-square-ret = Cᴰ.⟨ CR.reind-∫≡ _ _ ⟩⋆⟨⟩ ∙ ×ⱽπ₂*Aᴰ.extensionalityᴰ
+      ⇒ⱽᴰ-square-ret = Cᴰ.⟨ Cᴰ.reind-∫≡ _ _ ⟩⋆⟨⟩ ∙ ×ⱽπ₂*Aᴰ.extensionalityᴰ
         (×ⱽπ₂*Aᴰ.⋆π₁ⱽ-natural _ _ ∙ Cᴰ.⟨⟩⋆⟨ ×ⱽπ₂*Aᴰ.β₁ⱽ' _ _ ⟩ ∙ π₁*.extensionalityᴰ
           (C.⋆IdR _ ∙ ×A.,p≡ refl (C.⋆Assoc _ _ _ ∙ C.⟨ refl ⟩⋆⟨ ×A.×β₂ ⟩)) -- is this the same as the goal in ⇒ⱽᴰ-square-to ?
-          (π₁*.⋆πⱽ-natural ∙ Cᴰ.⟨⟩⋆⟨ π₁*.βᴰ _ ∙ CR.reind-∫≡ _ _ ⟩
+          (π₁*.⋆πⱽ-natural ∙ Cᴰ.⟨⟩⋆⟨ π₁*.βᴰ _ ∙ Cᴰ.reind-∫≡ _ _ ⟩
           ∙ ×ᴰAᴰ.×β₁ᴰ))
-        (×ⱽπ₂*Aᴰ.⋆π₂ⱽ-natural _ _ ∙ Cᴰ.reind-filler⁻ _ ∙ Cᴰ.⟨⟩⋆⟨ ×ⱽπ₂*Aᴰ.β₂ⱽ' _ _ ⟩ ∙ Aᴰ[π₂].extensionalityᴰ
+        (×ⱽπ₂*Aᴰ.⋆π₂ⱽ-natural _ _ ∙ Cᴰ.reind-∫≡ _ _ ∙ Cᴰ.⟨⟩⋆⟨ ×ⱽπ₂*Aᴰ.β₂ⱽ' _ _ ⟩
+          ∙ Aᴰ[π₂].extensionalityᴰ
           (C.⟨ ×A.,p≡ refl (C.⋆Assoc _ _ _ ∙ C.⟨ refl ⟩⋆⟨ ×A.×β₂ ⟩) ⟩⋆⟨ refl ⟩ ∙ C.⋆IdL _)
-          (Aᴰ[π₂].⋆πⱽ-natural ∙ Cᴰ.⟨⟩⋆⟨ Aᴰ[π₂].βᴰ _ ∙ CR.reind-∫≡ _ _ ⟩
-          ∙ Cᴰ.reind-filler _ ∙ ×ᴰAᴰ.×β₂ᴰ))
+          (Aᴰ[π₂].⋆πⱽ-natural ∙ Cᴰ.⟨⟩⋆⟨ Aᴰ[π₂].βᴰ _ ∙ Cᴰ.reind-∫≡ _ _ ⟩
+          ∙ sym (Cᴰ.reind-∫≡ _ _) ∙ ×ᴰAᴰ.×β₂ᴰ))
 
-      ⇒ⱽᴰ-square-isoᴰ : CatIsoᴰ CR.Cᴰ idCatIso
+      ⇒ⱽᴰ-square-isoᴰ : CatIsoᴰ Cᴰ.Cᴰ idCatIso
         ((π₁* Γᴰ) ×ⱽπ₂*Aᴰ.×ⱽ ((×A.π₁ C.⋆ f) ×A.,p ×A.π₂) *) (Γᴰ ×ᴰAᴰ.×ᴰPᴰ)
       ⇒ⱽᴰ-square-isoᴰ .fst = ⇒ⱽᴰ-square-to
       ⇒ⱽᴰ-square-isoᴰ .snd .invᴰ = ⇒ⱽᴰ-square-from
       ⇒ⱽᴰ-square-isoᴰ .snd .secᴰ = Cᴰ.rectifyOut ⇒ⱽᴰ-square-sec
       ⇒ⱽᴰ-square-isoᴰ .snd .retᴰ = Cᴰ.rectifyOut ⇒ⱽᴰ-square-ret
 
-    LHS-F RHS-F : Functor (CR.Cᴰ / (C [-, A⇒B .vertex ])) (CR.Cᴰ / (C [-, B ]))
+    LHS-F RHS-F : Functor (Cᴰ.Cᴰ / (C [-, A⇒B .vertex ])) (Cᴰ.Cᴰ / (C [-, B ]))
     LHS-F =
       ((Idᴰ /Fⱽ yoRec (C [-, B ]) (element A⇒B))
-        ∘F ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ CR.Cᴰ (Aᴰ[π₂] .fst , Aᴰ[π₂]-lrⱽ)))
-      ∘F wkF (π₁Quadrable CR.Cᴰ A ×A π₁-Quadrable) (vertex A⇒B)
+        ∘F ×LRⱽPshᴰ (LRⱽObᴰ→LRⱽ Cᴰ (Aᴰ[π₂] .fst , Aᴰ[π₂]-lrⱽ)))
+      ∘F wkF (π₁Quadrable Cᴰ A ×A π₁-Quadrable) (vertex A⇒B)
     RHS-F =
-      ×ᴰPᴰ ((C [-, A ]) , ×A) ((CR.Cᴰ [-][-, Aᴰ ]) , ×Aᴰ)
+      ×ᴰPᴰ ((C [-, A ]) , ×A) ((Cᴰ [-][-, Aᴰ ]) , ×Aᴰ)
       ∘F (Idᴰ /Fⱽ yoRec (((C [-, A ]) , ×A) ⇒PshSmall (C [-, B ]))
         (element A⇒B))
 
     module _
-      ((Δ , Δᴰ , f) (Γ , Γᴰ , g) : ((CR.Cᴰ / (C [-, A⇒B .vertex ]))) .ob)
-      ((γ , γᴰ , γg≡f) : ((CR.Cᴰ / (C [-, A⇒B .vertex ])))
+      ((Δ , Δᴰ , f) (Γ , Γᴰ , g) : ((Cᴰ.Cᴰ / (C [-, A⇒B .vertex ]))) .ob)
+      ((γ , γᴰ , γg≡f) : ((Cᴰ.Cᴰ / (C [-, A⇒B .vertex ])))
         [ (Δ , Δᴰ , f) , (Γ , Γᴰ , g) ])
       where
       ⇒ⱽᴰ-square-nat :
-       ((Fstⱽ CR.Cᴰ (Element (C [-, B ]))
+       ((Fstⱽ Cᴰ.Cᴰ (Element (C [-, B ]))
          ∘Fⱽᴰ Unitᴰ.recᴰ (compSectionFunctor Snd LHS-F))
          .F-homᴰ {f = (γ , γᴰ , γg≡f)} _
         Cᴰ.⋆ᴰ ⇒ⱽᴰ-square-to Γ Γᴰ g)
         Cᴰ.∫≡
        (⇒ⱽᴰ-square-isoᴰ Δ Δᴰ f .fst
-        Cᴰ.⋆ᴰ (Fstⱽ CR.Cᴰ (Element (C [-, B ]))
+        Cᴰ.⋆ᴰ (Fstⱽ Cᴰ.Cᴰ (Element (C [-, B ]))
           ∘Fⱽᴰ Unitᴰ.recᴰ (compSectionFunctor Snd RHS-F))
           .F-homᴰ {f = (γ , γᴰ , γg≡f)} _)
-      ⇒ⱽᴰ-square-nat = Cᴰ.⟨⟩⋆⟨ CR.reind-∫≡ _ _ ⟩ ∙ ×ᴰAᴰ.×-extensionalityᴰ
+      ⇒ⱽᴰ-square-nat = Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-∫≡ _ _ ⟩ ∙ ×ᴰAᴰ.×-extensionalityᴰ
         (Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ ×ᴰAᴰ.×β₁ᴰ ∙ π₁*.⋆πⱽ≡⋆ᴰπⱽ _ ⟩
         ∙ sym (Cᴰ.⋆Assoc _ _ _) ∙ Cᴰ.⟨ ×ⱽπ₂*Aᴰ.β₁ⱽ _ _ ⟩⋆⟨⟩
-        ∙ Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ π₁*.βᴰ' _ ∙ Cᴰ.reind-filler⁻ _ ⟩
+        ∙ Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ π₁*.βᴰ' _ ∙ Cᴰ.reind-∫≡ _ _ ⟩
         ∙ sym (Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ ×ᴰAᴰ.×β₁ᴰ ⟩
           ∙ sym (Cᴰ.⋆Assoc _ _ _) ∙ Cᴰ.⟨
-            Cᴰ.⟨ CR.reind-∫≡ _ _ ⟩⋆⟨⟩
+            Cᴰ.⟨ Cᴰ.reind-∫≡ _ _ ⟩⋆⟨⟩
             ∙ ×ᴰAᴰ.×β₁ᴰ
             ∙ π₁*.⋆πⱽ≡⋆ᴰπⱽ _
             ⟩⋆⟨⟩
           ∙ Cᴰ.⋆Assoc _ _ _))
-        (Cᴰ.reind-filler⁻ _ ∙ Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-filler _ ∙ ×ᴰAᴰ.×β₂ᴰ ∙ Aᴰ[π₂].⋆πⱽ≡⋆ᴰπⱽ _ ⟩
-        ∙ sym (Cᴰ.⋆Assoc _ _ _) ∙ Cᴰ.⟨ Cᴰ.reind-filler _ ∙ ×ⱽπ₂*Aᴰ.β₂ⱽ _ _ ∙ Cᴰ.reind-filler⁻ _ ∙ Cᴰ.reind-filler⁻ _ ⟩⋆⟨⟩
-        ∙ sym (Cᴰ.reind-filler⁻ _ ∙ Cᴰ.⋆Assoc _ _ _
-          ∙ Cᴰ.⟨⟩⋆⟨ Cᴰ.reind-filler _ ∙ ×ᴰAᴰ.×β₂ᴰ  ⟩
-          ∙ Cᴰ.⟨ CR.reind-∫≡ _ _ ⟩⋆⟨⟩ ∙ Cᴰ.reind-filler _ ∙ ×ᴰAᴰ.×β₂ᴰ
+        (Cᴰ.reind-∫≡ _ _ ∙ Cᴰ.⋆Assoc _ _ _ ∙ Cᴰ.⟨⟩⋆⟨ sym (Cᴰ.reind-∫≡ _ _) ∙
+          ×ᴰAᴰ.×β₂ᴰ ∙ Aᴰ[π₂].⋆πⱽ≡⋆ᴰπⱽ _ ⟩
+        ∙ sym (Cᴰ.⋆Assoc _ _ _) ∙ Cᴰ.⟨ sym (Cᴰ.reind-∫≡ _ _) ∙ ×ⱽπ₂*Aᴰ.β₂ⱽ _ _ ∙
+          Cᴰ.F.reind-filler⁻ _ ∙ Cᴰ.F.reind-filler⁻ _ ⟩⋆⟨⟩
+        ∙ sym (Cᴰ.reind-∫≡ _ _ ∙ Cᴰ.⋆Assoc _ _ _
+          ∙ Cᴰ.⟨⟩⋆⟨ sym (Cᴰ.reind-∫≡ _ _) ∙ ×ᴰAᴰ.×β₂ᴰ  ⟩
+          ∙ Cᴰ.⟨ Cᴰ.reind-∫≡ _ _ ⟩⋆⟨⟩ ∙ sym (Cᴰ.reind-∫≡ _ _) ∙ ×ᴰAᴰ.×β₂ᴰ
           ∙ Aᴰ[π₂].⋆πⱽ≡⋆ᴰπⱽ _))
 
     ⇒ⱽᴰ-square :
-      NatIso {C = CR.Cᴰ / (C [-, A⇒B .vertex ])}
-             {D = CR.Cᴰ / (C [-, B ])}
+      NatIso {C = Cᴰ.Cᴰ / (C [-, A⇒B .vertex ])}
+             {D = Cᴰ.Cᴰ / (C [-, B ])}
              LHS-F
              RHS-F
     ⇒ⱽᴰ-square = /NatIso
@@ -226,10 +230,10 @@ module _
         (λ {(Γ , Γᴰ , f)} _ → ⇒ⱽᴰ-square-isoᴰ Γ Γᴰ f)
         λ {(Δ , Δᴰ , f) (Γ , Γᴰ , g) _ _ (γ , γᴰ , γg≡f)}  _ → ⇒ⱽᴰ-square-nat (Δ , Δᴰ , f) (Γ , Γᴰ , g) (γ , γᴰ , γg≡f))
       λ (Γ , Γᴰ , f) → C.⋆IdL _
-    ∀+Expⱽ+lifts⇒Expᴰ : Exponentialᴰ CR.Cᴰ (A , ×A) (Aᴰ , ×Aᴰ) Bᴰ A⇒B
+    ∀+Expⱽ+lifts⇒Expᴰ : Exponentialᴰ Cᴰ (A , ×A) (Aᴰ , ×Aᴰ) Bᴰ A⇒B
     ∀+Expⱽ+lifts⇒Expᴰ =
-      Representableⱽ→UniversalElementᴰ CR.Cᴰ _ _ (CR.homReindOver (λ g → g)) _ $
+      Representableⱽ→UniversalElementᴰ Cᴰ _ _ (Cᴰ.homReindOver (λ g → g)) _ $
         ∀⟨Aᴰ[π₂]⇒Bᴰ[app]⟩ ◁PshIsoⱽ
         reindPshIso _ (Aᴰ[π₂]⇒Bᴰ[app] .snd
           ⋆PshIso reindPshIso _ (Bᴰ[app] .snd) ⋆PshIso (reindPsh∘F≅ _ _ _))
-        ⋆PshIso reindRepresentable-square Cᴰ _ _ _ _ Bᴰ ⇒ⱽᴰ-square
+        ⋆PshIso reindPsh-square _ _ _ _ (Cᴰ [-][-, Bᴰ ]) ⇒ⱽᴰ-square

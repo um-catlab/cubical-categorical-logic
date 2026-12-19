@@ -61,22 +61,8 @@ module _ (C : Category ℓC ℓC') where
 
   _ : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
     (φ : GENELTReind.Hom[ f ][ a , b ])
-    → GENELTReind.reind⟨ e ⟩ φ ≡ (φ .fst , φ .snd ∙ cong (a .snd C.⋆_) e)
+    → GENELTReind.reind e φ ≡ (φ .fst , φ .snd ∙ cong (a .snd C.⋆_) e)
   _ = λ e φ → refl
-
-  private
-    module GENELTFibers = Fibers GENELT
-    module GENELT^opFibers = Fibers (GENELT ^opᴰ)
-
-  GENELT-reind-fst : ∀ {x y} {f g : C [ x , y ]} {a b} (e : f ≡ g)
-    (φ : GENELTFibers.Hom[ f ][ a , b ])
-    → GENELTFibers.reind e φ .fst ≡ φ .fst
-  GENELT-reind-fst = ∫CᴰslGraph-reind-fst (CommaRelator {C = C} Id Id)
-
-  GENELT^op-reind-fst : ∀ {x y} {f g : C [ y , x ]} {a b} (e : f ≡ g)
-    (φ : GENELT^opFibers.Hom[ f ][ a , b ])
-    → GENELT^opFibers.reind e φ .fst ≡ φ .fst
-  GENELT^op-reind-fst = ∫CᴰslGraph^op-reind-fst (CommaRelator {C = C} Id Id)
 
   _ : ∀ {x y z} {f : C [ x , y ]} {g : C [ y , z ]} {a b c}
     (φ : GENELT.Hom[ f ][ a , b ]) (ψ : GENELT.Hom[ g ][ b , c ])

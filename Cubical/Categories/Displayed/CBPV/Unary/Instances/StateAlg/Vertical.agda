@@ -64,10 +64,10 @@ private
     where module C = Category (∫C (StateAlgCBPV {ℓ = ℓ} .fst))
 
 StateAlgCBPVHasUⱽ : (ℓ : Level) → Type _
-StateAlgCBPVHasUⱽ ℓ = hasUⱽ (StateAlgCBPVᴰ ℓ ℓ)
+StateAlgCBPVHasUⱽ ℓ = hasUⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
 
 StateAlgCBPVHasFⱽ : (ℓ : Level) → Type _
-StateAlgCBPVHasFⱽ ℓ = hasFⱽ (StateAlgCBPVᴰ ℓ ℓ)
+StateAlgCBPVHasFⱽ ℓ = hasFⱽ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))
 
 -- The U lift is the usual reindexing of a family along the underlying
 -- function.
@@ -133,7 +133,7 @@ module _ {A : hSet ℓ} (Aᴰ : ⟨ A ⟩ → hSet ℓ) where
   FreeStateAlgebraᴰ .snd = FreeStateAlgᴰ ⟨ A ⟩ (λ x → ⟨ Aᴰ x ⟩)
 
 StateAlgCBPV-η-lift : ∀ {A : hSet ℓ} (Aᴰ : ⟨ A ⟩ → hSet ℓ)
-  → CartesianLift ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ)
+  → CartesianLift (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
       (_ , η ⟨ A ⟩) Aᴰ
 StateAlgCBPV-η-lift {ℓ = ℓ} {A = A} Aᴰ = UniversalElementⱽ'.REPRⱽ η-ue
   where
@@ -141,12 +141,13 @@ StateAlgCBPV-η-lift {ℓ = ℓ} {A = A} Aᴰ = UniversalElementⱽ'.REPRⱽ η-
   module Cᴰ = Fibers ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ)
   module Dᴰ = Fibers (STATEALGᴰ ℓ ℓ)
 
-  η-ue : UniversalElementⱽ' ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ)
+  η-ue : UniversalElementⱽ'
+    (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
     (𝓒 , FreeStateAlgebra A)
     (CartesianLiftPshSpec
       ((∫C (StateAlgCBPV { ℓ = ℓ } .fst ^opᴰ)) [-, (𝒱 , A) ])
-      ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ)
-      (((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ) [-][-, Aᴰ ])
+      (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
+      ((ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))) [-][-, Aᴰ ])
       (_ , η ⟨ A ⟩))
 
   recHom≡ : ∀ (Z : StateAlgebra ℓ) (ϕ : StateAlgHom (FreeStateAlgebra A) Z)
@@ -215,7 +216,8 @@ StateAlgCBPV-push-lift :
   ∀ {B B' : StateAlgebra ℓ} (ϕ : StateAlgHom B B')
     (Bᴰ : Σ[ Xᴰ ∈ (⟨ B .fst ⟩ → hSet ℓ) ]
       StateAlgᴰ (B .snd) (λ x → ⟨ Xᴰ x ⟩))
-  → CartesianLift ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ) (_ , ϕ) Bᴰ
+  → CartesianLift (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
+    (_ , ϕ) Bᴰ
 StateAlgCBPV-push-lift {ℓ = ℓ} {B = B} {B' = B'} ϕ Bᴰ =
   UniversalElementⱽ'.REPRⱽ push-ue
   where
@@ -227,12 +229,14 @@ StateAlgCBPV-push-lift {ℓ = ℓ} {B = B} {B' = B'} ϕ Bᴰ =
     [ (𝓒 , B') , (𝓒 , B) ]
   pushBase = _ , ϕ
 
-  push-ue : UniversalElementⱽ' ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ)
+  push-ue : UniversalElementⱽ'
+    (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
     (𝓒 , B')
     (CartesianLiftPshSpec
       ((∫C (StateAlgCBPV { ℓ = ℓ } .fst ^opᴰ)) [-, (𝓒 , B) ])
-      ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ)
-      (((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ) [-][-, Bᴰ ]) pushBase)
+      (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
+      ((ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ))) [-][-, Bᴰ ])
+        pushBase)
 
   canonical-fᴰ : ∀ {Z : StateAlgebra ℓ}
     (ψ : StateAlgHom B' Z)
@@ -371,7 +375,8 @@ module _ {A : hSet ℓ} {B : StateAlgebra ℓ}
 
 StateAlgCBPV-Fⱽ : {ℓ : Level} → StateAlgCBPVHasFⱽ ℓ
 StateAlgCBPV-Fⱽ {ℓ = ℓ} {A = A} {B = B} f Aᴰ =
-  transportCartesianLift ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ) factor≡f composite
+  transportCartesianLift (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
+    factor≡f composite
   where
   module C = Category (∫C (StateAlgCBPV { ℓ = ℓ } .fst ^opᴰ))
 
@@ -381,7 +386,8 @@ StateAlgCBPV-Fⱽ {ℓ = ℓ} {A = A} {B = B} f Aᴰ =
   η-lift = StateAlgCBPV-η-lift Aᴰ
   push-lift = StateAlgCBPV-push-lift recf (FreeStateAlgebraᴰ Aᴰ)
 
-  composite = composeCartesianLifts ((StateAlgCBPVᴰ ℓ ℓ) ^opᴰᴰ)
+  composite = composeCartesianLifts
+    (ChosenReind^opᴰᴰ (TransportReind (StateAlgCBPVᴰ ℓ ℓ)))
     η-lift push-lift
 
   factor≡f : ((_ , recf) C.⋆ (_ , η ⟨ A ⟩)) ≡ (_ , f)

@@ -23,7 +23,8 @@ open import Cubical.Categories.Displayed.Instances.GenElt.Base
 open import Cubical.Categories.Displayed.Instances.Graph.Colimits
 open import Cubical.Categories.Adjoint.Identity
 open import Cubical.Categories.Displayed.Instances.Comma.Properties
-open import Cubical.Categories.Displayed.Instances.Comma.Base using (CommaRelator)
+open import Cubical.Categories.Displayed.Instances.Comma.Base
+  using (CommaRelator)
 
 private
   variable
@@ -46,18 +47,19 @@ module _ {C : Category ℓC ℓC'} where
     initialHomContr : ∀ d → isContr (C [ init .vertex , d ])
     initialHomContr d = init.intro tt , λ h → init.intro≡ refl
 
-    InitialsⱽGENELT : Initialsⱽ (GENELT C)
+    InitialsⱽGENELT : Initialsⱽ (GENELTReind C)
     InitialsⱽGENELT = InitialsⱽComma Id Id IdentityAdjunction init
 
   module _ {x} (a b : GenElt.ob[ x ])
     (cpab : BinCoProduct C (a .fst , b .fst)) where
-    BinCoProductⱽGENELT : BinCoProductⱽ (GENELT C) a b
+    BinCoProductⱽGENELT : BinCoProductⱽ (GENELTReind C) a b
     BinCoProductⱽGENELT =
-      BinCoProductⱽ∫CᴰslGraph (CommaRelator {C = C} Id Id) a b cpab (cpab .universal)
+      BinCoProductⱽ∫CᴰslGraph (CommaRelator {C = C} Id Id) a b
+        cpab (cpab .universal)
 
     _ : BinCoProductⱽGENELT .fst
       ≡ (cpab .vertex , UniversalElementNotation.intro cpab (a .snd , b .snd))
     _ = refl
 
-  BinCoProductsⱽGENELT : BinCoProducts C → BinCoProductsⱽ (GENELT C)
+  BinCoProductsⱽGENELT : BinCoProducts C → BinCoProductsⱽ (GENELTReind C)
   BinCoProductsⱽGENELT = BinCoProductsⱽComma Id Id IdentityAdjunction
